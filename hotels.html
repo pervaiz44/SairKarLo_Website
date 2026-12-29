@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261229-3">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -86,15 +86,20 @@
     </section>
 
     <section class="section hotels-section">
+      <div class="container">
+        <button class="mobile-filter-toggle" id="mobile-filter-toggle" type="button" aria-expanded="false" aria-controls="hotel-filters">
+          <span>Filters</span><span class="active-filter-count" id="active-filter-count" hidden>0</span><span aria-hidden="true">⌄</span>
+        </button>
+      </div>
       <div class="container hotels-layout">
-        <aside class="hotel-filters" aria-label="Hotel filters">
+        <aside class="hotel-filters" id="hotel-filters" aria-label="Hotel filters">
           <div class="filter-head"><h2>Filters</h2><button id="clear-filters" type="button">Clear all</button></div>
 
           <div class="filter-group">
             <h3><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Destination</h3>
-            <label><span><input type="checkbox" class="destination-filter" value="hunza" checked> Hunza</span><small>3</small></label>
-            <label><span><input type="checkbox" class="destination-filter" value="skardu" checked> Skardu</span><small>3</small></label>
-            <label><span><input type="checkbox" class="destination-filter" value="naran" checked> Naran Kaghan</span><small>3</small></label>
+            <label><span><input type="checkbox" class="destination-filter" value="hunza"> Hunza</span><small>3</small></label>
+            <label><span><input type="checkbox" class="destination-filter" value="skardu"> Skardu</span><small>3</small></label>
+            <label><span><input type="checkbox" class="destination-filter" value="naran"> Naran Kaghan</span><small>3</small></label>
           </div>
 
           <div class="filter-group">
@@ -106,7 +111,7 @@
 
           <div class="filter-group">
             <h3><svg class="icon icon-sm icon-fill" aria-hidden="true"><use href="#icon-star"></use></svg> Star Rating</h3>
-            <label><span><input type="radio" name="rating-filter" value="0" checked> All ratings</span></label>
+            <label><span><input type="radio" name="rating-filter" value="0"> All ratings</span></label>
             <label><span><input type="radio" name="rating-filter" value="4.8"> ★★★★★ 4.8 & above</span></label>
             <label><span><input type="radio" name="rating-filter" value="4.6"> ★★★★☆ 4.6 & above</span></label>
             <label><span><input type="radio" name="rating-filter" value="4.3"> ★★★☆☆ 4.3 & above</span></label>
@@ -371,6 +376,6 @@
 
   <a class="floating-whatsapp" href="https://wa.me/923404762507?text=Assalamualaikum%20SairKarLo%2C%20mujhe%20trip%20planning%20mein%20help%20chahiye." target="_blank" rel="noopener" aria-label="Chat with SairKarLo on WhatsApp"><svg class="icon icon-xl" aria-hidden="true"><use href="#icon-whatsapp"></use></svg></a>
 
-  <script src="assets/js/script.js"></script>
+  <script src="assets/js/script.js?v=20261229-3"></script>
 </body>
 </html>

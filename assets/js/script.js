@@ -373,7 +373,7 @@ if (hotelGrid) {
     let visibleCount = 0;
 
     hotelCards.forEach((card) => {
-      const matchesDestination = destinations.includes(card.dataset.destination);
+      const matchesDestination = destinations.length === 0 || destinations.includes(card.dataset.destination);
       const matchesPrice = Number(card.dataset.price) <= maximumPrice;
       const matchesRating = Number(card.dataset.rating) >= minimumRating;
       const matchesSearch = !searchText || card.dataset.name.includes(searchText);
@@ -399,9 +399,9 @@ if (hotelGrid) {
   }
 
   function clearHotelFilters() {
-    document.querySelectorAll(".destination-filter").forEach((input) => { input.checked = true; });
+    document.querySelectorAll(".destination-filter").forEach((input) => { input.checked = false; });
     document.querySelectorAll(".amenity-filter").forEach((input) => { input.checked = false; });
-    document.querySelector('input[name="rating-filter"][value="0"]').checked = true;
+    document.querySelectorAll('input[name="rating-filter"]').forEach((input) => { input.checked = false; });
     priceRange.value = priceRange.max;
     hotelSearch.value = "";
     hotelSort.value = "recommended";
@@ -430,5 +430,38 @@ if (hotelGrid) {
     });
   });
 
+  const mobileFilterToggle = document.getElementById("mobile-filter-toggle");
+  const hotelFilters = document.getElementById("hotel-filters");
+  const activeFilterCount = document.getElementById("active-filter-count");
+
+  function updateActiveFilterCount() {
+    const count =
+      document.querySelectorAll(".destination-filter:checked, .amenity-filter:checked").length +
+      (document.querySelector('input[name="rating-filter"]:checked:not([value="0"])') ? 1 : 0) +
+      (Number(priceRange.value) < Number(priceRange.max) ? 1 : 0);
+    activeFilterCount.textContent = count;
+    activeFilterCount.hidden = count === 0;
+  }
+
+  document.querySelectorAll(".destination-filter, .amenity-filter, input[name='rating-filter']").forEach((input) => {
+    input.addEventListener("change", updateActiveFilterCount);
+  });
+  priceRange.addEventListener("input", updateActiveFilterCount);
+  document.getElementById("clear-filters").addEventListener("click", updateActiveFilterCount);
+  document.getElementById("reset-hotels").addEventListener("click", updateActiveFilterCount);
+
+  mobileFilterToggle?.addEventListener("click", () => {
+    const isOpen = hotelFilters.classList.toggle("open");
+    mobileFilterToggle.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  document.getElementById("apply-filters").addEventListener("click", () => {
+    if (window.innerWidth <= 980) {
+      hotelFilters.classList.remove("open");
+      mobileFilterToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  updateActiveFilterCount();
   applyHotelFilters();
 }
