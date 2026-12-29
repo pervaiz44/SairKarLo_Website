@@ -59,11 +59,11 @@ if (searchForm) searchForm.addEventListener("submit", (event) => {
   });
 
   const message = [
-    "Assalamualaikum SairKarLo,",
-    `Mujhe ${destination} trip ki details chahiye.`,
+    "Hello SairKarLo,",
+    `I need details for a ${destination} trip.`,
     `Date: ${formattedDate}`,
     `Travelers: ${travelers}`,
-    "Please hotels, car aur estimated budget bata dein.",
+    "Please share hotels, car options and the estimated budget.",
   ].join("\n");
 
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
@@ -278,10 +278,10 @@ function renderDestination(key) {
   setText("cta-title", `Ready to explore ${destination.shortName}?`);
 
   const encodedName = encodeURIComponent(destination.shortName);
-  document.getElementById("road-whatsapp").href = `https://wa.me/923404762507?text=Assalamualaikum%2C%20please%20share%20the%20latest%20${encodedName}%20road%20status.`;
-  document.getElementById("detail-cta").href = `https://wa.me/923404762507?text=Assalamualaikum%2C%20I%20want%20to%20plan%20a%20${encodedName}%20trip.`;
-  document.getElementById("custom-quote").href = `https://wa.me/923404762507?text=Assalamualaikum%2C%20please%20share%20a%20custom%20${encodedName}%20trip%20quote.`;
-  document.getElementById("cta-whatsapp").href = `https://wa.me/923404762507?text=Assalamualaikum%2C%20I%20want%20to%20plan%20a%20${encodedName}%20trip.`;
+  document.getElementById("road-whatsapp").href = `https://wa.me/923404762507?text=Hello%2C%20please%20share%20the%20latest%20${encodedName}%20road%20status.`;
+  document.getElementById("detail-cta").href = `https://wa.me/923404762507?text=Hello%2C%20I%20want%20to%20plan%20a%20${encodedName}%20trip.`;
+  document.getElementById("custom-quote").href = `https://wa.me/923404762507?text=Hello%2C%20please%20share%20a%20custom%20${encodedName}%20trip%20quote.`;
+  document.getElementById("cta-whatsapp").href = `https://wa.me/923404762507?text=Hello%2C%20I%20want%20to%20plan%20a%20${encodedName}%20trip.`;
 
   document.getElementById("detail-tags").innerHTML = destination.tags.map((tag) => `<span>${tag}</span>`).join("");
   document.getElementById("cost-list").innerHTML = destination.costs.map(([label, value]) => `<div class="cost-row"><span>${label}</span><strong>${value}</strong></div>`).join("");
@@ -307,7 +307,7 @@ function renderDestination(key) {
         <ul class="amenities"><li>Free WiFi</li><li>Breakfast</li><li>Mountain View</li></ul>
         <div class="stay-footer">
           <strong>${price} <small>/ night</small></strong>
-          <a class="whatsapp-button" href="https://wa.me/923404762507?text=${encodeURIComponent(`Assalamualaikum, I want to book ${name} in ${destination.shortName}.`)}" target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book</a>
+          <a class="whatsapp-button" href="https://wa.me/923404762507?text=${encodeURIComponent(`Hello, I want to book ${name} in ${destination.shortName}.`)}" target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book</a>
         </div>
       </div>
     </article>`).join("");
@@ -488,7 +488,7 @@ if (carGrid) {
     const city = pickupCity.value || "your city";
     carCards.forEach((card) => {
       const link = card.querySelector(".car-book");
-      const message = `Assalamualaikum SairKarLo, I want to book ${card.dataset.carName} with driver from ${city}. Please share availability and final rate.`;
+      const message = `Hello SairKarLo, I want to book ${card.dataset.carName} with driver from ${city}. Please share availability and final rate.`;
       link.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     });
   }
@@ -542,12 +542,12 @@ if (carGrid) {
       ? new Date(`${pickupDate.value}T00:00:00`).toLocaleDateString("en-PK", { day: "numeric", month: "long", year: "numeric" })
       : "Flexible date";
     const message = [
-      "Assalamualaikum SairKarLo,",
-      `Mujhe ${pickupCity.value} se rent a car with driver chahiye.`,
+      "Hello SairKarLo,",
+      `I need a rent a car with driver from ${pickupCity.value}.`,
       `Pickup Date: ${formattedDate}`,
       `Passengers: ${passengers.value}`,
       `Trip Type: ${tripType.value}`,
-      "Please available cars aur final rates bata dein.",
+      "Please share available cars and final rates.",
     ].join("\n");
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
   });
@@ -632,7 +632,7 @@ if (budgetForm) {
       document.getElementById("total-cost").textContent = money(0);
       document.getElementById("per-person-cost").textContent = money(0);
       document.getElementById("per-person-detail").textContent = "Select options";
-      if (showMessage) message.textContent = "Pehle destination, hotel tier aur transport select karein.";
+      if (showMessage) message.textContent = "Please select a destination, hotel tier and transport first.";
       return;
     }
 
@@ -674,7 +674,7 @@ if (budgetForm) {
     document.getElementById("total-cost").textContent = money(total);
     document.getElementById("per-person-cost").textContent = money(perPerson);
     document.getElementById("per-person-detail").textContent = `${travelers} travelers • ${days} days`;
-    message.textContent = "Budget calculate ho gaya hai. Exact hotel/car availability WhatsApp par confirm karein.";
+    message.textContent = "Your budget has been calculated. Please confirm exact hotel and car availability on WhatsApp.";
   }
 
   document.querySelectorAll("[data-budget-destination]").forEach((button) => {
@@ -721,22 +721,22 @@ if (budgetForm) {
 
   document.getElementById("save-estimate").addEventListener("click", () => {
     if (!latestEstimate) {
-      message.textContent = "Save karne se pehle budget calculate karein.";
+      message.textContent = "Please calculate your budget before saving.";
       return;
     }
     localStorage.setItem("sairkarlo-budget-estimate", JSON.stringify(latestEstimate));
-    message.textContent = "Estimate is browser mein save ho gaya hai.";
+    message.textContent = "Your estimate has been saved in this browser.";
   });
 
   document.getElementById("share-estimate").addEventListener("click", () => {
     if (!latestEstimate) {
-      message.textContent = "Share karne se pehle budget calculate karein.";
+      message.textContent = "Please calculate your budget before sharing.";
       return;
     }
     const e = latestEstimate;
     const text = [
-      "Assalamualaikum SairKarLo,",
-      `Mera ${e.destination} trip budget estimate:`,
+      "Hello SairKarLo,",
+      `My ${e.destination} trip budget estimate:`,
       `Days: ${e.days}, Travelers: ${e.travelers}`,
       `Hotel: ${money(e.hotelCost)}`,
       `Transport: ${money(e.transportCost)}`,
@@ -744,7 +744,7 @@ if (budgetForm) {
       `Activities: ${money(e.activitiesCost)}`,
       `Total: ${money(e.total)}`,
       `Per Person: ${money(e.perPerson)}`,
-      "Please exact availability aur final quote bata dein.",
+      "Please share exact availability and the final quote.",
     ].join("\n");
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   });
