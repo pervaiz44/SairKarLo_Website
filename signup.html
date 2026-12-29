@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261229-12">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261229-13">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -87,7 +87,8 @@
             <label>Email Address<input id="signup-email" type="email" placeholder="you@example.com" autocomplete="email" required></label>
             <label>Phone / WhatsApp<input id="signup-phone" type="tel" placeholder="03XX XXXXXXX" autocomplete="tel"></label>
           </div>
-          <label>Password<input id="signup-password" type="password" placeholder="At least 6 characters" autocomplete="new-password" required></label>
+          <label>Password<input id="signup-password" minlength="8" type="password" placeholder="At least 6 characters" autocomplete="new-password" required>
+              <small class="auth-hint">At least 8 characters with uppercase, lowercase, a number and a special character (like @ # $ %).</small></label>
           <p class="auth-message" id="signup-message" role="alert"></p>
           <button class="btn btn-yellow auth-submit" type="submit">Create Account</button>
           <p class="auth-switch">Already have an account? <a href="login.html">Login</a></p>
@@ -151,6 +152,6 @@
 
   <a class="floating-whatsapp" href="https://wa.me/923404762507?text=Hello%20SairKarLo%2C%20I%20need%20help%20with%20trip%20planning." target="_blank" rel="noopener" aria-label="Chat with SairKarLo on WhatsApp"><svg class="icon icon-xl" aria-hidden="true"><use href="#icon-whatsapp"></use></svg></a>
 
-  <script src="assets/js/script.js?v=20261229-12"></script>
+  <script src="assets/js/script.js?v=20261229-13"></script>
 </body>
 </html>

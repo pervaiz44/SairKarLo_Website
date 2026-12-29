@@ -1207,7 +1207,19 @@ syncRoadStatusFromApi();
         message.textContent = "Please fill all required fields.";
         return;
       }
-      if (data.password && data.password.length < 6) {
+      if (data.name !== undefined && (!/^[A-Za-z][A-Za-z .'-]*$/.test(data.name.trim()) || data.name.replace(/[^A-Za-z]/g, "").length < 2)) {
+        message.textContent = "Please enter your real name using alphabets only (no numbers).";
+        return;
+      }
+      if (data.phone && !/^[+0-9][0-9 \-]{6,14}$/.test(data.phone.trim())) {
+        message.textContent = "Please enter a valid phone number.";
+        return;
+      }
+      if (data.name !== undefined && data.password && (data.password.length < 8 || !/[A-Z]/.test(data.password) || !/[a-z]/.test(data.password) || !/[0-9]/.test(data.password) || !/[^A-Za-z0-9]/.test(data.password))) {
+        message.textContent = "Password must be at least 8 characters with uppercase, lowercase, a number and a special character (like @ # $ %).";
+        return;
+      }
+      if (false) {
         message.textContent = "Password must be at least 6 characters.";
         return;
       }
