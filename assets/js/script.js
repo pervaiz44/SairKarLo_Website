@@ -1078,3 +1078,81 @@ syncHotelsFromApi();
 syncCarsFromApi();
 syncRoadStatusFromApi();
 
+
+// Phase 4: Online booking request (saves to backend API, WhatsApp stays available)
+(function initOnlineBooking() {
+  const apiUrl = typeof SAIRKARLO_API_URL !== "undefined" ? SAIRKARLO_API_URL : "";
+  const bookLinks = [...document.querySelectorAll('a[href*="wa.me"]')]
+    .filter((link) => /book/i.test(link.textContent));
+  if (!bookLinks.length) return;
+
+  const modal = document.createElement("div");
+  modal.className = "booking-modal";
+  modal.hidden = true;
+  modal.innerHTML = `
+    <div class="booking-modal-card" role="dialog" aria-modal="true" aria-label="Online booking request">
+      <button class="booking-modal-close" type="button" aria-label="Close">×</button>
+      <h3>Request Booking</h3>
+      <p id="booking-item-name"></p>
+      <form id="booking-form">
+        <label>Your Name <input name="customerName" required placeholder="Full name"></label>
+        <label>Phone / WhatsApp <input name="phone" required placeholder="03xx xxxxxxx"></label>
+        <label>Travel Date <input name="travelDate" type="date"></label>
+        <label>Guests <input name="guests" type="number" min="1" value="2"></label>
+        <label>Message <textarea name="message" rows="3" placeholder="Any special request?"></textarea></label>
+        <button class="btn btn-yellow booking-submit" type="submit">Send Booking Request</button>
+        <p id="booking-result" class="booking-result"></p>
+      </form>
+    </div>`;
+  document.body.appendChild(modal);
+
+  let currentItem = "";
+  const result = modal.querySelector("#booking-result");
+
+  bookLinks.forEach((link) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-outline booking-online-button";
+    button.textContent = "Book Online";
+    button.addEventListener("click", () => {
+      const card = link.closest("article, .hotel-card, .car-card, .destination-card");
+      currentItem = card?.querySelector("h3")?.textContent.trim() || "SairKarLo Booking";
+      modal.querySelector("#booking-item-name").textContent = currentItem;
+      result.textContent = "";
+      modal.hidden = false;
+      document.body.style.overflow = "hidden";
+    });
+    link.insertAdjacentElement("afterend", button);
+  });
+
+  function closeModal() {
+    modal.hidden = true;
+    document.body.style.overflow = "";
+  }
+  modal.querySelector(".booking-modal-close").addEventListener("click", closeModal);
+  modal.addEventListener("click", (event) => { if (event.target === modal) closeModal(); });
+
+  modal.querySelector("#booking-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.target).entries());
+    data.itemName = currentItem;
+    data.bookingType = /hotel|inn|resort|lodge|huts|chalet/i.test(currentItem) ? "hotel" : "car";
+    if (!apiUrl) {
+      result.textContent = "Online booking will start soon. Please book on WhatsApp for now.";
+      return;
+    }
+    try {
+      const response = await fetch(`${apiUrl}/bookings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const saved = await response.json();
+      if (!response.ok) throw new Error(saved.message || "Booking failed");
+      result.textContent = `Booking request received. Your booking code is ${saved.data.bookingCode}. We will confirm on WhatsApp.`;
+      event.target.reset();
+    } catch (error) {
+      result.textContent = "Could not send booking right now. Please book on WhatsApp.";
+    }
+  });
+})();
