@@ -76,7 +76,7 @@ if (year) year.textContent = new Date().getFullYear();
 document.documentElement.classList.add("js");
 
 const revealItems = document.querySelectorAll(
-  ".section-head, .destination-card, .hotel-card, .feature-card, .blog-card, .trust-row, .destination-choice, .detail-block, .sidebar-card, .footer-grid > div"
+  ".section-head, .destination-card, .hotel-card, .feature-card, .blog-card, .trust-row, .destination-choice, .detail-block, .sidebar-card, .hotel-listing-card, .hotel-filters, .footer-grid > div"
 );
 
 revealItems.forEach((item, index) => {
@@ -350,4 +350,85 @@ if (document.getElementById("destination-detail")) {
       }
     });
   });
+}
+
+// Page 3 — Hotels filters, search, sorting and view switching.
+const hotelGrid = document.getElementById("hotel-grid");
+
+if (hotelGrid) {
+  const hotelCards = Array.from(document.querySelectorAll("[data-hotel-card]"));
+  const priceRange = document.getElementById("price-range");
+  const priceOutput = document.getElementById("price-output");
+  const hotelSearch = document.getElementById("hotel-search");
+  const hotelSort = document.getElementById("hotel-sort");
+  const hotelCount = document.getElementById("hotel-count");
+  const noHotels = document.getElementById("no-hotels");
+
+  function applyHotelFilters() {
+    const destinations = Array.from(document.querySelectorAll(".destination-filter:checked")).map((input) => input.value);
+    const amenities = Array.from(document.querySelectorAll(".amenity-filter:checked")).map((input) => input.value);
+    const minimumRating = Number(document.querySelector('input[name="rating-filter"]:checked')?.value || 0);
+    const maximumPrice = Number(priceRange.value);
+    const searchText = hotelSearch.value.trim().toLowerCase();
+    let visibleCount = 0;
+
+    hotelCards.forEach((card) => {
+      const matchesDestination = destinations.includes(card.dataset.destination);
+      const matchesPrice = Number(card.dataset.price) <= maximumPrice;
+      const matchesRating = Number(card.dataset.rating) >= minimumRating;
+      const matchesSearch = !searchText || card.dataset.name.includes(searchText);
+      const matchesAmenities = amenities.every((amenity) => card.dataset.amenities.includes(amenity));
+      const isVisible = matchesDestination && matchesPrice && matchesRating && matchesSearch && matchesAmenities;
+      card.classList.toggle("hidden-hotel", !isVisible);
+      if (isVisible) visibleCount += 1;
+    });
+
+    hotelCount.textContent = visibleCount;
+    noHotels.hidden = visibleCount !== 0;
+    priceOutput.textContent = `Up to PKR ${maximumPrice.toLocaleString("en-PK")} / night`;
+  }
+
+  function sortHotels() {
+    const sortedCards = [...hotelCards].sort((a, b) => {
+      if (hotelSort.value === "price-low") return Number(a.dataset.price) - Number(b.dataset.price);
+      if (hotelSort.value === "price-high") return Number(b.dataset.price) - Number(a.dataset.price);
+      if (hotelSort.value === "rating") return Number(b.dataset.rating) - Number(a.dataset.rating);
+      return hotelCards.indexOf(a) - hotelCards.indexOf(b);
+    });
+    sortedCards.forEach((card) => hotelGrid.appendChild(card));
+  }
+
+  function clearHotelFilters() {
+    document.querySelectorAll(".destination-filter").forEach((input) => { input.checked = true; });
+    document.querySelectorAll(".amenity-filter").forEach((input) => { input.checked = false; });
+    document.querySelector('input[name="rating-filter"][value="0"]').checked = true;
+    priceRange.value = priceRange.max;
+    hotelSearch.value = "";
+    hotelSort.value = "recommended";
+    sortHotels();
+    applyHotelFilters();
+  }
+
+  document.querySelectorAll(".destination-filter, .amenity-filter, input[name='rating-filter']").forEach((input) => {
+    input.addEventListener("change", applyHotelFilters);
+  });
+  priceRange.addEventListener("input", applyHotelFilters);
+  hotelSearch.addEventListener("input", applyHotelFilters);
+  hotelSort.addEventListener("change", () => { sortHotels(); applyHotelFilters(); });
+  document.getElementById("apply-filters").addEventListener("click", () => {
+    applyHotelFilters();
+    hotelGrid.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  document.getElementById("clear-filters").addEventListener("click", clearHotelFilters);
+  document.getElementById("reset-hotels").addEventListener("click", clearHotelFilters);
+
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll("[data-view]").forEach((item) => item.classList.remove("active"));
+      button.classList.add("active");
+      hotelGrid.classList.toggle("list-view", button.dataset.view === "list");
+    });
+  });
+
+  applyHotelFilters();
 }

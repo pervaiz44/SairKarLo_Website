@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Book hotels and guesthouses in Hunza, Skardu and Naran Kaghan with SairKarLo filters, real PKR rates and WhatsApp booking.">
+  <title>Hotels & Guesthouses — SairKarLo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="icon-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="icon-map-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="icon-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="icon-whatsapp" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path transform="translate(7.2 7.2) scale(.4)" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    <symbol id="icon-star" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></symbol>
+    <symbol id="icon-tag" viewBox="0 0 24 24"><path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3.24H4a1 1 0 0 0-1 1v5.59c0 .53.21 1.04.59 1.41l9.58 9.59a2 2 0 0 0 2.83 0l4.59-4.59a2 2 0 0 0 0-2.83z"/><circle cx="7.5" cy="7.5" r=".5"/></symbol>
+    <symbol id="icon-mountain" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></symbol>
+    <symbol id="icon-calculator" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></symbol>
+    <symbol id="icon-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="icon-facebook" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></symbol>
+    <symbol id="icon-instagram" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37zM17.5 6.5h.01"/></symbol>
+    <symbol id="icon-youtube" viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-1.92 29 29 0 0 0 .46-5.33 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></symbol>
+  </svg>
+  <header class="site-header" id="top">
+    <div class="container nav-wrap">
+      <a class="logo" href="index.html" aria-label="SairKarLo home">
+        <span class="logo-sair">Sa<span class="logo-i">ı<svg class="logo-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg></span>r</span><span class="logo-karlo">KarLo</span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html">Home</a>
+        <div class="nav-dropdown">
+          <a class="nav-link" href="destinations.html">Destinations <span class="chevron" aria-hidden="true">⌄</span></a>
+          <div class="dropdown-menu">
+            <a href="destinations.html#hunza">Hunza</a>
+            <a href="destinations.html#skardu">Skardu</a>
+            <a href="destinations.html#naran">Naran Kaghan</a>
+          </div>
+        </div>
+        <a class="nav-link active" href="hotels.html">Hotels</a>
+        <a class="nav-link" href="index.html#why">Rent a Car</a>
+        <a class="nav-link" href="index.html#why">Budget Planner</a>
+        <a class="nav-link" href="index.html#blog">Blog</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="need-help" href="https://wa.me/923404762507?text=Assalamualaikum%20SairKarLo%2C%20mujhe%20trip%20planning%20mein%20help%20chahiye." target="_blank" rel="noopener">
+          <span class="help-icon" aria-hidden="true"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-phone"></use></svg></span>
+          <span><small>Need Help?</small><strong>0340 4762507</strong></span>
+        </a>
+        <a class="btn btn-yellow btn-book" href="https://wa.me/923404762507?text=Assalamualaikum%20SairKarLo%2C%20main%20trip%20book%20karna%20chahta%20hoon." target="_blank" rel="noopener">Book Now <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="hotels-page">
+    <section class="hotels-hero">
+      <div class="container hotels-hero-inner">
+        <div>
+          <p class="breadcrumb dark"><a href="index.html">Home</a><span>/</span><strong>Hotels</strong></p>
+          <h1>Hotels <span>&</span> Guesthouses</h1>
+          <p>Handpicked stays across Pakistan's most beautiful destinations — from Hunza to Naran.</p>
+        </div>
+        <div class="hotels-trust">
+          <div><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-shield"></use></svg><span><strong>Verified Stays</strong><small>Quality checked</small></span></div>
+          <div><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-whatsapp"></use></svg><span><strong>24/7 Support</strong><small>On WhatsApp & Call</small></span></div>
+          <div><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-map-pin"></use></svg><span><strong>9 Stays</strong><small>Hunza, Skardu & Naran</small></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section hotels-section">
+      <div class="container hotels-layout">
+        <aside class="hotel-filters" aria-label="Hotel filters">
+          <div class="filter-head"><h2>Filters</h2><button id="clear-filters" type="button">Clear all</button></div>
+
+          <div class="filter-group">
+            <h3><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Destination</h3>
+            <label><span><input type="checkbox" class="destination-filter" value="hunza" checked> Hunza</span><small>3</small></label>
+            <label><span><input type="checkbox" class="destination-filter" value="skardu" checked> Skardu</span><small>3</small></label>
+            <label><span><input type="checkbox" class="destination-filter" value="naran" checked> Naran Kaghan</span><small>3</small></label>
+          </div>
+
+          <div class="filter-group">
+            <h3><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-tag"></use></svg> Price Range (PKR)</h3>
+            <input id="price-range" type="range" min="5000" max="20000" step="500" value="20000" aria-label="Maximum hotel price">
+            <div class="price-labels"><span>PKR 5,000</span><span>PKR 20,000+</span></div>
+            <p class="price-output" id="price-output">Up to PKR 20,000 / night</p>
+          </div>
+
+          <div class="filter-group">
+            <h3><svg class="icon icon-sm icon-fill" aria-hidden="true"><use href="#icon-star"></use></svg> Star Rating</h3>
+            <label><span><input type="radio" name="rating-filter" value="0" checked> All ratings</span></label>
+            <label><span><input type="radio" name="rating-filter" value="4.8"> ★★★★★ 4.8 & above</span></label>
+            <label><span><input type="radio" name="rating-filter" value="4.6"> ★★★★☆ 4.6 & above</span></label>
+            <label><span><input type="radio" name="rating-filter" value="4.3"> ★★★☆☆ 4.3 & above</span></label>
+          </div>
+
+          <div class="filter-group">
+            <h3><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-check"></use></svg> Amenities</h3>
+            <label><span><input type="checkbox" class="amenity-filter" value="free wifi"> Free WiFi</span></label>
+            <label><span><input type="checkbox" class="amenity-filter" value="breakfast"> Breakfast Included</span></label>
+            <label><span><input type="checkbox" class="amenity-filter" value="mountain view"> Mountain View</span></label>
+            <label><span><input type="checkbox" class="amenity-filter" value="parking"> Parking</span></label>
+            <label><span><input type="checkbox" class="amenity-filter" value="family rooms"> Family Rooms</span></label>
+          </div>
+
+          <button class="apply-filters" id="apply-filters" type="button">Apply Filters</button>
+
+          <div class="cant-find-card">
+            <h3>Can't find a stay?</h3>
+            <p>Chat with our travel expert for the best available option.</p>
+            <a href="https://wa.me/923404762507?text=Assalamualaikum%2C%20mujhe%20hotel%20booking%20mein%20help%20chahiye." target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Chat on WhatsApp</a>
+          </div>
+        </aside>
+
+        <div class="hotel-results">
+          <div class="hotel-results-head">
+            <div><h2><span id="hotel-count">9</span> stays found</h2><p id="hotel-count-text">in Hunza, Skardu & Naran Kaghan</p></div>
+            <div class="hotel-tools">
+              <label class="hotel-search"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-search"></use></svg><input id="hotel-search" type="search" placeholder="Search by hotel or place..."></label>
+              <select id="hotel-sort" aria-label="Sort hotels">
+                <option value="recommended">Sort: Recommended</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="rating">Highest Rated</option>
+              </select>
+              <div class="view-toggle" aria-label="Change hotel view">
+                <button class="active" type="button" data-view="grid" aria-label="Grid view">▦</button>
+                <button type="button" data-view="list" aria-label="List view">☰</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hotel-listing-grid" id="hotel-grid">
+            <article class="hotel-listing-card" data-hotel-card data-destination="hunza" data-price="18500" data-rating="4.8" data-name="hunza serena inn karimabad, hunza hunza" data-amenities="free wifi breakfast mountain view parking">
+              <div class="hotel-listing-media">
+                <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80" alt="Hunza Serena Inn in Hunza" loading="lazy">
+                <span class="hotel-destination-badge"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Hunza</span>
+                <button class="favorite" type="button" aria-label="Save Hunza Serena Inn"><svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg></button>
+              </div>
+              <div class="hotel-listing-body">
+                <h3>Hunza Serena Inn</h3>
+                <p class="location"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Karimabad, Hunza</p>
+                <div class="hotel-rating-row"><span class="stars">★★★★★</span><span>(1,243 reviews)</span><strong><svg class="icon icon-sm icon-fill" aria-hidden="true"><use href="#icon-star"></use></svg> 4.8</strong></div>
+                <ul class="amenities"><li>Free WiFi</li><li>Breakfast</li><li>Mountain View</li><li>Parking</li></ul>
+                <div class="hotel-listing-footer">
+                  <p class="hotel-price">PKR 18,500 <span>/ night</span></p>
+                  <a class="whatsapp-button" href="https://wa.me/923404762507?text=Assalamualaikum%2C%20I%20want%20to%20book%20Hunza%20Serena%20Inn%20in%20Hunza." target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book on WhatsApp</a>
+                </div>
+              </div>
+            </article>
+            <article class="hotel-listing-card" data-hotel-card data-destination="hunza" data-price="12500" data-rating="4.9" data-name="eagle's nest hotel duikar, hunza hunza" data-amenities="free wifi breakfast mountain view family rooms">
+              <div class="hotel-listing-media">
+                <img src="https://intothewildunknown.com/wp-content/uploads/2026/04/IMG_8429-1024x768.jpg" alt="Eagle's Nest Hotel in Hunza" loading="lazy">
+                <span class="hotel-destination-badge"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Hunza</span>
+                <button class="favorite" type="button" aria-label="Save Eagle's Nest Hotel"><svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg></button>
+              </div>
+              <div class="hotel-listing-body">
+                <h3>Eagle's Nest Hotel</h3>
+                <p class="location"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Duikar, Hunza</p>
+                <div class="hotel-rating-row"><span class="stars">★★★★★</span><span>(862 reviews)</span><strong><svg class="icon icon-sm icon-fill" aria-hidden="true"><use href="#icon-star"></use></svg> 4.9</strong></div>
+                <ul class="amenities"><li>Free WiFi</li><li>Breakfast</li><li>Mountain View</li><li>Family Rooms</li></ul>
+                <div class="hotel-listing-footer">
+                  <p class="hotel-price">PKR 12,500 <span>/ night</span></p>
+                  <a class="whatsapp-button" href="https://wa.me/923404762507?text=Assalamualaikum%2C%20I%20want%20to%20book%20Eagle's%20Nest%20Hotel%20in%20Hunza." target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book on WhatsApp</a>
+                </div>
+              </div>
+            </article>
+            <article class="hotel-listing-card" data-hotel-card data-destination="hunza" data-price="9800" data-rating="4.6" data-name="ribath hunza aliabad, hunza hunza" data-amenities="free wifi breakfast mountain view parking">
+              <div class="hotel-listing-media">
+                <img src="https://primelinedrive.com/wp-content/uploads/2026/07/Karimabad-Hunza-pakistan.webp" alt="Ribath Hunza in Hunza" loading="lazy">
+                <span class="hotel-destination-badge"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Hunza</span>
+                <button class="favorite" type="button" aria-label="Save Ribath Hunza"><svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg></button>
+              </div>
+              <div class="hotel-listing-body">
+                <h3>Ribath Hunza</h3>
+                <p class="location"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Aliabad, Hunza</p>
+                <div class="hotel-rating-row"><span class="stars">★★★★★</span><span>(634 reviews)</span><strong><svg class="icon icon-sm icon-fill" aria-hidden="true"><use href="#icon-star"></use></svg> 4.6</strong></div>
+                <ul class="amenities"><li>Free WiFi</li><li>Breakfast</li><li>Mountain View</li><li>Parking</li></ul>
+                <div class="hotel-listing-footer">
+                  <p class="hotel-price">PKR 9,800 <span>/ night</span></p>
+                  <a class="whatsapp-button" href="https://wa.me/923404762507?text=Assalamualaikum%2C%20I%20want%20to%20book%20Ribath%20Hunza%20in%20Hunza." target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book on WhatsApp</a>
+                </div>
+              </div>
+            </article>
+            <article class="hotel-listing-card" data-hotel-card data-destination="skardu" data-price="16999" data-rating="4.7" data-name="shigar heritage resort shigar, skardu skardu" data-amenities="free wifi breakfast mountain view restaurant">
+              <div class="hotel-listing-media">
+                <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80" alt="Shigar Heritage Resort in Skardu" loading="lazy">
+                <span class="hotel-destination-badge"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Skardu</span>
+                <button class="favorite" type="button" aria-label="Save Shigar Heritage Resort"><svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg></button>
+              </div>
+              <div class="hotel-listing-body">
+                <h3>Shigar Heritage Resort</h3>
+                <p class="location"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Shigar, Skardu</p>
+                <div class="hotel-rating-row"><span class="stars">★★★★★</span><span>(512 reviews)</span><strong><svg class="icon icon-sm icon-fill" aria-hidden="true"><use href="#icon-star"></use></svg> 4.7</strong></div>
+                <ul class="amenities"><li>Free WiFi</li><li>Breakfast</li><li>Mountain View</li><li>Restaurant</li></ul>
+                <div class="hotel-listing-footer">
+                  <p class="hotel-price">PKR 16,999 <span>/ night</span></p>
+                  <a class="whatsapp-button" href="https://wa.me/923404762507?text=Assalamualaikum%2C%20I%20want%20to%20book%20Shigar%20Heritage%20Resort%20in%20Skardu." target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book on WhatsApp</a>
+                </div>
+              </div>
+            </article>
+            <article class="hotel-listing-card" data-hotel-card data-destination="skardu" data-price="11500" data-rating="4.9" data-name="baltistan mountain chalet college road, skardu skardu" data-amenities="free wifi breakfast family rooms parking">
+              <div class="hotel-listing-media">
+                <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=900&q=80" alt="Baltistan Mountain Chalet in Skardu" loading="lazy">
+                <span class="hotel-destination-badge"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Skardu</span>
+                <button class="favorite" type="button" aria-label="Save Baltistan Mountain Chalet"><svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg></button>
+              </div>
+              <div class="hotel-listing-body">
+                <h3>Baltistan Mountain Chalet</h3>
+                <p class="location"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> College Road, Skardu</p>
+                <div class="hotel-rating-row"><span class="stars">★★★★★</span><span>(438 reviews)</span><strong><svg class="icon icon-sm icon-fill" aria-hidden="true"><use href="#icon-star"></use></svg> 4.9</strong></div>
+                <ul class="amenities"><li>Free WiFi</li><li>Breakfast</li><li>Family Rooms</li><li>Parking</li></ul>
+                <div class="hotel-listing-footer">
+                  <p class="hotel-price">PKR 11,500 <span>/ night</span></p>
+                  <a class="whatsapp-button" href="https://wa.me/923404762507?text=Assalamualaikum%2C%20I%20want%20to%20book%20Baltistan%20Mountain%20Chalet%20in%20Skardu." target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book on WhatsApp</a>
+                </div>
+              </div>
+            </article>
+            <article class="hotel-listing-card" data-hotel-card data-destination="skardu" data-price="9500" data-rating="4.6" data-name="hotel mashabrum college road, skardu skardu" data-amenities="free wifi restaurant mountain view parking">
+              <div class="hotel-listing-media">
+                <img src="https://www.soultrips.co/media/1553/shangrila-lower-kachura-lake.jpg" alt="Hotel Mashabrum in Skardu" loading="lazy">
+                <span class="hotel-destination-badge"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Skardu</span>
+                <button class="favorite" type="button" aria-label="Save Hotel Mashabrum"><svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg></button>
+              </div>
+              <div class="hotel-listing-body">
+                <h3>Hotel Mashabrum</h3>
+                <p class="location"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> College Road, Skardu</p>
+                <div class="hotel-rating-row"><span class="stars">★★★★★</span><span>(391 reviews)</span><strong><svg class="icon icon-sm icon-fill" aria-hidden="true"><use href="#icon-star"></use></svg> 4.6</strong></div>
+                <ul class="amenities"><li>Free WiFi</li><li>Restaurant</li><li>Mountain View</li><li>Parking</li></ul>
+                <div class="hotel-listing-footer">
+                  <p class="hotel-price">PKR 9,500 <span>/ night</span></p>
+                  <a class="whatsapp-button" href="https://wa.me/923404762507?text=Assalamualaikum%2C%20I%20want%20to%20book%20Hotel%20Mashabrum%20in%20Skardu." target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book on WhatsApp</a>
+                </div>
+              </div>
+            </article>
+            <article class="hotel-listing-card" data-hotel-card data-destination="naran" data-price="11500" data-rating="4.6" data-name="pine park lodges naran, kaghan valley naran kaghan" data-amenities="free wifi breakfast river view family rooms">
+              <div class="hotel-listing-media">
+                <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80" alt="Pine Park Lodges in Naran Kaghan" loading="lazy">
+                <span class="hotel-destination-badge"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Naran Kaghan</span>
+                <button class="favorite" type="button" aria-label="Save Pine Park Lodges"><svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg></button>
+              </div>
+              <div class="hotel-listing-body">
+                <h3>Pine Park Lodges</h3>
+                <p class="location"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Naran, Kaghan Valley</p>
+                <div class="hotel-rating-row"><span class="stars">★★★★★</span><span>(704 reviews)</span><strong><svg class="icon icon-sm icon-fill" aria-hidden="true"><use href="#icon-star"></use></svg> 4.6</strong></div>
+                <ul class="amenities"><li>Free WiFi</li><li>Breakfast</li><li>River View</li><li>Family Rooms</li></ul>
+                <div class="hotel-listing-footer">
+                  <p class="hotel-price">PKR 11,500 <span>/ night</span></p>
+                  <a class="whatsapp-button" href="https://wa.me/923404762507?text=Assalamualaikum%2C%20I%20want%20to%20book%20Pine%20Park%20Lodges%20in%20Naran%20Kaghan." target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book on WhatsApp</a>
+                </div>
+              </div>
+            </article>
+            <article class="hotel-listing-card" data-hotel-card data-destination="naran" data-price="10500" data-rating="4.6" data-name="grey walls mountain huts saiful muluk road, naran naran kaghan" data-amenities="free wifi breakfast mountain view parking">
+              <div class="hotel-listing-media">
+                <img src="https://marveloustourism.com/wp-content/uploads/2024/05/Lake-Saiful-Malok-Naran-by-Marvelous-Tourism-International-1.jpg" alt="Grey Walls Mountain Huts in Naran Kaghan" loading="lazy">
+                <span class="hotel-destination-badge"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Naran Kaghan</span>
+                <button class="favorite" type="button" aria-label="Save Grey Walls Mountain Huts"><svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg></button>
+              </div>
+              <div class="hotel-listing-body">
+                <h3>Grey Walls Mountain Huts</h3>
+                <p class="location"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Saiful Muluk Road, Naran</p>
+                <div class="hotel-rating-row"><span class="stars">★★★★★</span><span>(329 reviews)</span><strong><svg class="icon icon-sm icon-fill" aria-hidden="true"><use href="#icon-star"></use></svg> 4.6</strong></div>
+                <ul class="amenities"><li>Free WiFi</li><li>Breakfast</li><li>Mountain View</li><li>Parking</li></ul>
+                <div class="hotel-listing-footer">
+                  <p class="hotel-price">PKR 10,500 <span>/ night</span></p>
+                  <a class="whatsapp-button" href="https://wa.me/923404762507?text=Assalamualaikum%2C%20I%20want%20to%20book%20Grey%20Walls%20Mountain%20Huts%20in%20Naran%20Kaghan." target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book on WhatsApp</a>
+                </div>
+              </div>
+            </article>
+            <article class="hotel-listing-card" data-hotel-card data-destination="naran" data-price="8500" data-rating="4.3" data-name="faran hotel jheel road, naran naran kaghan" data-amenities="free wifi restaurant family rooms parking">
+              <div class="hotel-listing-media">
+                <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80" alt="Faran Hotel in Naran Kaghan" loading="lazy">
+                <span class="hotel-destination-badge"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Naran Kaghan</span>
+                <button class="favorite" type="button" aria-label="Save Faran Hotel"><svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg></button>
+              </div>
+              <div class="hotel-listing-body">
+                <h3>Faran Hotel</h3>
+                <p class="location"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Jheel Road, Naran</p>
+                <div class="hotel-rating-row"><span class="stars">★★★★★</span><span>(286 reviews)</span><strong><svg class="icon icon-sm icon-fill" aria-hidden="true"><use href="#icon-star"></use></svg> 4.3</strong></div>
+                <ul class="amenities"><li>Free WiFi</li><li>Restaurant</li><li>Family Rooms</li><li>Parking</li></ul>
+                <div class="hotel-listing-footer">
+                  <p class="hotel-price">PKR 8,500 <span>/ night</span></p>
+                  <a class="whatsapp-button" href="https://wa.me/923404762507?text=Assalamualaikum%2C%20I%20want%20to%20book%20Faran%20Hotel%20in%20Naran%20Kaghan." target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book on WhatsApp</a>
+                </div>
+              </div>
+            </article>
+          </div>
+          <div class="no-hotels" id="no-hotels" hidden>
+            <h3>No stays match your filters</h3>
+            <p>Try another destination, increase the price range or clear the filters.</p>
+            <button type="button" id="reset-hotels">Clear Filters</button>
+          </div>
+
+          <section class="hotels-cta">
+            <div><h2>Need a complete trip plan?</h2><p>Hotels, car, road guidance and estimated budget — all arranged through WhatsApp.</p></div>
+            <a class="btn btn-yellow" href="https://wa.me/923404762507?text=Assalamualaikum%2C%20mujhe%20complete%20trip%20plan%20chahiye." target="_blank" rel="noopener">Plan My Trip <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="logo footer-logo" href="index.html" aria-label="SairKarLo home">
+          <span class="logo-sair">Sa<span class="logo-i">ı<svg class="logo-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg></span>r</span><span class="logo-karlo">KarLo</span>
+        </a>
+        <p>Your trusted partner for exploring Hunza, Skardu and Naran Kaghan — with real rates and local expertise.</p>
+        <div class="social-links" aria-label="Social links">
+          <a href="#" aria-label="Facebook"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-facebook"></use></svg></a>
+          <a href="#" aria-label="Instagram"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-instagram"></use></svg></a>
+          <a href="#" aria-label="YouTube"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-youtube"></use></svg></a>
+          <a href="https://wa.me/923404762507" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg></a>
+        </div>
+      </div>
+
+      <nav aria-label="Quick links">
+        <h3>Quick Links</h3>
+        <a href="index.html">Home</a>
+        <a href="destinations.html">Destinations</a>
+        <a href="hotels.html">Hotels</a>
+        <a href="index.html#why">Rent a Car</a>
+        <a href="index.html#why">Budget Planner</a>
+        <a href="index.html#blog">Blog</a>
+      </nav>
+
+      <nav aria-label="Popular places">
+        <h3>Popular Places</h3>
+        <a href="destinations.html#hunza">Hunza Valley</a>
+        <a href="destinations.html#skardu">Skardu</a>
+        <a href="destinations.html#naran">Naran Kaghan</a>
+      </nav>
+
+      <div class="footer-contact">
+        <h3>Contact Us</h3>
+        <p><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Mansehra, Khyber Pakhtunkhwa, Pakistan</p>
+        <p><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-phone"></use></svg> <a href="tel:+923404762507">0340 4762507</a></p>
+        <p><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> <a href="https://wa.me/923404762507" target="_blank" rel="noopener">Chat on WhatsApp</a></p>
+        <p><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-clock"></use></svg> WhatsApp support available</p>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>© <span id="year">2026</span> SairKarLo. All rights reserved. Made for travelers in Pakistan.</p>
+      <div>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Refund Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <a class="floating-whatsapp" href="https://wa.me/923404762507?text=Assalamualaikum%20SairKarLo%2C%20mujhe%20trip%20planning%20mein%20help%20chahiye." target="_blank" rel="noopener" aria-label="Chat with SairKarLo on WhatsApp"><svg class="icon icon-xl" aria-hidden="true"><use href="#icon-whatsapp"></use></svg></a>
+
+  <script src="assets/js/script.js"></script>
+</body>
+</html>
