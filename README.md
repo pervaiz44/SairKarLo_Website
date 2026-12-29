@@ -2,31 +2,19 @@
 
 SairKarLo is a Pakistan travel-planning website for Hunza, Skardu and Naran Kaghan.
 
-## Current page
+## Pages
 
-- Page 1: Home page (`index.html`)
+- `index.html` — Home Page
+- `destinations.html` — Page 2: Destinations, Road Status and Tour Guide
 
-The Home page includes the final SairKarLo text logo, destination cards, road-status section, featured hotels, blog cards and WhatsApp booking links.
+## Structure
 
-WhatsApp: 0340 4762507
+- `assets/css/style.css` — website styling, hover effects and animations
+- `assets/js/script.js` — menu, search, destination switching, filters and live weather
+- `assets/images/` — local picture copies for the downloadable package
 
-## Project structure
+## Live Website
 
-```text
-SairKarLo_Website/
-├── index.html
-├── assets/
-│   ├── css/
-│   │   └── style.css
-│   ├── js/
-│   │   └── script.js
-│   └── images/
-└── README.md
-```
+https://pervaiz44.github.io/SairKarLo_Website/
 
-## Notes
-
-- Home page photos currently use temporary online image links so the GitHub Pages version displays correctly; replace them with owned photos in `assets/images/` before public launch.
-- Destination and hotel prices shown on the first Home page are sample starting rates and should be confirmed before public launch.
-- Road-status labels are placeholders until the road-update system is added.
-- More pages will be added one by one: Destinations, Hotels, Rent a Car, Budget Planner, Blog and Contact.
+Destination prices, hotel rates and estimated costs are sample starting rates and should be confirmed before public launch. Road status is manually confirmed through WhatsApp.

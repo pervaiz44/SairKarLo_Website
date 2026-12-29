@@ -25,12 +25,17 @@ mainNav.querySelectorAll("a").forEach((link) => {
   });
 });
 
-document.querySelectorAll(".favorite").forEach((button) => {
-  button.addEventListener("click", () => {
-    const isActive = button.classList.toggle("active");
-    button.setAttribute("aria-pressed", String(isActive));
+function bindFavoriteButtons() {
+  document.querySelectorAll(".favorite:not([data-bound])").forEach((button) => {
+    button.dataset.bound = "true";
+    button.addEventListener("click", () => {
+      const isActive = button.classList.toggle("active");
+      button.setAttribute("aria-pressed", String(isActive));
+    });
   });
-});
+}
+
+bindFavoriteButtons();
 
 if (travelDate) {
   const today = new Date();
@@ -40,7 +45,7 @@ if (travelDate) {
   travelDate.min = localDate;
 }
 
-searchForm.addEventListener("submit", (event) => {
+if (searchForm) searchForm.addEventListener("submit", (event) => {
   event.preventDefault();
 
   const destination = document.querySelector("#destination").value;
@@ -65,13 +70,13 @@ searchForm.addEventListener("submit", (event) => {
   window.open(whatsappUrl, "_blank", "noopener,noreferrer");
 });
 
-year.textContent = new Date().getFullYear();
+if (year) year.textContent = new Date().getFullYear();
 
 // Premium scroll-reveal animation for sections and cards.
 document.documentElement.classList.add("js");
 
 const revealItems = document.querySelectorAll(
-  ".section-head, .destination-card, .hotel-card, .feature-card, .blog-card, .trust-row, .footer-grid > div"
+  ".section-head, .destination-card, .hotel-card, .feature-card, .blog-card, .trust-row, .destination-choice, .detail-block, .sidebar-card, .footer-grid > div"
 );
 
 revealItems.forEach((item, index) => {
@@ -95,4 +100,254 @@ if ("IntersectionObserver" in window) {
   revealItems.forEach((item) => revealObserver.observe(item));
 } else {
   revealItems.forEach((item) => item.classList.add("is-visible"));
+}
+
+// Page 2 — Destinations data, filters, detail switching and live weather.
+const destinationData = {
+  hunza: {
+    name: "Hunza Valley",
+    shortName: "Hunza",
+    region: "Gilgit-Baltistan, Pakistan",
+    rating: "4.9",
+    altitude: "Altitude: 2,438 m",
+    days: "Best for 3–5 Days",
+    travellers: "Family & Honeymoon",
+    image: "https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp",
+    lat: 36.3167,
+    lon: 74.65,
+    roadTitle: "Karakoram Highway",
+    roadText: "Confirm the latest KKH update before departure. Mountain weather can change road conditions quickly.",
+    about: "Hunza Valley is a breathtaking mountain valley in Gilgit-Baltistan, surrounded by Rakaposhi, Ultar Sar and the Passu Cones. Famous for Attabad Lake, ancient forts, apricot orchards and warm local hospitality, it is a perfect blend of natural beauty, culture and adventure along the legendary Karakoram Highway.",
+    tags: ["Apricot Orchards", "Scenic Views", "Karakoram Peaks", "Warm Hospitality"],
+    bestTime: "Best: April to October for clear views, blossom season, autumn colours and easier road travel.",
+    costs: [["Transport (Shared)", "PKR 3,500"], ["Hotel (Mid-Range)", "PKR 8,000"], ["Food & Drinks", "PKR 2,500"], ["Tours & Entry Fees", "PKR 1,500"], ["Miscellaneous", "PKR 1,000"]],
+    total: "PKR 16,500 / day",
+    places: [
+      ["Attabad Lake", "Glacial Lake • Gojal", "https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp"],
+      ["Baltit Fort", "Historic Fort • Karimabad", "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80"],
+      ["Passu Cones", "Iconic Peaks • Passu", "https://explorepakistantours.pk/wp-content/uploads/2025/04/Passu-Cones-Photo.jpg"],
+      ["Eagle's Nest", "Viewpoint • Duikar", "https://intothewildunknown.com/wp-content/uploads/2026/04/IMG_8429-1024x768.jpg"]
+    ],
+    guide: [
+      ["When to Go", "April to October is the most comfortable season. Spring brings blossom, while October offers golden autumn colours."],
+      ["What to Carry", "Warm jacket, comfortable walking shoes, sunglasses, sunscreen, power bank and basic medicines."],
+      ["Local Respect", "Dress modestly in villages, ask before photographing people and keep lakes and viewpoints clean."],
+      ["Travel Tip", "Start early for Attabad Lake and Passu so you can return before dark and enjoy the best light."]
+    ],
+    hotels: [
+      ["Hunza Serena Inn", "Karimabad, Hunza", "4.8", "PKR 18,500", "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80"],
+      ["Eagle's Nest Hotel", "Duikar, Hunza", "4.9", "PKR 12,500", "https://intothewildunknown.com/wp-content/uploads/2026/04/IMG_8429-1024x768.jpg"],
+      ["Ribath Hunza", "Aliabad, Hunza", "4.6", "PKR 9,800", "https://primelinedrive.com/wp-content/uploads/2026/07/Karimabad-Hunza-pakistan.webp"]
+    ]
+  },
+  skardu: {
+    name: "Skardu",
+    shortName: "Skardu",
+    region: "Gilgit-Baltistan, Pakistan",
+    rating: "4.8",
+    altitude: "Altitude: 2,228 m",
+    days: "Best for 4–6 Days",
+    travellers: "Adventure & Nature",
+    image: "https://www.soultrips.co/media/1553/shangrila-lower-kachura-lake.jpg",
+    lat: 35.2971,
+    lon: 75.6333,
+    roadTitle: "Skardu Road",
+    roadText: "Confirm the latest Skardu Road and flight status before departure, especially after rain or snowfall.",
+    about: "Skardu is the gateway to some of the world's highest mountains, known for Shangrila Lake, Deosai Plains, the cold desert and dramatic Karakoram landscapes. It is ideal for travellers who want lakes, wide valleys, local culture and unforgettable mountain views in one journey.",
+    tags: ["Shangrila Lake", "Deosai Plains", "Cold Desert", "Karakoram Views"],
+    bestTime: "Best: May to October for lakes, Deosai access and clearer mountain views. Winter is very cold.",
+    costs: [["Transport (Shared)", "PKR 4,500"], ["Hotel (Mid-Range)", "PKR 8,500"], ["Food & Drinks", "PKR 2,800"], ["Tours & Entry Fees", "PKR 2,000"], ["Miscellaneous", "PKR 1,200"]],
+    total: "PKR 19,000 / day",
+    places: [
+      ["Shangrila Lake", "Lower Kachura • Skardu", "https://www.soultrips.co/media/1553/shangrila-lower-kachura-lake.jpg"],
+      ["Deosai Plains", "High Plateau • Wildflowers", "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80"],
+      ["Upper Kachura Lake", "Clear Lake • Kachura", "https://www.soultrips.co/media/1553/shangrila-lower-kachura-lake.jpg"],
+      ["Skardu Valley", "River & Mountains • Skardu", "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=900&q=80"]
+    ],
+    guide: [
+      ["When to Go", "May to October is best. Deosai is usually accessible in summer, while winter brings severe cold."],
+      ["What to Carry", "Warm layers, windproof jacket, trekking shoes, sunscreen, sunglasses and altitude medicine if advised."],
+      ["Local Respect", "Protect lakes and Deosai wildlife, avoid littering and respect local customs in villages."],
+      ["Travel Tip", "Keep one flexible day in your plan because mountain roads and flights can be affected by weather."]
+    ],
+    hotels: [
+      ["Shigar Heritage Resort", "Shigar, Skardu", "4.7", "PKR 16,999", "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80"],
+      ["Baltistan Mountain Chalet", "College Road, Skardu", "4.9", "PKR 11,500", "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=900&q=80"],
+      ["Hotel Mashabrum", "College Road, Skardu", "4.6", "PKR 9,500", "https://www.soultrips.co/media/1553/shangrila-lower-kachura-lake.jpg"]
+    ]
+  },
+  naran: {
+    name: "Naran Kaghan",
+    shortName: "Naran Kaghan",
+    region: "Khyber Pakhtunkhwa, Pakistan",
+    rating: "4.7",
+    altitude: "Altitude: 2,409 m",
+    days: "Best for 2–4 Days",
+    travellers: "Family & Weekend Trips",
+    image: "https://marveloustourism.com/wp-content/uploads/2024/05/Lake-Saiful-Malok-Naran-by-Marvelous-Tourism-International-1.jpg",
+    lat: 34.9,
+    lon: 73.65,
+    roadTitle: "Naran–Babusar Road",
+    roadText: "Confirm the latest Naran and Babusar Top road update before departure. Snow can close high sections in winter.",
+    about: "Naran Kaghan is a green mountain valley famous for Saiful Muluk Lake, Lulusar Lake, Babusar Top and the Kunhar River. It is one of Pakistan's most loved family destinations, offering cool weather, pine forests, waterfalls and scenic roads through the Kaghan Valley.",
+    tags: ["Saiful Muluk Lake", "Babusar Top", "Kunhar River", "Pine Forests"],
+    bestTime: "Best: May to September for open roads and lake access. Babusar Top can remain snow-covered in winter.",
+    costs: [["Transport (Shared)", "PKR 2,800"], ["Hotel (Mid-Range)", "PKR 6,500"], ["Food & Drinks", "PKR 2,200"], ["Tours & Entry Fees", "PKR 1,200"], ["Miscellaneous", "PKR 800"]],
+    total: "PKR 13,500 / day",
+    places: [
+      ["Saiful Muluk Lake", "Alpine Lake • Naran", "https://marveloustourism.com/wp-content/uploads/2024/05/Lake-Saiful-Malok-Naran-by-Marvelous-Tourism-International-1.jpg"],
+      ["Babusar Top", "Mountain Pass • 4,173 m", "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80"],
+      ["Lulusar Lake", "Mountain Lake • Kaghan", "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80"],
+      ["Kunhar River", "River Views • Naran", "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80"]
+    ],
+    guide: [
+      ["When to Go", "May to September is the main season. July and August are busy, so book hotels in advance."],
+      ["What to Carry", "Light warm jacket, rain cover, walking shoes, sunscreen and cash for small local payments."],
+      ["Local Respect", "Keep Saiful Muluk clean, avoid damaging plants and respect local drivers and residents."],
+      ["Travel Tip", "Visit Saiful Muluk early in the morning for calmer views and better photographs."]
+    ],
+    hotels: [
+      ["Pine Park Lodges", "Naran, Kaghan Valley", "4.6", "PKR 11,500", "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80"],
+      ["Grey Walls Mountain Huts", "Saiful Muluk Road, Naran", "4.6", "PKR 10,500", "https://marveloustourism.com/wp-content/uploads/2024/05/Lake-Saiful-Malok-Naran-by-Marvelous-Tourism-International-1.jpg"],
+      ["Faran Hotel", "Jheel Road, Naran", "4.3", "PKR 8,500", "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80"]
+    ]
+  }
+};
+
+const weatherDescriptions = {
+  0: ["☀", "Clear Sky"], 1: ["🌤", "Mainly Clear"], 2: ["⛅", "Partly Cloudy"], 3: ["☁", "Overcast"],
+  45: ["🌫", "Fog"], 48: ["🌫", "Fog"], 51: ["🌦", "Light Drizzle"], 53: ["🌦", "Drizzle"], 55: ["🌦", "Drizzle"],
+  61: ["🌧", "Light Rain"], 63: ["🌧", "Rain"], 65: ["🌧", "Heavy Rain"], 71: ["❄", "Light Snow"], 73: ["❄", "Snow"], 75: ["❄", "Heavy Snow"],
+  80: ["🌦", "Rain Showers"], 81: ["🌧", "Rain Showers"], 82: ["🌧", "Heavy Showers"], 95: ["⛈", "Thunderstorm"]
+};
+
+function setText(id, value) {
+  const element = document.getElementById(id);
+  if (element) element.textContent = value;
+}
+
+async function loadDestinationWeather(destination) {
+  setText("weather-temp", "--°C");
+  setText("weather-condition", "Loading weather");
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${destination.lat}&longitude=${destination.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=Asia%2FKarachi`;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Weather unavailable");
+    const data = await response.json();
+    const current = data.current;
+    const description = weatherDescriptions[current.weather_code] || ["🌤", "Current Weather"];
+    setText("weather-symbol", description[0]);
+    setText("weather-temp", `${Math.round(current.temperature_2m)}°C`);
+    setText("weather-condition", description[1]);
+    setText("weather-feels", `${Math.round(current.apparent_temperature)}°C`);
+    setText("weather-wind", `${Math.round(current.wind_speed_10m)} km/h`);
+    setText("weather-humidity", `${Math.round(current.relative_humidity_2m)}%`);
+  } catch (error) {
+    setText("weather-symbol", "🌤");
+    setText("weather-condition", "Weather unavailable");
+  }
+}
+
+function renderDestination(key) {
+  const destination = destinationData[key];
+  if (!destination || !document.getElementById("destination-detail")) return;
+
+  document.querySelectorAll("[data-destination-card]").forEach((card) => {
+    card.classList.toggle("selected", card.dataset.destinationCard === key);
+  });
+
+  const detailImage = document.getElementById("detail-image");
+  detailImage.src = destination.image;
+  detailImage.alt = `${destination.name} destination`;
+  setText("detail-breadcrumb", destination.name);
+  setText("detail-name", destination.name);
+  setText("detail-rating", destination.rating);
+  setText("detail-region", destination.region);
+  setText("detail-altitude", destination.altitude);
+  setText("detail-days", destination.days);
+  setText("detail-travellers", destination.travellers);
+  setText("road-title", destination.roadTitle);
+  setText("road-text", destination.roadText);
+  setText("about-title", `About ${destination.shortName}`);
+  setText("detail-about", destination.about);
+  setText("places-title", `Top Places in ${destination.shortName}`);
+  setText("guide-title", `${destination.shortName} Travel Guidelines`);
+  setText("best-time-note", destination.bestTime);
+  setText("cost-total", destination.total);
+  setText("stay-title", `Where to Stay in ${destination.shortName}`);
+  setText("cta-title", `Ready to explore ${destination.shortName}?`);
+
+  const encodedName = encodeURIComponent(destination.shortName);
+  document.getElementById("road-whatsapp").href = `https://wa.me/923404762507?text=Assalamualaikum%2C%20please%20share%20the%20latest%20${encodedName}%20road%20status.`;
+  document.getElementById("detail-cta").href = `https://wa.me/923404762507?text=Assalamualaikum%2C%20I%20want%20to%20plan%20a%20${encodedName}%20trip.`;
+  document.getElementById("custom-quote").href = `https://wa.me/923404762507?text=Assalamualaikum%2C%20please%20share%20a%20custom%20${encodedName}%20trip%20quote.`;
+  document.getElementById("cta-whatsapp").href = `https://wa.me/923404762507?text=Assalamualaikum%2C%20I%20want%20to%20plan%20a%20${encodedName}%20trip.`;
+
+  document.getElementById("detail-tags").innerHTML = destination.tags.map((tag) => `<span>${tag}</span>`).join("");
+  document.getElementById("cost-list").innerHTML = destination.costs.map(([label, value]) => `<div class="cost-row"><span>${label}</span><strong>${value}</strong></div>`).join("");
+  document.getElementById("place-grid").innerHTML = destination.places.map(([name, meta, image]) => `
+    <article class="place-card">
+      <img src="${image}" alt="${name}" loading="lazy">
+      <button class="favorite" type="button" aria-label="Save ${name}"><svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg></button>
+      <div><h3>${name}</h3><p>${meta}</p></div>
+    </article>`).join("");
+  document.getElementById("guide-grid").innerHTML = destination.guide.map(([title, text]) => `
+    <article class="guide-card"><h3>${title}</h3><p>${text}</p></article>`).join("");
+  document.getElementById("stay-grid").innerHTML = destination.hotels.map(([name, area, rating, price, image]) => `
+    <article class="stay-card">
+      <div class="stay-media">
+        <img src="${image}" alt="${name}" loading="lazy">
+        <span class="rating-badge"><svg class="icon icon-sm icon-fill" aria-hidden="true"><use href="#icon-star"></use></svg> ${rating}</span>
+        <button class="favorite" type="button" aria-label="Save ${name}"><svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg></button>
+      </div>
+      <div class="stay-body">
+        <h3>${name}</h3>
+        <p class="location"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> ${area}</p>
+        <p class="stars">★★★★★ <span>Excellent</span></p>
+        <ul class="amenities"><li>Free WiFi</li><li>Breakfast</li><li>Mountain View</li></ul>
+        <div class="stay-footer">
+          <strong>${price} <small>/ night</small></strong>
+          <a class="whatsapp-button" href="https://wa.me/923404762507?text=${encodeURIComponent(`Assalamualaikum, I want to book ${name} in ${destination.shortName}.`)}" target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book</a>
+        </div>
+      </div>
+    </article>`).join("");
+
+  bindFavoriteButtons();
+  loadDestinationWeather(destination);
+}
+
+function highlightPanel(panel) {
+  const target = panel === "guide" ? document.getElementById("tour-guide") : document.getElementById("road-panel");
+  if (!target) return;
+  target.scrollIntoView({ behavior: "smooth", block: "center" });
+  target.classList.add("highlight-panel");
+  window.setTimeout(() => target.classList.remove("highlight-panel"), 1800);
+}
+
+if (document.getElementById("destination-detail")) {
+  const hashDestination = window.location.hash.replace("#", "");
+  renderDestination(destinationData[hashDestination] ? hashDestination : "hunza");
+
+  document.querySelectorAll(".filter-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      document.querySelectorAll(".filter-chip").forEach((item) => item.classList.remove("active"));
+      chip.classList.add("active");
+      const filter = chip.dataset.filter;
+      document.querySelectorAll("[data-destination-card]").forEach((card) => {
+        card.classList.toggle("hidden-card", filter !== "all" && card.dataset.destinationCard !== filter);
+      });
+      if (filter !== "all") renderDestination(filter);
+    });
+  });
+
+  document.querySelectorAll("[data-destination]").forEach((button) => {
+    button.addEventListener("click", () => {
+      renderDestination(button.dataset.destination);
+      if (button.dataset.panel) {
+        highlightPanel(button.dataset.panel);
+      } else {
+        document.getElementById("destination-detail").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  });
 }
