@@ -969,3 +969,112 @@ if (contactForm) {
     window.open(`https://wa.me/923404762507?text=${encodeURIComponent(whatsappMessage)}`, "_blank", "noopener,noreferrer");
   });
 }
+
+// Phase 2 — Backend API connection.
+// When the backend is deployed, set SAIRKARLO_API_URL to its public URL,
+// for example: const SAIRKARLO_API_URL = "https://sairkarlo-api.onrender.com/api";
+// On localhost it automatically talks to the local backend (npm run dev).
+// If the API is unavailable, the website keeps showing its built-in data,
+// so visitors never see a broken page.
+const SAIRKARLO_API_URL =
+  window.SAIRKARLO_API_URL ||
+  (["localhost", "127.0.0.1"].includes(window.location.hostname)
+    ? "http://localhost:5000/api"
+    : "");
+
+async function fetchFromApi(path) {
+  if (!SAIRKARLO_API_URL) return null;
+  try {
+    const response = await fetch(`${SAIRKARLO_API_URL}${path}`);
+    if (!response.ok) return null;
+    const result = await response.json();
+    return result.success ? result.data : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function formatPKR(amount) {
+  return `PKR ${Number(amount).toLocaleString("en-PK")}`;
+}
+
+async function syncHotelsFromApi() {
+  const grid = document.getElementById("hotel-grid");
+  if (!grid) return;
+  const hotels = await fetchFromApi("/hotels");
+  if (!hotels || hotels.length === 0) return;
+
+  const cards = Array.from(grid.querySelectorAll("[data-hotel-card]"));
+  hotels.forEach((hotel) => {
+    const card = cards.find(
+      (item) => item.querySelector("h3")?.textContent.trim().toLowerCase() === hotel.name.toLowerCase()
+    );
+    if (!card) return;
+    card.dataset.destination = hotel.destination;
+    card.dataset.price = hotel.pricePerNight;
+    card.dataset.rating = hotel.rating;
+    card.dataset.amenities = (hotel.amenities || []).join(" ").toLowerCase();
+    const price = card.querySelector(".hotel-price");
+    if (price) price.innerHTML = `${formatPKR(hotel.pricePerNight)} <span>/ night</span>`;
+    const rating = card.querySelector(".hotel-rating-row strong");
+    if (rating && hotel.rating) {
+      rating.innerHTML = `<svg class="icon icon-sm icon-fill" aria-hidden="true"><use href="#icon-star"></use></svg> ${hotel.rating}`;
+    }
+    const amenities = card.querySelector(".amenities");
+    if (amenities && hotel.amenities?.length) {
+      amenities.innerHTML = hotel.amenities.map((item) => `<li>${item}</li>`).join("");
+    }
+  });
+  document.documentElement.dataset.apiHotels = "connected";
+}
+
+async function syncCarsFromApi() {
+  const grid = document.getElementById("car-grid");
+  if (!grid) return;
+  const cars = await fetchFromApi("/cars");
+  if (!cars || cars.length === 0) return;
+
+  const cards = Array.from(grid.querySelectorAll("[data-car-card]"));
+  cars.forEach((car) => {
+    const card = cards.find(
+      (item) => (item.dataset.carName || "").toLowerCase() === car.name.toLowerCase()
+    );
+    if (!card) return;
+    card.dataset.category = car.category;
+    card.dataset.seats = car.seats;
+    const price = card.querySelector(".car-price");
+    if (price) {
+      price.innerHTML = `${formatPKR(car.pricePerDay)} <span>/ day</span><small>Driver included</small>`;
+    }
+    const specs = card.querySelectorAll(".car-specs li strong");
+    if (specs[0]) specs[0].textContent = `${car.seats} Seats`;
+    if (specs[1] && car.bags) specs[1].textContent = `${car.bags} Bags`;
+    if (specs[2]) specs[2].textContent = car.ac ? "AC" : "Non-AC";
+    if (specs[3] && car.transmission) specs[3].textContent = car.transmission;
+  });
+  document.documentElement.dataset.apiCars = "connected";
+}
+
+async function syncRoadStatusFromApi() {
+  const roadTitle = document.getElementById("road-title");
+  if (!roadTitle || typeof destinationData === "undefined") return;
+  const statuses = await fetchFromApi("/road-status");
+  if (!statuses || statuses.length === 0) return;
+
+  statuses.forEach((item) => {
+    if (destinationData[item.slug]) {
+      destinationData[item.slug].roadStatus = item.roadStatus;
+      if (item.roadNote) destinationData[item.slug].roadText = item.roadNote;
+    }
+  });
+  const hashDestination = window.location.hash.replace("#", "");
+  if (typeof renderDestination === "function") {
+    renderDestination(destinationData[hashDestination] ? hashDestination : "hunza");
+  }
+  document.documentElement.dataset.apiRoadStatus = "connected";
+}
+
+syncHotelsFromApi();
+syncCarsFromApi();
+syncRoadStatusFromApi();
+
