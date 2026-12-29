@@ -4310,3 +4310,6 @@ html {
   .info-cta .btn { width: 100%; }
   .legal-card { padding: 24px; }
 }
+
+.team-photo { object-fit: cover; object-position: center 28%; padding: 0; background: var(--green-50); }
+.featured-team .team-avatar { width: 150px; height: 150px; }
