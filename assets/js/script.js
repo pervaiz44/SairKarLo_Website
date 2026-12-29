@@ -980,7 +980,7 @@ const SAIRKARLO_API_URL =
   window.SAIRKARLO_API_URL ||
   (["localhost", "127.0.0.1"].includes(window.location.hostname)
     ? "http://localhost:5000/api"
-    : "");
+    : "https://sairkarlo-api.vercel.app/api");
 
 async function fetchFromApi(path) {
   if (!SAIRKARLO_API_URL) return null;
@@ -1083,7 +1083,7 @@ syncRoadStatusFromApi();
 (function initOnlineBooking() {
   const apiUrl = typeof SAIRKARLO_API_URL !== "undefined" ? SAIRKARLO_API_URL : "";
   const bookLinks = [...document.querySelectorAll('a[href*="wa.me"]')]
-    .filter((link) => /book/i.test(link.textContent));
+    .filter((link) => /book/i.test(link.textContent) && !link.closest(".nav-actions, .site-header, .site-footer"));
   if (!bookLinks.length) return;
 
   const modal = document.createElement("div");
@@ -1097,6 +1097,7 @@ syncRoadStatusFromApi();
       <form id="booking-form">
         <label>Your Name <input name="customerName" required placeholder="Full name"></label>
         <label>Phone / WhatsApp <input name="phone" required placeholder="03xx xxxxxxx"></label>
+        <label>Email <input name="email" type="email" placeholder="you@example.com"></label>
         <label>Travel Date <input name="travelDate" type="date"></label>
         <label>Guests <input name="guests" type="number" min="1" value="2"></label>
         <label>Message <textarea name="message" rows="3" placeholder="Any special request?"></textarea></label>
@@ -1119,6 +1120,15 @@ syncRoadStatusFromApi();
       currentItem = card?.querySelector("h3")?.textContent.trim() || "SairKarLo Booking";
       modal.querySelector("#booking-item-name").textContent = currentItem;
       result.textContent = "";
+      try {
+        const savedUser = JSON.parse(localStorage.getItem("sairkarloUser") || "null");
+        if (savedUser) {
+          const form = modal.querySelector("#booking-form");
+          if (savedUser.name) form.elements.customerName.value = savedUser.name;
+          if (savedUser.phone) form.elements.phone.value = savedUser.phone;
+          if (savedUser.email && form.elements.email) form.elements.email.value = savedUser.email;
+        }
+      } catch (error) {}
       modal.hidden = false;
       document.body.style.overflow = "hidden";
     });
@@ -1144,7 +1154,7 @@ syncRoadStatusFromApi();
     try {
       const response = await fetch(`${apiUrl}/bookings`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(localStorage.getItem("sairkarloUserToken") ? { Authorization: `Bearer ${localStorage.getItem("sairkarloUserToken")}` } : {}) },
         body: JSON.stringify(data),
       });
       const saved = await response.json();
@@ -1155,4 +1165,113 @@ syncRoadStatusFromApi();
       result.textContent = "Could not send booking right now. Please book on WhatsApp.";
     }
   });
+})();
+
+
+// Phase 5: User login/signup, navbar account state and My Bookings
+(function initUserAuth() {
+  const apiUrl = typeof SAIRKARLO_API_URL !== "undefined" ? SAIRKARLO_API_URL : "";
+  const getUser = () => { try { return JSON.parse(localStorage.getItem("sairkarloUser") || "null"); } catch { return null; } };
+  const getToken = () => localStorage.getItem("sairkarloUserToken") || "";
+
+  function renderNavAuth() {
+    const nav = document.getElementById("main-nav");
+    if (!nav || nav.querySelector(".nav-auth")) return;
+    const wrap = document.createElement("span");
+    wrap.className = "nav-auth";
+    const user = getUser();
+    if (user && getToken()) {
+      const firstName = String(user.name || "Account").trim().split(" ")[0];
+      wrap.innerHTML = `<a href="my-bookings.html" class="nav-user-name">Hi, ${firstName}</a><button type="button" id="nav-logout">Logout</button>`;
+    } else {
+      wrap.innerHTML = `<a href="login.html">Login</a><a href="signup.html">Sign Up</a>`;
+    }
+    nav.appendChild(wrap);
+    wrap.querySelector("#nav-logout")?.addEventListener("click", () => {
+      localStorage.removeItem("sairkarloUserToken");
+      localStorage.removeItem("sairkarloUser");
+      window.location.href = "index.html";
+    });
+  }
+  renderNavAuth();
+
+  async function submitAuth(formId, messageId, path, buildData) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+    const message = document.getElementById(messageId);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = buildData();
+      message.className = "auth-message";
+      if (Object.values(data).some((value) => value === "" && value !== data.phone)) {
+        message.textContent = "Please fill all required fields.";
+        return;
+      }
+      if (data.password && data.password.length < 6) {
+        message.textContent = "Password must be at least 6 characters.";
+        return;
+      }
+      message.textContent = "Please wait...";
+      try {
+        const response = await fetch(`${apiUrl}${path}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Something went wrong. Please try again.");
+        localStorage.setItem("sairkarloUserToken", result.token);
+        localStorage.setItem("sairkarloUser", JSON.stringify(result.data));
+        message.className = "auth-message success";
+        message.textContent = "Success! Redirecting to your bookings...";
+        window.location.href = "my-bookings.html";
+      } catch (error) {
+        message.textContent = error.message || "Could not connect. Please check your internet and try again.";
+      }
+    });
+  }
+
+  submitAuth("login-form", "login-message", "/auth/login", () => ({
+    email: document.getElementById("login-email").value.trim(),
+    password: document.getElementById("login-password").value,
+  }));
+  submitAuth("signup-form", "signup-message", "/auth/signup", () => ({
+    name: document.getElementById("signup-name").value.trim(),
+    email: document.getElementById("signup-email").value.trim(),
+    phone: document.getElementById("signup-phone").value.trim(),
+    password: document.getElementById("signup-password").value,
+  }));
+
+  async function loadMyBookings() {
+    const grid = document.getElementById("my-bookings-grid");
+    if (!grid) return;
+    const message = document.getElementById("my-bookings-message");
+    if (!getToken()) {
+      message.innerHTML = 'Please <a href="login.html">login</a> to see your bookings. New here? <a href="signup.html">Create an account</a>.';
+      return;
+    }
+    try {
+      const response = await fetch(`${apiUrl}/auth/my-bookings`, { headers: { Authorization: `Bearer ${getToken()}` } });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || "Could not load bookings");
+      if (!result.data.length) {
+        message.textContent = "You have no bookings yet. Explore hotels and cars to make your first booking.";
+        return;
+      }
+      message.textContent = "";
+      grid.innerHTML = result.data.map((booking) => `
+        <article class="my-booking-card">
+          <span class="booking-status">${booking.status || "pending"}</span>
+          <h3>${booking.itemName || "SairKarLo Booking"}</h3>
+          <p><strong>Booking Code:</strong> ${booking.bookingCode || "-"}</p>
+          <p><strong>Type:</strong> ${booking.bookingType || "inquiry"}</p>
+          ${booking.travelDate ? `<p><strong>Travel Date:</strong> ${booking.travelDate}</p>` : ""}
+          <p><strong>Guests:</strong> ${booking.guests || 1}</p>
+          ${booking.message ? `<p>${booking.message}</p>` : ""}
+        </article>`).join("");
+    } catch (error) {
+      message.textContent = error.message || "Could not load your bookings right now.";
+    }
+  }
+  loadMyBookings();
 })();
