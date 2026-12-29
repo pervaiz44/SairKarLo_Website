@@ -1287,3 +1287,163 @@ syncRoadStatusFromApi();
   }
   loadMyBookings();
 })();
+
+// Feedback (approval-based) + forgot password
+(function initFeedbackAndReset() {
+  const apiUrl = typeof SAIRKARLO_API_URL !== "undefined" ? SAIRKARLO_API_URL : "";
+  const escapeHtml = (value) => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+
+  // Footer Feedback link on every page
+  const quickLinks = document.querySelector('footer nav[aria-label="Quick links"]');
+  if (quickLinks && !quickLinks.querySelector('a[href="feedback.html"]')) {
+    const link = document.createElement("a");
+    link.href = "feedback.html";
+    link.textContent = "Feedback";
+    quickLinks.appendChild(link);
+  }
+
+  // ---- Feedback page ----
+  const feedbackForm = document.getElementById("feedback-form");
+  if (feedbackForm) {
+    let selectedRating = 0;
+    const stars = [...document.querySelectorAll("#feedback-stars .star-btn")];
+    const paintStars = () => stars.forEach((star) => star.classList.toggle("active", Number(star.dataset.rating) <= selectedRating));
+    stars.forEach((star) => {
+      star.addEventListener("click", () => { selectedRating = Number(star.dataset.rating); paintStars(); });
+      star.addEventListener("mouseenter", () => stars.forEach((s) => s.classList.toggle("hover", Number(s.dataset.rating) <= Number(star.dataset.rating))));
+      star.addEventListener("mouseleave", () => stars.forEach((s) => s.classList.remove("hover")));
+    });
+
+    try {
+      const user = JSON.parse(localStorage.getItem("sairkarloUser") || "null");
+      if (user) {
+        if (user.name) document.getElementById("feedback-name").value = user.name;
+        if (user.email) document.getElementById("feedback-email").value = user.email;
+      }
+    } catch { /* ignore */ }
+
+    feedbackForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const message = document.getElementById("feedback-message");
+      const name = document.getElementById("feedback-name").value.trim();
+      const email = document.getElementById("feedback-email").value.trim();
+      const text = document.getElementById("feedback-message-text").value.trim();
+      message.className = "auth-message";
+      if (!/^[A-Za-z][A-Za-z .'-]*$/.test(name) || name.replace(/[^A-Za-z]/g, "").length < 2) {
+        message.textContent = "Please enter your real name using alphabets only (no numbers)."; return;
+      }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        message.textContent = "Please enter a valid email address."; return;
+      }
+      if (!selectedRating) { message.textContent = "Please select a star rating."; return; }
+      if (text.length < 5) { message.textContent = "Please write at least 5 characters of feedback."; return; }
+      message.textContent = "Sending...";
+      try {
+        const response = await fetch(`${apiUrl}/feedback`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, rating: selectedRating, message: text }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Could not send feedback. Please try again.");
+        message.className = "auth-message success";
+        message.textContent = result.message || "Thank you! Your feedback will appear after approval.";
+        feedbackForm.reset();
+        selectedRating = 0;
+        paintStars();
+      } catch (error) {
+        message.textContent = error.message || "Could not connect. Please check your internet and try again.";
+      }
+    });
+
+    (async function loadFeedback() {
+      const grid = document.getElementById("feedback-grid");
+      const listMessage = document.getElementById("feedback-list-message");
+      try {
+        const response = await fetch(`${apiUrl}/feedback`);
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Could not load feedback");
+        if (!result.data.length) {
+          listMessage.textContent = "No approved feedback yet. Be the first to share your experience above.";
+          return;
+        }
+        listMessage.textContent = "";
+        grid.innerHTML = result.data.map((item) => `
+          <article class="feedback-item">
+            <div class="feedback-stars" aria-label="${item.rating} out of 5 stars">${"★".repeat(item.rating)}<span>${"★".repeat(5 - item.rating)}</span></div>
+            <p>${escapeHtml(item.message)}</p>
+            <strong>${escapeHtml(item.name)}</strong>
+            ${item.createdAt ? `<small>${new Date(item.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</small>` : ""}
+          </article>`).join("");
+      } catch {
+        listMessage.textContent = "Feedback could not be loaded right now. Please refresh the page.";
+      }
+    })();
+  }
+
+  // ---- Forgot password page ----
+  const forgotForm = document.getElementById("forgot-form");
+  const resetForm = document.getElementById("reset-form");
+  if (forgotForm && resetForm) {
+    let resetEmail = "";
+    forgotForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const message = document.getElementById("forgot-message");
+      resetEmail = document.getElementById("forgot-email").value.trim().toLowerCase();
+      message.className = "auth-message";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resetEmail)) {
+        message.textContent = "Please enter a valid email address."; return;
+      }
+      message.textContent = "Sending code...";
+      try {
+        const response = await fetch(`${apiUrl}/auth/forgot-password`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: resetEmail }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Something went wrong. Please try again.");
+        message.className = "auth-message success";
+        message.textContent = result.message;
+        forgotForm.hidden = true;
+        resetForm.hidden = false;
+        document.getElementById("reset-code").focus();
+      } catch (error) {
+        message.textContent = error.message || "Could not connect. Please check your internet and try again.";
+      }
+    });
+
+    document.getElementById("reset-again")?.addEventListener("click", (event) => {
+      event.preventDefault();
+      resetForm.hidden = true;
+      forgotForm.hidden = false;
+    });
+
+    resetForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const message = document.getElementById("reset-message");
+      const code = document.getElementById("reset-code").value.trim();
+      const newPassword = document.getElementById("reset-password").value;
+      message.className = "auth-message";
+      if (!/^\d{6}$/.test(code)) { message.textContent = "Please enter the 6-digit reset code."; return; }
+      if (newPassword.length < 8 || !/[A-Z]/.test(newPassword) || !/[a-z]/.test(newPassword) || !/[0-9]/.test(newPassword) || !/[^A-Za-z0-9]/.test(newPassword)) {
+        message.textContent = "Password must be at least 8 characters with uppercase, lowercase, a number and a special character (like @ # $ %)."; return;
+      }
+      message.textContent = "Updating password...";
+      try {
+        const response = await fetch(`${apiUrl}/auth/reset-password`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: resetEmail, code, newPassword }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Could not reset password. Please try again.");
+        message.className = "auth-message success";
+        message.textContent = "Password updated! Redirecting to login...";
+        setTimeout(() => { window.location.href = "login.html"; }, 1200);
+      } catch (error) {
+        message.textContent = error.message || "Could not connect. Please check your internet and try again.";
+      }
+    });
+  }
+})();
