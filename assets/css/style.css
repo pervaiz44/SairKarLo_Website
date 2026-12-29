@@ -4377,3 +4377,11 @@ html {
 @media (prefers-reduced-motion: reduce) { .feedback-item, .star-btn { animation: none; transition: none; } }
 
 [hidden] { display: none !important; }
+
+.own-car-panel{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px;padding:18px;border:1px solid var(--border,#dbe7df);border-radius:16px;background:linear-gradient(135deg,#f4fbf6,#fff8e6);animation:fadeUp .45s ease both}
+.own-car-panel[hidden]{display:none}
+.own-car-panel label{display:grid;gap:7px;font-weight:700;color:var(--ink,#12352a)}
+.own-car-panel select,.own-car-panel input{width:100%;padding:12px 14px;border:1px solid var(--border,#cbd5d1);border-radius:12px;font:inherit;background:#fff;transition:border-color .2s,box-shadow .2s,transform .2s}
+.own-car-panel select:focus,.own-car-panel input:focus{outline:none;border-color:#0b7a55;box-shadow:0 0 0 4px rgba(11,122,85,.14);transform:translateY(-1px)}
+.own-car-note{grid-column:1/-1;margin:0;color:var(--muted,#64748b);font-size:.92rem}
+@media(max-width:760px){.own-car-panel{grid-template-columns:1fr}}

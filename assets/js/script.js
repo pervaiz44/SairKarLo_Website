@@ -564,21 +564,24 @@ if (budgetForm) {
     hunza: {
       name: "Hunza Valley",
       hotel: { budget: 4500, standard: 8500, luxury: 18500 },
-      transport: { private: 65000, coaster: 45000, bus: 12000, air: 75000 },
+      transport: { private: 65000, coaster: 45000, bus: 12000 },
+      roundTripKm: 1200,
       foodPerPersonDay: 2500,
       activitiesPerPersonDay: 1500,
     },
     skardu: {
       name: "Skardu",
       hotel: { budget: 5000, standard: 9500, luxury: 16999 },
-      transport: { private: 75000, coaster: 55000, bus: 15000, air: 80000 },
+      transport: { private: 75000, coaster: 55000, bus: 15000 },
+      roundTripKm: 1300,
       foodPerPersonDay: 2800,
       activitiesPerPersonDay: 1800,
     },
     naran: {
       name: "Naran Kaghan",
       hotel: { budget: 4000, standard: 7500, luxury: 11500 },
-      transport: { private: 45000, coaster: 32000, bus: 8000, air: null },
+      transport: { private: 45000, coaster: 32000, bus: 8000 },
+      roundTripKm: 540,
       foodPerPersonDay: 2200,
       activitiesPerPersonDay: 1200,
     },
@@ -603,12 +606,7 @@ if (budgetForm) {
       const rate = data?.transport[label.dataset.transportLabel];
       label.textContent = !data ? "Select destination first" : rate ? money(rate) : "Not available";
     });
-    const airOption = document.getElementById("air-option");
-    airOption.disabled = selectedDestination === "naran";
-    if (airOption.disabled && selectedTransport === "air") {
-      selectedTransport = "";
-      airOption.classList.remove("active");
-    }
+    updateOwnCarNote();
   }
 
   function setBreakdown(key, cost, total) {
@@ -617,6 +615,28 @@ if (budgetForm) {
     document.getElementById(`${key}-percent`).textContent = `${percent}%`;
     document.getElementById(`${key}-bar`).style.width = `${percent}%`;
     document.getElementById(`${key}-bar-cost`).textContent = money(cost);
+  }
+
+  function ownCarFuel() {
+    const data = budgetData[selectedDestination];
+    const fuelType = document.getElementById("fuel-type")?.value || "";
+    const fuelPrice = Number(document.getElementById("fuel-price")?.value || 0);
+    const average = Number(document.getElementById("car-average")?.value || 0);
+    if (!data || !fuelType || fuelPrice <= 0 || average <= 0) return null;
+    const litres = data.roundTripKm / average;
+    return { fuelType, fuelPrice, average, litres, cost: litres * fuelPrice, km: data.roundTripKm };
+  }
+
+  function updateOwnCarNote() {
+    const note = document.getElementById("own-car-note");
+    if (!note) return;
+    const fuel = ownCarFuel();
+    const data = budgetData[selectedDestination];
+    note.textContent = fuel
+      ? `${fuel.km} km round trip / ${fuel.average} km per litre = ${fuel.litres.toFixed(1)} litres ${fuel.fuelType} x ${money(fuel.fuelPrice)} = ${money(fuel.cost)}`
+      : data
+        ? `Round trip distance estimate: ${data.roundTripKm} km. Select fuel type and write fuel price and car average.`
+        : "Select destination, fuel type, and write fuel price and car average. Fuel cost will calculate automatically.";
   }
 
   function calculateBudget(showMessage = false) {
@@ -639,9 +659,16 @@ if (budgetForm) {
     const nights = Math.max(1, days - 1);
     const rooms = Math.ceil(travelers / 2);
     const hotelRate = data.hotel[selectedHotelTier];
+    const fuel = selectedTransport === "owncar" ? ownCarFuel() : null;
+    if (selectedTransport === "owncar" && !fuel) {
+      latestEstimate = null;
+      updateOwnCarNote();
+      if (showMessage) message.textContent = "Please select fuel type and write fuel price and car average for Own Car.";
+      return;
+    }
     const transportRate = data.transport[selectedTransport];
     const hotelCost = hotelRate * nights * rooms;
-    const transportCost = selectedTransport === "bus" ? transportRate * travelers : transportRate;
+    const transportCost = selectedTransport === "owncar" ? fuel.cost : selectedTransport === "bus" ? transportRate * travelers : transportRate;
     const foodCost = data.foodPerPersonDay * travelers * days;
     const activitiesCost = data.activitiesPerPersonDay * travelers * days;
     const total = hotelCost + transportCost + foodCost + activitiesCost;
@@ -666,7 +693,7 @@ if (budgetForm) {
     document.getElementById("destination-pill").textContent = data.name;
     document.getElementById("breakdown-subtitle").textContent = `For ${days} days • ${travelers} travelers • ${data.name}`;
     document.getElementById("hotel-detail").textContent = `${nights} nights × ${money(hotelRate)} • ${rooms} room${rooms > 1 ? "s" : ""} • ${selectedHotelTier}`;
-    document.getElementById("transport-detail").textContent = `${selectedTransport === "private" ? "Private Car" : selectedTransport === "coaster" ? "Coaster / Van" : selectedTransport === "bus" ? "Bus per person" : "By Air"} • Round trip`;
+    document.getElementById("transport-detail").textContent = selectedTransport === "owncar" ? `Own Car • ${fuel.fuelType} • ${fuel.litres.toFixed(1)} litres • ${fuel.km} km round trip` : `${selectedTransport === "private" ? "Private Car" : selectedTransport === "coaster" ? "Coaster / Van" : "Bus per person"} • Round trip`;
     setBreakdown("hotel", hotelCost, total);
     setBreakdown("transport", transportCost, total);
     setBreakdown("food", foodCost, total);
@@ -699,6 +726,9 @@ if (budgetForm) {
       if (button.disabled) return;
       selectedTransport = button.dataset.transport;
       document.querySelectorAll("[data-transport]").forEach((item) => item.classList.toggle("active", item === button));
+      const panel = document.getElementById("own-car-panel");
+      if (panel) panel.hidden = selectedTransport !== "owncar";
+      updateOwnCarNote();
       calculateBudget();
     });
   });
@@ -713,6 +743,11 @@ if (budgetForm) {
   });
 
   [daysInput, travelersInput].forEach((input) => input.addEventListener("input", () => calculateBudget()));
+  ["fuel-type", "fuel-price", "car-average"].forEach((id) => {
+    const field = document.getElementById(id);
+    if (field) field.addEventListener("input", () => { updateOwnCarNote(); calculateBudget(); });
+    if (field) field.addEventListener("change", () => { updateOwnCarNote(); calculateBudget(); });
+  });
   budgetForm.addEventListener("submit", (event) => {
     event.preventDefault();
     calculateBudget(true);

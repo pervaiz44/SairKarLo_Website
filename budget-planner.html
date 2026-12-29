@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261229-14">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261229-15">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -131,7 +131,23 @@
               <button type="button" data-transport="private"><strong>Private Car</strong><span>With driver</span><small data-transport-label="private">Select destination first</small></button>
               <button type="button" data-transport="coaster"><strong>Coaster / Van</strong><span>Shared, comfy</span><small data-transport-label="coaster">Select destination first</small></button>
               <button type="button" data-transport="bus"><strong>Bus</strong><span>Public transport</span><small data-transport-label="bus">Select destination first</small></button>
-              <button type="button" data-transport="air" id="air-option"><strong>By Air</strong><span>Flight + local car</span><small data-transport-label="air">Select destination first</small></button>
+              <button type="button" data-transport="owncar"><strong>Own Car</strong><span>Your own vehicle</span><small>Fuel cost calculator</small></button>
+            </div>
+            <div class="own-car-panel" id="own-car-panel" hidden>
+              <label>Fuel Type
+                <select id="fuel-type">
+                  <option value="">Select fuel type</option>
+                  <option value="Petrol">Petrol</option>
+                  <option value="Diesel">Diesel</option>
+                </select>
+              </label>
+              <label>Fuel Price (PKR per litre)
+                <input id="fuel-price" type="number" min="1" step="0.01" placeholder="Write fuel price">
+              </label>
+              <label>Car Average (km per litre)
+                <input id="car-average" type="number" min="1" step="0.1" placeholder="Write car average">
+              </label>
+              <p class="own-car-note" id="own-car-note">Select destination, fuel type, and write fuel price and car average. Fuel cost will calculate automatically.</p>
             </div>
           </fieldset>
 
@@ -238,6 +254,6 @@
 
   <a class="floating-whatsapp" href="https://wa.me/923404762507?text=Hello%20SairKarLo%2C%20I%20need%20help%20with%20trip%20planning." target="_blank" rel="noopener" aria-label="Chat with SairKarLo on WhatsApp"><svg class="icon icon-xl" aria-hidden="true"><use href="#icon-whatsapp"></use></svg></a>
 
-  <script src="assets/js/script.js?v=20261229-14"></script>
+  <script src="assets/js/script.js?v=20261229-15"></script>
 </body>
 </html>
