@@ -1388,3 +1388,435 @@ select {
     height: 54px;
   }
 }
+
+/* Premium pictures, hover effects and animation */
+html {
+  scroll-behavior: smooth;
+}
+
+.site-header {
+  animation: headerDrop 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.logo-pin {
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.logo:hover .logo-pin {
+  transform: translateY(-4px) rotate(-8deg) scale(1.12);
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -8px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--yellow);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.32s ease;
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+  transform: scaleX(1);
+}
+
+.btn,
+.btn-book,
+.whatsapp-button,
+.feature-link,
+.social-links a,
+.blog-meta a,
+.favorite {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.32s ease,
+    background-color 0.32s ease,
+    color 0.32s ease,
+    border-color 0.32s ease;
+}
+
+.btn::after,
+.btn-book::after,
+.whatsapp-button::after,
+.feature-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.42) 48%, transparent 68%);
+  transform: translateX(-130%);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+
+.btn:hover,
+.btn-book:hover,
+.whatsapp-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px rgba(3, 51, 39, 0.24);
+}
+
+.btn:hover::after,
+.btn-book:hover::after,
+.whatsapp-button:hover::after,
+.feature-link:hover::after {
+  transform: translateX(130%);
+}
+
+.btn:active,
+.btn-book:active,
+.whatsapp-button:active,
+.feature-link:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+.btn .icon,
+.btn-book .icon,
+.whatsapp-button .icon,
+.feature-link .icon,
+.view-link .icon {
+  transition: transform 0.32s ease;
+}
+
+.btn:hover .icon,
+.btn-book:hover .icon,
+.whatsapp-button:hover .icon,
+.feature-link:hover .icon,
+.view-link:hover .icon {
+  transform: translateX(4px);
+}
+
+.hero {
+  isolation: isolate;
+  background: var(--green-950);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url("https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp") center / cover no-repeat;
+  animation: heroZoom 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(3, 51, 39, 0.94) 0%, rgba(3, 51, 39, 0.76) 42%, rgba(3, 51, 39, 0.18) 78%, rgba(3, 51, 39, 0.05) 100%);
+}
+
+.hero-badge {
+  animation: fadeUp 0.8s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero h1 {
+  animation: fadeUp 0.9s 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-text {
+  animation: fadeUp 0.9s 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-buttons {
+  animation: fadeUp 0.9s 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-card {
+  animation: heroCardFloat 5.5s ease-in-out infinite;
+}
+
+.search-card {
+  animation: fadeUp 0.9s 0.66s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.search-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 34px 80px rgba(3, 51, 39, 0.24);
+}
+
+.search-field {
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.search-field:hover,
+.search-field:focus-within {
+  background: var(--green-50);
+}
+
+.trust-row span {
+  transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.trust-row span:hover {
+  color: var(--green-800);
+  transform: translateY(-3px);
+}
+
+.destination-card,
+.hotel-card,
+.blog-card,
+.feature-card {
+  transition:
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.48s ease,
+    border-color 0.48s ease;
+  will-change: transform;
+}
+
+.destination-card:hover,
+.hotel-card:hover,
+.blog-card:hover,
+.feature-card:hover {
+  transform: translateY(-11px);
+  border-color: rgba(5, 150, 105, 0.38);
+  box-shadow: 0 30px 65px rgba(3, 51, 39, 0.2);
+}
+
+.card-media img,
+.feature-media img {
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), filter 0.75s ease;
+}
+
+.destination-card:hover .card-media img,
+.hotel-card:hover .card-media img,
+.blog-card:hover .card-media img,
+.feature-card:hover .feature-media img {
+  transform: scale(1.1) rotate(0.6deg);
+  filter: saturate(1.12) contrast(1.03);
+}
+
+.card-media::after,
+.feature-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 45%, rgba(3, 51, 39, 0.34));
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.destination-card:hover .card-media::after,
+.hotel-card:hover .card-media::after,
+.blog-card:hover .card-media::after,
+.feature-card:hover .feature-media::after {
+  opacity: 1;
+}
+
+.favorite:hover {
+  transform: scale(1.14) rotate(-6deg);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.24);
+}
+
+.road-badge,
+.rating-badge,
+.category-badge,
+.feature-label {
+  transition: transform 0.38s ease, box-shadow 0.38s ease;
+}
+
+.destination-card:hover .road-badge,
+.hotel-card:hover .rating-badge,
+.blog-card:hover .category-badge,
+.feature-card:hover .feature-label {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(3, 51, 39, 0.24);
+}
+
+.feature-card {
+  padding: 0;
+  overflow: hidden;
+  background: var(--white);
+}
+
+.feature-media {
+  position: relative;
+  height: 172px;
+  overflow: hidden;
+  background: var(--green-50);
+}
+
+.feature-media img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.feature-label {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 2;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  color: var(--white);
+  background: rgba(3, 51, 39, 0.72);
+  backdrop-filter: blur(10px);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+}
+
+.feature-body {
+  padding: 23px;
+}
+
+.feature-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  margin-top: 18px;
+  padding: 0 16px;
+  border: 1px solid rgba(5, 150, 105, 0.35);
+  border-radius: 999px;
+  color: var(--green-800);
+  background: var(--green-50);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.feature-link:hover {
+  color: var(--white);
+  background: var(--green-700);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(5, 150, 105, 0.28);
+}
+
+.view-link {
+  transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.view-link:hover {
+  transform: translateX(4px);
+}
+
+.blog-meta a:hover,
+.social-links a:hover {
+  transform: translateY(-4px) rotate(-6deg);
+  box-shadow: 0 14px 28px rgba(3, 51, 39, 0.22);
+}
+
+.footer-links a {
+  display: inline-block;
+  transition: transform 0.28s ease, color 0.28s ease;
+}
+
+.footer-links a:hover {
+  color: var(--yellow);
+  transform: translateX(5px);
+}
+
+.floating-whatsapp {
+  animation: whatsappFloat 3.2s ease-in-out infinite;
+}
+
+.floating-whatsapp::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 2px solid rgba(37, 211, 102, 0.55);
+  border-radius: 50%;
+  animation: whatsappPulse 2s ease-out infinite;
+}
+
+.js .reveal {
+  opacity: 0;
+  transform: translateY(34px) scale(0.985);
+  transition:
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.48s ease,
+    border-color 0.48s ease;
+  transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0ms, 0ms;
+}
+
+.js .reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.js .destination-card.reveal.is-visible:hover,
+.js .hotel-card.reveal.is-visible:hover,
+.js .blog-card.reveal.is-visible:hover,
+.js .feature-card.reveal.is-visible:hover {
+  transform: translateY(-11px);
+  transition-delay: 0ms;
+}
+
+@keyframes headerDrop {
+  from { opacity: 0; transform: translateY(-22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes heroZoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.09); }
+}
+
+@keyframes heroCardFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-11px); }
+}
+
+@keyframes whatsappFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes whatsappPulse {
+  0% { opacity: 0.75; transform: scale(0.86); }
+  100% { opacity: 0; transform: scale(1.28); }
+}
+
+@media (max-width: 680px) {
+  .hero::after {
+    background: linear-gradient(180deg, rgba(3, 51, 39, 0.9), rgba(3, 51, 39, 0.56));
+  }
+
+  .feature-media {
+    height: 205px;
+  }
+
+  .feature-link {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
