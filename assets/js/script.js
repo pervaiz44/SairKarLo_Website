@@ -948,3 +948,24 @@ if (blogGrid) {
 
   filterArticles();
 }
+
+// Contact page — send the form through WhatsApp.
+const contactForm = document.getElementById("contact-form");
+
+if (contactForm) {
+  contactForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = document.getElementById("contact-name").value.trim();
+    const phone = document.getElementById("contact-phone").value.trim();
+    const subject = document.getElementById("contact-subject").value;
+    const message = document.getElementById("contact-message").value.trim();
+    const whatsappMessage = [
+      "Hello SairKarLo,",
+      `Name: ${name}`,
+      `Phone: ${phone}`,
+      `Subject: ${subject}`,
+      `Message: ${message}`,
+    ].join("\n");
+    window.open(`https://wa.me/923404762507?text=${encodeURIComponent(whatsappMessage)}`, "_blank", "noopener,noreferrer");
+  });
+}

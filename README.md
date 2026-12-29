@@ -10,6 +10,11 @@ SairKarLo is a Pakistan travel-planning website for Hunza, Skardu and Naran Kagh
 - `rent-a-car.html` — Page 4: Rent a Car with Driver from Islamabad, Rawalpindi, Gilgit and Mansehra
 - `budget-planner.html` — Page 5: Trip Budget Planner with live cost breakdown
 - `blog.html` — Page 6: Travel Blog & Guides with filters, search and article reader
+- `contact.html` — Contact Us with WhatsApp message form
+- `team.html` — Our Team
+- `terms.html` — Terms & Conditions
+- `privacy.html` — Privacy Policy
+- `refund-policy.html` — Refund & Cancellation Policy
 
 ## Structure
 
