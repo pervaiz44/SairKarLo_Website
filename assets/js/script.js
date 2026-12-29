@@ -76,7 +76,7 @@ if (year) year.textContent = new Date().getFullYear();
 document.documentElement.classList.add("js");
 
 const revealItems = document.querySelectorAll(
-  ".section-head, .destination-card, .hotel-card, .feature-card, .blog-card, .trust-row, .destination-choice, .detail-block, .sidebar-card, .hotel-listing-card, .hotel-filters, .footer-grid > div"
+  ".section-head, .destination-card, .hotel-card, .feature-card, .blog-card, .trust-row, .destination-choice, .detail-block, .sidebar-card, .hotel-listing-card, .hotel-filters, .car-card, .pickup-grid button, .popular-routes, .footer-grid > div"
 );
 
 revealItems.forEach((item, index) => {
@@ -464,4 +464,94 @@ if (hotelGrid) {
 
   updateActiveFilterCount();
   applyHotelFilters();
+}
+
+// Page 4 — Rent a Car filters, pickup cities and WhatsApp search.
+const carGrid = document.getElementById("car-grid");
+
+if (carGrid) {
+  const carCards = Array.from(document.querySelectorAll("[data-car-card]"));
+  const pickupCity = document.getElementById("pickup-city");
+  const pickupDate = document.getElementById("pickup-date");
+  const passengers = document.getElementById("passengers");
+  const tripType = document.getElementById("trip-type");
+  const rentNote = document.getElementById("rent-search-note");
+  const noCars = document.getElementById("no-cars");
+  let activeCategory = "all";
+
+  if (pickupDate) {
+    const today = new Date();
+    pickupDate.min = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().split("T")[0];
+  }
+
+  function updateCarBookingLinks() {
+    const city = pickupCity.value || "your city";
+    carCards.forEach((card) => {
+      const link = card.querySelector(".car-book");
+      const message = `Assalamualaikum SairKarLo, I want to book ${card.dataset.carName} with driver from ${city}. Please share availability and final rate.`;
+      link.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    });
+  }
+
+  function filterCars() {
+    const passengerCount = Number(passengers.value || 2);
+    let visibleCount = 0;
+    carCards.forEach((card) => {
+      const matchesCategory = activeCategory === "all" || card.dataset.category === activeCategory;
+      const matchesPassengers = Number(card.dataset.seats) >= passengerCount;
+      const isVisible = matchesCategory && matchesPassengers;
+      card.classList.toggle("hidden-car", !isVisible);
+      if (isVisible) visibleCount += 1;
+    });
+    noCars.hidden = visibleCount !== 0;
+  }
+
+  document.querySelectorAll("[data-car-filter]").forEach((button) => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll("[data-car-filter]").forEach((item) => item.classList.remove("active"));
+      button.classList.add("active");
+      activeCategory = button.dataset.carFilter;
+      filterCars();
+    });
+  });
+
+  document.querySelectorAll("[data-pickup-city]").forEach((button) => {
+    button.addEventListener("click", () => {
+      pickupCity.value = button.dataset.pickupCity;
+      document.querySelectorAll("[data-pickup-city]").forEach((item) => {
+        item.classList.toggle("active", item.dataset.pickupCity === button.dataset.pickupCity);
+      });
+      rentNote.textContent = `Pickup city selected: ${button.dataset.pickupCity}. Cars are available from Islamabad, Rawalpindi, Gilgit and Mansehra.`;
+      updateCarBookingLinks();
+      document.getElementById("rent-search").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  });
+
+  pickupCity.addEventListener("change", () => {
+    document.querySelectorAll("[data-pickup-city]").forEach((item) => {
+      item.classList.toggle("active", item.dataset.pickupCity === pickupCity.value);
+    });
+    updateCarBookingLinks();
+  });
+  passengers.addEventListener("change", filterCars);
+
+  document.getElementById("rent-search").addEventListener("submit", (event) => {
+    event.preventDefault();
+    filterCars();
+    const formattedDate = pickupDate.value
+      ? new Date(`${pickupDate.value}T00:00:00`).toLocaleDateString("en-PK", { day: "numeric", month: "long", year: "numeric" })
+      : "Flexible date";
+    const message = [
+      "Assalamualaikum SairKarLo,",
+      `Mujhe ${pickupCity.value} se rent a car with driver chahiye.`,
+      `Pickup Date: ${formattedDate}`,
+      `Passengers: ${passengers.value}`,
+      `Trip Type: ${tripType.value}`,
+      "Please available cars aur final rates bata dein.",
+    ].join("\n");
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+  });
+
+  updateCarBookingLinks();
+  filterCars();
 }
