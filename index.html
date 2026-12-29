@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SairKarLo helps travellers plan Hunza, Skardu and Naran Kaghan trips with real rates, road updates, hotels, cars and budget planning.">
+  <title>SairKarLo — Discover More. Travel Smarter.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="site-header" id="top">
+    <div class="container nav-wrap">
+      <a class="logo" href="index.html" aria-label="SairKarLo home">
+        <span class="logo-sair">Sa<span class="logo-i">ı<svg class="logo-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg></span>r</span><span class="logo-karlo">KarLo</span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="index.html">Home</a>
+        <div class="nav-dropdown">
+          <a class="nav-link" href="#destinations">Destinations <span class="chevron" aria-hidden="true">⌄</span></a>
+          <div class="dropdown-menu">
+            <a href="#hunza">Hunza</a>
+            <a href="#skardu">Skardu</a>
+            <a href="#naran-kaghan">Naran Kaghan</a>
+          </div>
+        </div>
+        <a class="nav-link" href="#hotels">Hotels</a>
+        <a class="nav-link" href="#why">Rent a Car</a>
+        <a class="nav-link" href="#why">Budget Planner</a>
+        <a class="nav-link" href="#blog">Blog</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="need-help" href="https://wa.me/923404762507?text=Assalamualaikum%20SairKarLo%2C%20mujhe%20trip%20planning%20mein%20help%20chahiye." target="_blank" rel="noopener">
+          <span class="help-icon" aria-hidden="true">☎</span>
+          <span><small>Need Help?</small><strong>0340 4762507</strong></span>
+        </a>
+        <a class="btn btn-yellow btn-book" href="https://wa.me/923404762507?text=Assalamualaikum%20SairKarLo%2C%20main%20trip%20book%20karna%20chahta%20hoon." target="_blank" rel="noopener">Book Now <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="SairKarLo hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="hero-badge"><span aria-hidden="true">⌖</span> Pakistan's Northern Areas</p>
+          <h1>Discover More.<br><span class="hero-underline">Travel Smarter.</span></h1>
+          <p class="hero-text">Plan trips to Hunza, Skardu and Naran Kaghan with real rates, road updates, and trusted local stays — all in one place.</p>
+          <div class="hero-buttons">
+            <a class="btn btn-yellow" href="#destinations">Explore Destinations <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="https://www.youtube.com/results?search_query=Hunza+Valley+Pakistan" target="_blank" rel="noopener"><span class="play-icon" aria-hidden="true">▶</span> Watch Hunza Film</a>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Hunza Valley highlight">
+          <img src="assets/images/hunza.webp" alt="Hunza Valley and Attabad Lake">
+          <div>
+            <h2>Hunza Valley</h2>
+            <p>Attabad Lake • Gilgit-Baltistan</p>
+            <p class="stars" aria-label="Rated 4.9 out of 5">★★★★★ <strong>4.9</strong></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="search-section" aria-label="Trip search">
+      <div class="container">
+        <form class="search-card" id="trip-search">
+          <label class="search-field">
+            <span class="field-icon" aria-hidden="true">⌖</span>
+            <span class="field-copy"><small>Destination</small>
+              <select id="destination" name="destination" required>
+                <option value="">Where do you want to go?</option>
+                <option value="Hunza">Hunza</option>
+                <option value="Skardu">Skardu</option>
+                <option value="Naran Kaghan">Naran Kaghan</option>
+              </select>
+            </span>
+          </label>
+
+          <label class="search-field">
+            <span class="field-icon" aria-hidden="true">▦</span>
+            <span class="field-copy"><small>Dates</small>
+              <input id="travel-date" name="travel-date" type="date" required>
+            </span>
+          </label>
+
+          <label class="search-field">
+            <span class="field-icon" aria-hidden="true">♟</span>
+            <span class="field-copy"><small>Travelers</small>
+              <select id="travelers" name="travelers">
+                <option value="1 Adult, 1 Room">1 Adult, 1 Room</option>
+                <option value="2 Adults, 1 Room" selected>2 Adults, 1 Room</option>
+                <option value="2 Adults, 2 Children">2 Adults, 2 Children</option>
+                <option value="4 Adults, 2 Rooms">4 Adults, 2 Rooms</option>
+                <option value="Group Trip">Group Trip</option>
+              </select>
+            </span>
+          </label>
+
+          <button class="btn btn-green search-button" type="submit"><span aria-hidden="true">⌕</span> Search</button>
+        </form>
+
+        <div class="trust-row" aria-label="SairKarLo benefits">
+          <span><b aria-hidden="true">✓</b> Real Rates</span>
+          <span class="trust-dot" aria-hidden="true">•</span>
+          <span><b aria-hidden="true">⬢</b> Road Updates</span>
+          <span class="trust-dot" aria-hidden="true">•</span>
+          <span><b aria-hidden="true">◉</b> WhatsApp Support</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section destinations" id="destinations">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Top Picks</p>
+            <h2>Popular Destinations</h2>
+            <p>Handpicked places loved by travelers across northern Pakistan.</p>
+          </div>
+          <a class="view-link" href="#destinations">View All Destinations <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="card-grid destination-grid">
+          <article class="destination-card" id="hunza">
+            <div class="card-media">
+              <img src="assets/images/hunza.webp" alt="Hunza Valley with lake and mountains">
+              <span class="road-badge"><span aria-hidden="true">▲</span> Road Status</span>
+              <button class="favorite" type="button" aria-label="Save Hunza">♡</button>
+            </div>
+            <div class="destination-body">
+              <div>
+                <h3>Hunza</h3>
+                <p class="location">⌖ Gilgit-Baltistan</p>
+                <p class="stars">★★★★★ <strong>4.9</strong></p>
+              </div>
+              <p class="price"><small>Starting from</small><strong>PKR 12,500</strong><span>/ person</span></p>
+            </div>
+          </article>
+
+          <article class="destination-card" id="skardu">
+            <div class="card-media">
+              <img src="assets/images/skardu.jpg" alt="Skardu lake surrounded by mountains">
+              <span class="road-badge"><span aria-hidden="true">▲</span> Road Status</span>
+              <button class="favorite" type="button" aria-label="Save Skardu">♡</button>
+            </div>
+            <div class="destination-body">
+              <div>
+                <h3>Skardu</h3>
+                <p class="location">⌖ Gilgit-Baltistan</p>
+                <p class="stars">★★★★★ <strong>4.8</strong></p>
+              </div>
+              <p class="price"><small>Starting from</small><strong>PKR 14,999</strong><span>/ person</span></p>
+            </div>
+          </article>
+
+          <article class="destination-card" id="naran-kaghan">
+            <div class="card-media">
+              <img src="assets/images/naran.webp" alt="Naran Kaghan valley and lake">
+              <span class="road-badge"><span aria-hidden="true">▲</span> Road Status</span>
+              <button class="favorite" type="button" aria-label="Save Naran Kaghan">♡</button>
+            </div>
+            <div class="destination-body">
+              <div>
+                <h3>Naran Kaghan</h3>
+                <p class="location">⌖ Khyber Pakhtunkhwa</p>
+                <p class="stars">★★★★★ <strong>4.7</strong></p>
+              </div>
+              <p class="price"><small>Starting from</small><strong>PKR 9,999</strong><span>/ person</span></p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section why" id="why">
+      <div class="container">
+        <div class="center-head">
+          <p class="eyebrow pill">Why Travel With Us</p>
+          <h2>Why SairKarLo?</h2>
+          <p>We make northern Pakistan travel simple, transparent and stress-free.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-icon green-icon" aria-hidden="true">◆</span>
+            <h3>Real Rates</h3>
+            <p>No hidden charges. Transparent PKR pricing for hotels, cars and tours.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon blue-icon" aria-hidden="true">▲</span>
+            <h3>Road Status</h3>
+            <p>Road updates for KKH, Skardu and Naran routes so you travel with confidence.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon yellow-icon" aria-hidden="true">▦</span>
+            <h3>Budget Planner</h3>
+            <p>Plan your complete trip cost in minutes — hotels, fuel, food and activities.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon mint-icon" aria-hidden="true">◎</span>
+            <h3>Tour Guide</h3>
+            <p>Destination guidelines, best places, packing tips and local travel advice.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section hotels" id="hotels">
+      <div class="container">
+        <div class="section-head compact-head">
+          <div>
+            <h2>Featured Hotels</h2>
+            <p>Comfortable stays with great views and warm hospitality.</p>
+          </div>
+          <a class="view-link" href="#hotels">View All Hotels <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="card-grid hotel-grid">
+          <article class="hotel-card">
+            <div class="card-media hotel-media">
+              <img src="assets/images/baltit.jpg" alt="Baltit Fort and Hunza mountains">
+              <span class="rating-badge">★ 4.8</span>
+              <button class="favorite" type="button" aria-label="Save Hunza Serena Inn">♡</button>
+            </div>
+            <div class="hotel-body">
+              <h3>Hunza Serena Inn</h3>
+              <p class="location">⌖ Karimabad, Hunza</p>
+              <p class="stars">★★★★★ <span>Excellent</span></p>
+              <ul class="amenities"><li>Free WiFi</li><li>Breakfast</li><li>Mountain View</li></ul>
+              <div class="hotel-footer">
+                <p class="hotel-price">PKR 18,500 <span>/ night</span></p>
+                <a class="whatsapp-button" href="https://wa.me/923404762507?text=Assalamualaikum%20SairKarLo%2C%20mujhe%20Hunza%20Serena%20Inn%20ki%20booking%20details%20chahiye." target="_blank" rel="noopener">◉ Book on WhatsApp</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="hotel-card">
+            <div class="card-media hotel-media">
+              <img src="assets/images/skardu.jpg" alt="Lake and mountains near Skardu">
+              <span class="rating-badge">★ 4.7</span>
+              <button class="favorite" type="button" aria-label="Save Shigar Heritage Resort">♡</button>
+            </div>
+            <div class="hotel-body">
+              <h3>Shigar Heritage Resort</h3>
+              <p class="location">⌖ Shigar, Skardu</p>
+              <p class="stars">★★★★★ <span>Excellent</span></p>
+              <ul class="amenities"><li>Free WiFi</li><li>Breakfast</li><li>Lake View</li></ul>
+              <div class="hotel-footer">
+                <p class="hotel-price">PKR 16,999 <span>/ night</span></p>
+                <a class="whatsapp-button" href="https://wa.me/923404762507?text=Assalamualaikum%20SairKarLo%2C%20mujhe%20Shigar%20Heritage%20Resort%20ki%20booking%20details%20chahiye." target="_blank" rel="noopener">◉ Book on WhatsApp</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="hotel-card">
+            <div class="card-media hotel-media">
+              <img src="assets/images/naran.webp" alt="Naran Kaghan valley">
+              <span class="rating-badge">★ 4.6</span>
+              <button class="favorite" type="button" aria-label="Save Pine Park Lodges">♡</button>
+            </div>
+            <div class="hotel-body">
+              <h3>Pine Park Lodges</h3>
+              <p class="location">⌖ Naran, Kaghan Valley</p>
+              <p class="stars">★★★★★ <span>Very Good</span></p>
+              <ul class="amenities"><li>Free WiFi</li><li>Breakfast</li><li>River View</li></ul>
+              <div class="hotel-footer">
+                <p class="hotel-price">PKR 11,500 <span>/ night</span></p>
+                <a class="whatsapp-button" href="https://wa.me/923404762507?text=Assalamualaikum%20SairKarLo%2C%20mujhe%20Pine%20Park%20Lodges%20ki%20booking%20details%20chahiye." target="_blank" rel="noopener">◉ Book on WhatsApp</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section blog" id="blog">
+      <div class="container">
+        <div class="section-head compact-head">
+          <div>
+            <p class="blog-kicker">From Our Blog <span>Travel Guides &amp; Tips</span></p>
+            <h2>Latest from Our Blog</h2>
+            <p>Stories, guides and practical tips for your next northern adventure.</p>
+          </div>
+          <a class="view-link" href="#blog">View All Articles <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="card-grid blog-grid">
+          <article class="blog-card">
+            <div class="card-media blog-media">
+              <img src="assets/images/hunza.webp" alt="Attabad Lake in Hunza">
+              <span class="category-badge">Travel Guide</span>
+            </div>
+            <div class="blog-body">
+              <h3>Hunza in 5 Days: The Perfect Itinerary</h3>
+              <p>Karimabad, Attabad Lake, Passu and Khunjerab — here's how to make the most of your time.</p>
+              <div class="blog-meta"><span><strong>By SairKarLo Team</strong><small>5 min read</small></span><a href="#blog" aria-label="Read Hunza itinerary">→</a></div>
+            </div>
+          </article>
+
+          <article class="blog-card">
+            <div class="card-media blog-media">
+              <img src="assets/images/babusar.webp" alt="Mountain road in northern Pakistan">
+              <span class="category-badge">Road Updates</span>
+            </div>
+            <div class="blog-body">
+              <h3>KKH Road Status: What Travelers Need to Know</h3>
+              <p>Road updates, best travel months and safety tips for the Karakoram Highway.</p>
+              <div class="blog-meta"><span><strong>By SairKarLo Team</strong><small>4 min read</small></span><a href="#blog" aria-label="Read KKH road status guide">→</a></div>
+            </div>
+          </article>
+
+          <article class="blog-card">
+            <div class="card-media blog-media">
+              <img src="assets/images/deosai.jpg" alt="Deosai plains near Skardu">
+              <span class="category-badge">Budget Tips</span>
+            </div>
+            <div class="blog-body">
+              <h3>How to Plan a Budget Trip to Skardu</h3>
+              <p>Save smart on stays, transport and food without compromising the experience.</p>
+              <div class="blog-meta"><span><strong>By SairKarLo Team</strong><small>6 min read</small></span><a href="#blog" aria-label="Read Skardu budget guide">→</a></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="logo footer-logo" href="index.html" aria-label="SairKarLo home">
+          <span class="logo-sair">Sa<span class="logo-i">ı<svg class="logo-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg></span>r</span><span class="logo-karlo">KarLo</span>
+        </a>
+        <p>Your trusted partner for exploring Hunza, Skardu and Naran Kaghan — with real rates and local expertise.</p>
+        <div class="social-links" aria-label="Social links">
+          <a href="#" aria-label="Facebook">f</a>
+          <a href="#" aria-label="Instagram">◎</a>
+          <a href="#" aria-label="YouTube">▶</a>
+          <a href="https://wa.me/923404762507" target="_blank" rel="noopener" aria-label="WhatsApp">◉</a>
+        </div>
+      </div>
+
+      <nav aria-label="Quick links">
+        <h3>Quick Links</h3>
+        <a href="index.html">Home</a>
+        <a href="#destinations">Destinations</a>
+        <a href="#hotels">Hotels</a>
+        <a href="#why">Rent a Car</a>
+        <a href="#why">Budget Planner</a>
+        <a href="#blog">Blog</a>
+      </nav>
+
+      <nav aria-label="Popular places">
+        <h3>Popular Places</h3>
+        <a href="#hunza">Hunza Valley</a>
+        <a href="#skardu">Skardu</a>
+        <a href="#naran-kaghan">Naran Kaghan</a>
+      </nav>
+
+      <div class="footer-contact">
+        <h3>Contact Us</h3>
+        <p><span aria-hidden="true">⌖</span> Mansehra, Khyber Pakhtunkhwa, Pakistan</p>
+        <p><span aria-hidden="true">☎</span> <a href="tel:+923404762507">0340 4762507</a></p>
+        <p><span aria-hidden="true">◉</span> <a href="https://wa.me/923404762507" target="_blank" rel="noopener">Chat on WhatsApp</a></p>
+        <p><span aria-hidden="true">◷</span> WhatsApp support available</p>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>© <span id="year">2026</span> SairKarLo. All rights reserved. Made for travelers in Pakistan.</p>
+      <div>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Refund Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <a class="floating-whatsapp" href="https://wa.me/923404762507?text=Assalamualaikum%20SairKarLo%2C%20mujhe%20trip%20planning%20mein%20help%20chahiye." target="_blank" rel="noopener" aria-label="Chat with SairKarLo on WhatsApp">◉</a>
+
+  <script src="assets/js/script.js"></script>
+</body>
+</html>
