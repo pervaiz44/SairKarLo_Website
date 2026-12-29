@@ -753,3 +753,198 @@ if (budgetForm) {
   updateRateLabels();
   calculateBudget();
 }
+
+// Page 6 — Blog articles, filters, search and reader.
+const blogGrid = document.getElementById("blog-grid");
+
+if (blogGrid) {
+  const articles = [
+    {
+      id: "hunza-itinerary", category: "hunza", categoryName: "Hunza", date: "29 December 2026", readTime: "6 min read",
+      title: "The Complete 5-Day Hunza Valley Itinerary",
+      excerpt: "Plan Karimabad, Baltit Fort, Attabad Lake, Passu Cones and Eagle's Nest without rushing your trip.",
+      image: "https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp",
+      content: [
+        ["Day 1: Arrive in Karimabad", "Settle into your hotel, walk through Karimabad Bazaar and enjoy sunset views of Rakaposhi. Keep the first day light because the road journey is long."],
+        ["Day 2: Baltit Fort and Altit Fort", "Visit Baltit Fort in the morning and Altit Fort later in the day. Both places explain Hunza history better than any rushed sightseeing stop."],
+        ["Day 3: Attabad Lake and Passu", "Drive to Attabad Lake for boating, continue to Hussaini Suspension Bridge and finish with the Passu Cones viewpoint."],
+        ["Day 4: Eagle's Nest and Duikar", "Start early for sunrise at Eagle's Nest, then explore Duikar village and local cafes at a relaxed pace."],
+        ["Day 5: Return Journey", "Check the road status before leaving, keep water and snacks in the car, and avoid driving mountain roads after dark."],
+      ],
+    },
+    {
+      id: "skardu-budget", category: "budget", categoryName: "Budget Tips", date: "28 December 2026", readTime: "5 min read",
+      title: "How to Plan a Budget Trip to Skardu",
+      excerpt: "Save money on hotels, transport and food while still visiting Shangrila, Deosai and Shigar comfortably.",
+      image: "https://www.soultrips.co/media/1553/shangrila-lower-kachura-lake.jpg",
+      content: [
+        ["Travel in a Group", "A private car and hotel room become much cheaper per person when four or more travellers share the cost."],
+        ["Stay Near Skardu City", "Hotels near College Road usually give better value and easier access to restaurants, transport and markets."],
+        ["Combine Nearby Places", "Visit Shangrila and Upper Kachura on the same day. Keep Deosai for a full day because the road and weather need time."],
+        ["Confirm Rates Before Travel", "Ask for the final hotel and car rate on WhatsApp before departure so there are no surprises after arrival."],
+      ],
+    },
+    {
+      id: "naran-road", category: "road", categoryName: "Road Updates", date: "27 December 2026", readTime: "4 min read",
+      title: "Naran Kaghan Road Guide for First-Time Travellers",
+      excerpt: "What to check before driving to Naran, Saiful Muluk and Babusar Top, especially in changing weather.",
+      image: "https://marveloustourism.com/wp-content/uploads/2024/05/Lake-Saiful-Malok-Naran-by-Marvelous-Tourism-International-1.jpg",
+      content: [
+        ["Check Before You Leave", "Mountain weather can change quickly. Confirm the latest road status and weather before starting from Mansehra or Islamabad."],
+        ["Drive in Daylight", "Plan your journey so the difficult mountain sections are completed before sunset."],
+        ["Saiful Muluk Jeep Track", "Use a local jeep for Saiful Muluk instead of forcing a normal car on the rough track."],
+        ["Carry Essentials", "Keep warm clothes, water, snacks, a power bank and basic medicine in the car, even for a short trip."],
+      ],
+    },
+    {
+      id: "skardu-places", category: "skardu", categoryName: "Skardu", date: "26 December 2026", readTime: "6 min read",
+      title: "Top Places to Visit in Skardu",
+      excerpt: "Shangrila Resort, Upper Kachura Lake, Shigar Fort, Deosai Plains and the best viewpoints around Skardu.",
+      image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=900&q=80",
+      content: [
+        ["Shangrila and Kachura", "Start with Shangrila Resort and Upper Kachura Lake for an easy first day with beautiful lake views."],
+        ["Shigar Fort", "Shigar Fort gives you history, architecture and a peaceful garden in one stop."],
+        ["Deosai Plains", "Deosai needs a full day, warm clothes and a suitable vehicle. The landscape is completely different from the rest of Skardu."],
+        ["Skardu City Viewpoints", "Finish your trip with sunset viewpoints and local food in Skardu city."],
+      ],
+    },
+    {
+      id: "hunza-hotels", category: "hunza", categoryName: "Hunza", date: "25 December 2026", readTime: "4 min read",
+      title: "Where to Stay in Hunza: Karimabad or Aliabad?",
+      excerpt: "Choose the right area for views, food, transport and budget before booking your Hunza hotel.",
+      image: "https://primelinedrive.com/wp-content/uploads/2026/07/Karimabad-Hunza-pakistan.webp",
+      content: [
+        ["Karimabad for Views", "Karimabad is best for mountain views, cafes, Baltit Fort and a classic Hunza experience."],
+        ["Aliabad for Value", "Aliabad usually offers better prices and easier road access for travellers who plan daily excursions."],
+        ["Book the View Carefully", "Ask for real room photos and confirm whether breakfast, heating and parking are included in the rate."],
+      ],
+    },
+    {
+      id: "naran-family", category: "naran", categoryName: "Naran Kaghan", date: "24 December 2026", readTime: "5 min read",
+      title: "Naran Kaghan Family Trip Guide",
+      excerpt: "A relaxed family plan for Naran Bazaar, Saiful Muluk, Lulusar Lake and Babusar Top.",
+      image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80",
+      content: [
+        ["Stay in Naran", "Naran is the easiest base for families because hotels, food and jeeps are available in one place."],
+        ["Saiful Muluk", "Visit Saiful Muluk early in the morning for clearer views and fewer crowds."],
+        ["Lulusar and Babusar", "Keep a separate day for Lulusar Lake and Babusar Top, and check the road status before leaving."],
+        ["Family Comfort", "Choose a hotel with family rooms, parking and hot water, especially when travelling with children or elders."],
+      ],
+    },
+    {
+      id: "kkh-road", category: "road", categoryName: "Road Updates", date: "23 December 2026", readTime: "5 min read",
+      title: "Karakoram Highway Travel Tips",
+      excerpt: "Fuel, food, rest stops and safety advice for the long road journey towards Gilgit and Hunza.",
+      image: "https://pohcdn.com/sites/default/files/styles/paragraph__text_with_image___twi_image/public/2021-11/Karakoram-Highway.jpeg",
+      content: [
+        ["Start Early", "The Karakoram Highway is beautiful but long. Early starts give you daylight, safer driving and time for rest stops."],
+        ["Fuel and Cash", "Keep the fuel tank topped up and carry cash because card machines and mobile signals may not work everywhere."],
+        ["Experienced Driver", "For first-time northern travellers, a local driver who knows the route is safer and less tiring."],
+      ],
+    },
+    {
+      id: "packing-list", category: "budget", categoryName: "Budget Tips", date: "22 December 2026", readTime: "4 min read",
+      title: "Northern Pakistan Packing Checklist",
+      excerpt: "The essential clothes, documents, medicine and travel items to pack for Hunza, Skardu and Naran.",
+      image: "https://wanderingsmileys.com/wp-content/uploads/2026/11/smiley-club-travel-budgets.jpg",
+      content: [
+        ["Clothes", "Pack layers, a warm jacket, comfortable walking shoes, gloves and a rain cover, even in summer."],
+        ["Documents and Money", "Carry your CNIC, hotel booking details, cash and a copy of important documents."],
+        ["Health and Power", "Keep basic medicine, sunscreen, sunglasses, a power bank and charging cables in your hand bag."],
+      ],
+    },
+    {
+      id: "rent-car-guide", category: "budget", categoryName: "Budget Tips", date: "21 December 2026", readTime: "5 min read",
+      title: "Corolla, Prado or Hiace: Which Car Should You Rent?",
+      excerpt: "Choose the right vehicle for your group size, destination, road condition and total trip budget.",
+      image: "https://www.yuga.ru/media/c5/d1/toyota(1)__2z7isdu.webp",
+      content: [
+        ["Corolla for Small Families", "A Corolla is economical for city travel, airport transfers and smooth highway routes with up to four passengers."],
+        ["Prado or Fortuner for Mountains", "For Hunza, Skardu and rough mountain sections, an SUV gives better comfort, clearance and confidence."],
+        ["Hiace for Groups", "Groups of eight or more travellers usually save money and stay together comfortably in a Hiace."],
+        ["Confirm the Final Rate", "Ask whether fuel, driver food, tolls and parking are included before confirming the booking."],
+      ],
+    },
+  ];
+
+  let activeFilter = "all";
+  const searchInput = document.getElementById("blog-search");
+  const noArticles = document.getElementById("no-articles");
+  const reader = document.getElementById("article-reader");
+  let currentArticle = null;
+
+  blogGrid.innerHTML = articles.map((article) => `
+    <article class="article-card" data-article-card data-category="${article.category}" data-search="${`${article.title} ${article.excerpt} ${article.categoryName}`.toLowerCase()}">
+      <div class="article-media">
+        <img src="${article.image}" alt="${article.title}" loading="lazy">
+        <span class="article-category">${article.categoryName}</span>
+      </div>
+      <div class="article-body">
+        <p class="article-meta"><span>${article.date}</span><span>${article.readTime}</span></p>
+        <h3>${article.title}</h3>
+        <p>${article.excerpt}</p>
+        <div class="article-footer">
+          <span class="article-author"><i>S</i> SairKarLo Team</span>
+          <button class="article-read-link" type="button" data-read-article="${article.id}">Read More →</button>
+        </div>
+      </div>
+    </article>
+  `).join("");
+
+  function filterArticles() {
+    const searchText = searchInput.value.trim().toLowerCase();
+    let visibleCount = 0;
+    document.querySelectorAll("[data-article-card]").forEach((card) => {
+      const matchesCategory = activeFilter === "all" || card.dataset.category === activeFilter;
+      const matchesSearch = !searchText || card.dataset.search.includes(searchText);
+      const isVisible = matchesCategory && matchesSearch;
+      card.classList.toggle("hidden-article", !isVisible);
+      if (isVisible) visibleCount += 1;
+    });
+    noArticles.hidden = visibleCount !== 0;
+  }
+
+  function openArticle(id) {
+    const article = articles.find((item) => item.id === id);
+    if (!article) return;
+    currentArticle = article;
+    document.getElementById("reader-image").src = article.image;
+    document.getElementById("reader-image").alt = article.title;
+    document.getElementById("reader-meta").innerHTML = `<span>${article.categoryName}</span><span>${article.date}</span><span>${article.readTime}</span><span>By SairKarLo Team</span>`;
+    document.getElementById("reader-title").textContent = article.title;
+    document.getElementById("reader-content").innerHTML =
+      `<p>${article.excerpt}</p>` +
+      article.content.map(([heading, text]) => `<h3>${heading}</h3><p>${text}</p>`).join("");
+    reader.hidden = false;
+    reader.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  document.querySelectorAll("[data-blog-filter]").forEach((button) => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll("[data-blog-filter]").forEach((item) => item.classList.remove("active"));
+      button.classList.add("active");
+      activeFilter = button.dataset.blogFilter;
+      filterArticles();
+    });
+  });
+
+  searchInput.addEventListener("input", filterArticles);
+  document.querySelectorAll("[data-read-article]").forEach((button) => {
+    button.addEventListener("click", () => openArticle(button.dataset.readArticle));
+  });
+  document.getElementById("close-reader").addEventListener("click", () => {
+    reader.hidden = true;
+    document.getElementById("latest-articles").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  document.getElementById("share-article").addEventListener("click", async () => {
+    if (!currentArticle) return;
+    const shareData = { title: currentArticle.title, text: currentArticle.excerpt, url: window.location.href };
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else {
+      window.open(`https://wa.me/?text=${encodeURIComponent(`${currentArticle.title} - ${window.location.href}`)}`, "_blank", "noopener,noreferrer");
+    }
+  });
+
+  filterArticles();
+}
