@@ -28,7 +28,6 @@ mainNav.querySelectorAll("a").forEach((link) => {
 document.querySelectorAll(".favorite").forEach((button) => {
   button.addEventListener("click", () => {
     const isActive = button.classList.toggle("active");
-    button.textContent = isActive ? "♥" : "♡";
     button.setAttribute("aria-pressed", String(isActive));
   });
 });
