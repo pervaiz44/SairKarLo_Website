@@ -555,3 +555,201 @@ if (carGrid) {
   updateCarBookingLinks();
   filterCars();
 }
+
+// Page 5 — Budget Planner calculator.
+const budgetForm = document.getElementById("budget-form");
+
+if (budgetForm) {
+  const budgetData = {
+    hunza: {
+      name: "Hunza Valley",
+      hotel: { budget: 4500, standard: 8500, luxury: 18500 },
+      transport: { private: 65000, coaster: 45000, bus: 12000, air: 75000 },
+      foodPerPersonDay: 2500,
+      activitiesPerPersonDay: 1500,
+    },
+    skardu: {
+      name: "Skardu",
+      hotel: { budget: 5000, standard: 9500, luxury: 16999 },
+      transport: { private: 75000, coaster: 55000, bus: 15000, air: 80000 },
+      foodPerPersonDay: 2800,
+      activitiesPerPersonDay: 1800,
+    },
+    naran: {
+      name: "Naran Kaghan",
+      hotel: { budget: 4000, standard: 7500, luxury: 11500 },
+      transport: { private: 45000, coaster: 32000, bus: 8000, air: null },
+      foodPerPersonDay: 2200,
+      activitiesPerPersonDay: 1200,
+    },
+  };
+
+  let selectedDestination = "";
+  let selectedHotelTier = "";
+  let selectedTransport = "";
+  let latestEstimate = null;
+
+  const daysInput = document.getElementById("budget-days");
+  const travelersInput = document.getElementById("budget-travelers");
+  const message = document.getElementById("budget-message");
+  const money = (value) => `PKR ${Math.round(value).toLocaleString("en-PK")}`;
+
+  function updateRateLabels() {
+    const data = budgetData[selectedDestination];
+    document.querySelectorAll("[data-rate-label]").forEach((label) => {
+      label.textContent = data ? `${money(data.hotel[label.dataset.rateLabel])} / night` : "Select destination first";
+    });
+    document.querySelectorAll("[data-transport-label]").forEach((label) => {
+      const rate = data?.transport[label.dataset.transportLabel];
+      label.textContent = !data ? "Select destination first" : rate ? money(rate) : "Not available";
+    });
+    const airOption = document.getElementById("air-option");
+    airOption.disabled = selectedDestination === "naran";
+    if (airOption.disabled && selectedTransport === "air") {
+      selectedTransport = "";
+      airOption.classList.remove("active");
+    }
+  }
+
+  function setBreakdown(key, cost, total) {
+    const percent = total ? Math.round((cost / total) * 100) : 0;
+    document.getElementById(`${key}-cost`).textContent = money(cost);
+    document.getElementById(`${key}-percent`).textContent = `${percent}%`;
+    document.getElementById(`${key}-bar`).style.width = `${percent}%`;
+    document.getElementById(`${key}-bar-cost`).textContent = money(cost);
+  }
+
+  function calculateBudget(showMessage = false) {
+    const days = Math.max(1, Number(daysInput.value || 1));
+    const travelers = Math.max(1, Number(travelersInput.value || 1));
+    const data = budgetData[selectedDestination];
+
+    if (!data || !selectedHotelTier || !selectedTransport) {
+      latestEstimate = null;
+      document.getElementById("breakdown-subtitle").textContent = "Select destination, hotel tier and transport";
+      document.getElementById("destination-pill").textContent = data ? data.name : "Select destination";
+      ["hotel", "transport", "food", "activities"].forEach((key) => setBreakdown(key, 0, 0));
+      document.getElementById("total-cost").textContent = money(0);
+      document.getElementById("per-person-cost").textContent = money(0);
+      document.getElementById("per-person-detail").textContent = "Select options";
+      if (showMessage) message.textContent = "Pehle destination, hotel tier aur transport select karein.";
+      return;
+    }
+
+    const nights = Math.max(1, days - 1);
+    const rooms = Math.ceil(travelers / 2);
+    const hotelRate = data.hotel[selectedHotelTier];
+    const transportRate = data.transport[selectedTransport];
+    const hotelCost = hotelRate * nights * rooms;
+    const transportCost = selectedTransport === "bus" ? transportRate * travelers : transportRate;
+    const foodCost = data.foodPerPersonDay * travelers * days;
+    const activitiesCost = data.activitiesPerPersonDay * travelers * days;
+    const total = hotelCost + transportCost + foodCost + activitiesCost;
+    const perPerson = total / travelers;
+
+    latestEstimate = {
+      destination: data.name,
+      days,
+      nights,
+      travelers,
+      rooms,
+      hotelTier: selectedHotelTier,
+      transport: selectedTransport,
+      hotelCost,
+      transportCost,
+      foodCost,
+      activitiesCost,
+      total,
+      perPerson,
+    };
+
+    document.getElementById("destination-pill").textContent = data.name;
+    document.getElementById("breakdown-subtitle").textContent = `For ${days} days • ${travelers} travelers • ${data.name}`;
+    document.getElementById("hotel-detail").textContent = `${nights} nights × ${money(hotelRate)} • ${rooms} room${rooms > 1 ? "s" : ""} • ${selectedHotelTier}`;
+    document.getElementById("transport-detail").textContent = `${selectedTransport === "private" ? "Private Car" : selectedTransport === "coaster" ? "Coaster / Van" : selectedTransport === "bus" ? "Bus per person" : "By Air"} • Round trip`;
+    setBreakdown("hotel", hotelCost, total);
+    setBreakdown("transport", transportCost, total);
+    setBreakdown("food", foodCost, total);
+    setBreakdown("activities", activitiesCost, total);
+    document.getElementById("total-cost").textContent = money(total);
+    document.getElementById("per-person-cost").textContent = money(perPerson);
+    document.getElementById("per-person-detail").textContent = `${travelers} travelers • ${days} days`;
+    message.textContent = "Budget calculate ho gaya hai. Exact hotel/car availability WhatsApp par confirm karein.";
+  }
+
+  document.querySelectorAll("[data-budget-destination]").forEach((button) => {
+    button.addEventListener("click", () => {
+      selectedDestination = button.dataset.budgetDestination;
+      document.querySelectorAll("[data-budget-destination]").forEach((item) => item.classList.toggle("active", item === button));
+      updateRateLabels();
+      calculateBudget();
+    });
+  });
+
+  document.querySelectorAll("[data-hotel-tier]").forEach((button) => {
+    button.addEventListener("click", () => {
+      selectedHotelTier = button.dataset.hotelTier;
+      document.querySelectorAll("[data-hotel-tier]").forEach((item) => item.classList.toggle("active", item === button));
+      calculateBudget();
+    });
+  });
+
+  document.querySelectorAll("[data-transport]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (button.disabled) return;
+      selectedTransport = button.dataset.transport;
+      document.querySelectorAll("[data-transport]").forEach((item) => item.classList.toggle("active", item === button));
+      calculateBudget();
+    });
+  });
+
+  document.querySelectorAll("[data-stepper]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = button.dataset.stepper === "days" ? daysInput : travelersInput;
+      const next = Number(input.value || 1) + Number(button.dataset.change);
+      input.value = Math.min(Number(input.max), Math.max(Number(input.min), next));
+      calculateBudget();
+    });
+  });
+
+  [daysInput, travelersInput].forEach((input) => input.addEventListener("input", () => calculateBudget()));
+  budgetForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    calculateBudget(true);
+    document.querySelector(".budget-result-card").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  document.getElementById("save-estimate").addEventListener("click", () => {
+    if (!latestEstimate) {
+      message.textContent = "Save karne se pehle budget calculate karein.";
+      return;
+    }
+    localStorage.setItem("sairkarlo-budget-estimate", JSON.stringify(latestEstimate));
+    message.textContent = "Estimate is browser mein save ho gaya hai.";
+  });
+
+  document.getElementById("share-estimate").addEventListener("click", () => {
+    if (!latestEstimate) {
+      message.textContent = "Share karne se pehle budget calculate karein.";
+      return;
+    }
+    const e = latestEstimate;
+    const text = [
+      "Assalamualaikum SairKarLo,",
+      `Mera ${e.destination} trip budget estimate:`,
+      `Days: ${e.days}, Travelers: ${e.travelers}`,
+      `Hotel: ${money(e.hotelCost)}`,
+      `Transport: ${money(e.transportCost)}`,
+      `Food: ${money(e.foodCost)}`,
+      `Activities: ${money(e.activitiesCost)}`,
+      `Total: ${money(e.total)}`,
+      `Per Person: ${money(e.perPerson)}`,
+      "Please exact availability aur final quote bata dein.",
+    ].join("\n");
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+  });
+
+  document.getElementById("print-estimate").addEventListener("click", () => window.print());
+  updateRateLabels();
+  calculateBudget();
+}
