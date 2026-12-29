@@ -972,7 +972,7 @@ if (contactForm) {
 
 // Phase 2 — Backend API connection.
 // When the backend is deployed, set SAIRKARLO_API_URL to its public URL,
-// for example: const SAIRKARLO_API_URL = "https://sairkarlo-api.onrender.com/api";
+// for example: const SAIRKARLO_API_URL = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" ? "http://localhost:5000/api" : "https://sairkarlo-api.vercel.app/api";
 // On localhost it automatically talks to the local backend (npm run dev).
 // If the API is unavailable, the website keeps showing its built-in data,
 // so visitors never see a broken page.
