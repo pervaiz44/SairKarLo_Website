@@ -1527,3 +1527,148 @@ syncRoadStatusFromApi();
     });
   }
 })();
+
+/* Packing Planner */
+(function () {
+  var form = document.getElementById("packing-form");
+  if (!form) return;
+  var state = { destination: "", season: "", days: 3, travelers: 2 };
+  var names = { hunza: "Hunza", skardu: "Skardu", naran: "Naran Kaghan" };
+  var tips = {
+    hunza: "Hunza sits at high altitude — nights stay cold even in summer. Carry a warm jacket, and check Karakoram Highway road status before leaving.",
+    skardu: "Skardu is high and dry — sunscreen, lip balm and a water bottle are essential. Flights can delay in bad weather, so keep one buffer day.",
+    naran: "Naran Kaghan weather changes fast and Saiful Muluk needs a jeep ride. Carry a rain layer and comfortable walking shoes."
+  };
+  var checklistEl = document.getElementById("packing-checklist");
+  var generated = false;
+
+  function buildItems() {
+    var d = state.days, winter = state.season === "winter", high = state.destination !== "naran";
+    var cats = [
+      ["Essentials", [
+        ["CNIC / ID card", "1"], ["Cash (small notes for remote areas)", ""], ["ATM / debit card", ""],
+        ["Mobile phone + charger", ""], ["Power bank", "1"], ["Hotel booking details", ""],
+        ["Backpack / day bag", "1"], ["Water bottle", "1"], ["Torch / flashlight", "1"]
+      ]],
+      ["Clothing", winter ? [
+        ["Thermal inner set", String(Math.max(1, Math.ceil(d / 2)))], ["Warm shirts / sweaters", String(d)],
+        ["Heavy winter jacket", "1"], ["Warm trousers", String(Math.max(1, Math.ceil(d / 2)))],
+        ["Wool cap", "1"], ["Gloves", "1 pair"], ["Warm socks", String(d) + " pairs"],
+        ["Snow / trekking shoes", "1 pair"], ["Scarf / muffler", "1"]
+      ] : [
+        ["T-shirts / shirts", String(d)], ["Light jacket / hoodie", "1"],
+        ["Trousers / jeans", String(Math.max(1, Math.ceil(d / 2)))], ["Comfortable walking shoes", "1 pair"],
+        ["Sandals / slippers", "1 pair"], ["Cap / hat", "1"], ["Socks", String(d) + " pairs"],
+        ["Rain jacket / umbrella", "1"]
+      ]],
+      ["Health & Safety", [
+        ["Personal medicines", ""], ["Painkiller + stomach medicine", ""], ["Sunscreen (SPF 50)", "1"],
+        ["Lip balm", "1"], ["Hand sanitizer", "1"], ["Bandages / first aid", ""]
+      ].concat(high ? [["Altitude sickness medicine (ask your doctor)", ""], ["ORS / electrolytes", ""]] : [])],
+      ["Gadgets", [
+        ["Camera / phone camera", ""], ["Charging cables", ""], ["Earphones", "1"],
+        ["Memory card / storage space", ""], ["Selfie stick / tripod", "1"]
+      ]],
+      ["Toiletries", [
+        ["Toothbrush + toothpaste", "1"], ["Soap / face wash", ""], ["Shampoo (small bottle)", "1"],
+        ["Towel", "1"], ["Tissue pack + wet wipes", String(Math.max(1, Math.ceil(d / 2)))],
+        ["Moisturizer (dry mountain air)", "1"]
+      ]]
+    ];
+    if (state.travelers > 1) cats[0][1].push(["Shared group items list (who carries what)", ""]);
+    return cats;
+  }
+
+  function savedTicks() {
+    try { return JSON.parse(localStorage.getItem("sairkarlo-packing-ticks") || "{}"); } catch (e) { return {}; }
+  }
+  function updateProgress() {
+    var boxes = checklistEl.querySelectorAll("input[type=checkbox]");
+    var done = 0; boxes.forEach(function (b) { if (b.checked) done++; });
+    var pct = boxes.length ? Math.round(done / boxes.length * 100) : 0;
+    document.getElementById("packing-progress-bar").style.width = pct + "%";
+    document.getElementById("packing-progress-text").textContent = done + " of " + boxes.length + " packed";
+    document.getElementById("packing-percent-badge").textContent = pct + "%";
+    document.getElementById("sticky-packing-progress").textContent = generated ? done + " of " + boxes.length + " packed" : "Select options";
+    document.getElementById("sticky-packing-percent").textContent = generated ? pct + "%" : "—";
+  }
+  function render() {
+    if (!state.destination || !state.season) return;
+    generated = true;
+    var ticks = savedTicks();
+    checklistEl.innerHTML = buildItems().map(function (cat, ci) {
+      var items = cat[1].map(function (it, ii) {
+        var id = state.destination + "-" + state.season + "-" + ci + "-" + ii;
+        var checked = ticks[id] ? " checked" : "";
+        var qty = it[1] ? '<span class="packing-qty">× ' + it[1] + "</span>" : "";
+        return '<label class="packing-item' + (ticks[id] ? " done" : "") + '"><input type="checkbox" data-packing-id="' + id + '"' + checked + '><span class="packing-label">' + it[0] + "</span>" + qty + "</label>";
+      }).join("");
+      return '<div class="packing-category"><h3>' + cat[0] + "</h3>" + items + "</div>";
+    }).join("");
+    document.getElementById("packing-subtitle").textContent =
+      names[state.destination] + " • " + (state.season === "winter" ? "Winter" : "Summer") + " • " + state.days + " days • " + state.travelers + " travelers";
+    document.getElementById("packing-pill").textContent = names[state.destination];
+    document.getElementById("packing-tip-title").textContent = names[state.destination] + " Tip";
+    document.getElementById("packing-tip-text").textContent = tips[state.destination];
+    document.getElementById("packing-message").textContent = "Checklist ready. Tick each item as you pack it.";
+    checklistEl.querySelectorAll("input[type=checkbox]").forEach(function (box) {
+      box.addEventListener("change", function () {
+        var t = savedTicks(); t[box.dataset.packingId] = box.checked;
+        try { localStorage.setItem("sairkarlo-packing-ticks", JSON.stringify(t)); } catch (e) {}
+        box.closest(".packing-item").classList.toggle("done", box.checked);
+        updateProgress();
+      });
+    });
+    updateProgress();
+  }
+  document.querySelectorAll("[data-packing-destination]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("[data-packing-destination]").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active"); state.destination = btn.dataset.packingDestination; render();
+    });
+  });
+  document.querySelectorAll("[data-packing-season]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("[data-packing-season]").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active"); state.season = btn.dataset.packingSeason; render();
+    });
+  });
+  document.querySelectorAll("[data-packing-stepper]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var input = document.getElementById(btn.dataset.packingStepper === "days" ? "packing-days" : "packing-travelers");
+      var val = Math.min(Number(input.max), Math.max(Number(input.min), Number(input.value || 1) + Number(btn.dataset.change)));
+      input.value = val; state[btn.dataset.packingStepper] = val; render();
+    });
+  });
+  ["packing-days", "packing-travelers"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", function (e) {
+      state[id === "packing-days" ? "days" : "travelers"] = Math.max(1, Number(e.target.value || 1)); render();
+    });
+  });
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!state.destination || !state.season) {
+      document.getElementById("packing-message").textContent = "Please select a destination and season first.";
+      return;
+    }
+    render();
+    checklistEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  document.getElementById("print-checklist").addEventListener("click", function () { window.print(); });
+  document.getElementById("reset-checklist").addEventListener("click", function () {
+    try { localStorage.removeItem("sairkarlo-packing-ticks"); } catch (e) {}
+    render();
+  });
+  document.getElementById("share-checklist").addEventListener("click", function () {
+    var lines = ["SairKarLo Packing Checklist"];
+    if (generated) {
+      lines.push(names[state.destination] + " • " + state.season + " • " + state.days + " days");
+      buildItems().forEach(function (cat) {
+        lines.push("", cat[0] + ":");
+        cat[1].forEach(function (it) { lines.push("☐ " + it[0] + (it[1] ? " × " + it[1] : "")); });
+      });
+    } else lines.push("Select destination and season to generate your checklist.");
+    window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+  });
+  updateProgress();
+})();
