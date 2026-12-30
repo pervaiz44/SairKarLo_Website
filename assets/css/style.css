@@ -4385,3 +4385,41 @@ html {
 .own-car-panel select:focus,.own-car-panel input:focus{outline:none;border-color:#0b7a55;box-shadow:0 0 0 4px rgba(11,122,85,.14);transform:translateY(-1px)}
 .own-car-note{grid-column:1/-1;margin:0;color:var(--muted,#64748b);font-size:.92rem}
 @media(max-width:760px){.own-car-panel{grid-template-columns:1fr}}
+
+/* UX fixes 2026-12-30: rating stars, Contact nav fit, budget sticky total */
+.stars .star-empty { color: #cbd5e1; }
+@media (max-width: 1120px) {
+  .main-nav { gap: 15px; }
+  .nav-link { font-size: 12.5px; }
+  .logo { font-size: 29px; }
+}
+@media (max-width: 980px) {
+  .nav-wrap { gap: 12px; }
+  .main-nav { gap: 11px; }
+  .nav-link { font-size: 12px; }
+  .logo { font-size: 26px; }
+  .btn-book { padding-inline: 13px; font-size: 12.5px; }
+  .nav-auth { gap: 10px; }
+  .nav-auth a, .nav-auth button { font-size: 12px; }
+}
+.budget-sticky-total { display: none; }
+@media (max-width: 760px) {
+  body:has(.budget-sticky-total) { padding-bottom: 86px; }
+  body:has(.budget-sticky-total) .floating-whatsapp { bottom: 98px; }
+  .budget-sticky-total {
+    position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 55;
+    display: flex; justify-content: space-between; align-items: center; gap: 14px;
+    padding: 12px 16px; border-radius: 16px; color: #fff;
+    background: linear-gradient(135deg, #065f46, #0b7a55);
+    box-shadow: 0 16px 34px rgba(6, 95, 70, .38);
+    animation: fadeUp .45s ease both;
+  }
+  .budget-sticky-total small { display: block; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; opacity: .85; }
+  .budget-sticky-total strong { font-size: 17px; line-height: 1.25; }
+  .budget-sticky-total .sticky-per-person { text-align: right; }
+  .budget-sticky-total .sticky-per-person strong { color: #fde68a; }
+}
+.budget-layout > *, .budget-fieldset { min-width: 0; }
+.budget-form-card, .budget-result-card { max-width: 100%; }
+.budget-stepper-grid > *, .option-grid > *, .destination-options > *, .breakdown-row > *, .budget-card-head > * { min-width: 0; }
+.budget-stepper input { min-width: 0; width: 100%; }

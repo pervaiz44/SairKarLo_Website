@@ -1,3 +1,26 @@
+// Star display that matches the actual rating (4.3 -> 4 filled, 1 empty).
+function starMarkup(rating) {
+  const filled = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+  return "★".repeat(filled) + (filled < 5 ? `<span class="star-empty">${"☆".repeat(5 - filled)}</span>` : "");
+}
+function normalizeStars(scope = document) {
+  scope.querySelectorAll(".stars").forEach((el) => {
+    if (el.id === "feedback-stars" || el.querySelector("button")) return;
+    const card = el.closest("[data-hotel-card], .stay-card, .hotel-card, article, .destination-card");
+    let rating = Number(card?.dataset?.rating || 0);
+    if (!rating) {
+      const badge = card?.querySelector(".rating-badge, .hotel-rating-row strong");
+      rating = Number((badge?.textContent || "").match(/\d\.\d/)?.[0] || 0);
+    }
+    if (!rating) rating = Number((el.textContent || "").match(/\d\.\d/)?.[0] || 0);
+    if (!rating) return;
+    el.setAttribute("aria-label", `Rated ${rating} out of 5`);
+    const rest = el.innerHTML.replace(/^[★☆\s]+/, "").replace(/<span class="star-empty">[☆\s]*<\/span>/, "");
+    el.innerHTML = starMarkup(rating) + (rest.trim() ? " " + rest.trim() : "");
+  });
+}
+normalizeStars();
+
 const header = document.querySelector(".site-header");
 const menuToggle = document.querySelector(".menu-toggle");
 const mainNav = document.querySelector("#main-nav");
@@ -227,8 +250,11 @@ function setText(id, value) {
 }
 
 async function loadDestinationWeather(destination) {
-  setText("weather-temp", "--°C");
-  setText("weather-condition", "Loading weather");
+  setText("weather-temp", "Loading...");
+  setText("weather-condition", "Loading weather...");
+  setText("weather-feels", "Loading...");
+  setText("weather-wind", "Loading...");
+  setText("weather-humidity", "Loading...");
   try {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${destination.lat}&longitude=${destination.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=Asia%2FKarachi`;
     const response = await fetch(url);
@@ -244,7 +270,11 @@ async function loadDestinationWeather(destination) {
     setText("weather-humidity", `${Math.round(current.relative_humidity_2m)}%`);
   } catch (error) {
     setText("weather-symbol", "🌤");
-    setText("weather-condition", "Weather unavailable");
+    setText("weather-temp", "Unavailable");
+    setText("weather-condition", "Weather unavailable right now. Please check again later.");
+    setText("weather-feels", "—");
+    setText("weather-wind", "—");
+    setText("weather-humidity", "—");
   }
 }
 
@@ -303,7 +333,7 @@ function renderDestination(key) {
       <div class="stay-body">
         <h3>${name}</h3>
         <p class="location"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> ${area}</p>
-        <p class="stars">★★★★★ <span>Excellent</span></p>
+        <p class="stars">${starMarkup(rating)} <span>${rating >= 4.7 ? "Excellent" : rating >= 4.4 ? "Very Good" : "Good"}</span></p>
         <ul class="amenities"><li>Free WiFi</li><li>Breakfast</li><li>Mountain View</li></ul>
         <div class="stay-footer">
           <strong>${price} <small>/ night</small></strong>
@@ -648,9 +678,15 @@ if (budgetForm) {
       latestEstimate = null;
       document.getElementById("breakdown-subtitle").textContent = "Select destination, hotel tier and transport";
       document.getElementById("destination-pill").textContent = data ? data.name : "Select destination";
-      ["hotel", "transport", "food", "activities"].forEach((key) => setBreakdown(key, 0, 0));
-      document.getElementById("total-cost").textContent = money(0);
-      document.getElementById("per-person-cost").textContent = money(0);
+      ["hotel", "transport", "food", "activities"].forEach((key) => {
+        setBreakdown(key, 0, 0);
+        document.getElementById(`${key}-cost`).textContent = "—";
+        document.getElementById(`${key}-bar-cost`).textContent = "—";
+      });
+      document.getElementById("total-cost").textContent = "Select options";
+      document.getElementById("per-person-cost").textContent = "Select options";
+      setText("sticky-total-cost", "Select options");
+      setText("sticky-per-person-cost", "—");
       document.getElementById("per-person-detail").textContent = "Select options";
       if (showMessage) message.textContent = "Please select a destination, hotel tier and transport first.";
       return;
@@ -663,6 +699,8 @@ if (budgetForm) {
     if (selectedTransport === "owncar" && !fuel) {
       latestEstimate = null;
       updateOwnCarNote();
+      setText("sticky-total-cost", "Select fuel details");
+      setText("sticky-per-person-cost", "—");
       if (showMessage) message.textContent = "Please select fuel type and write fuel price and car average for Own Car.";
       return;
     }
@@ -700,6 +738,8 @@ if (budgetForm) {
     setBreakdown("activities", activitiesCost, total);
     document.getElementById("total-cost").textContent = money(total);
     document.getElementById("per-person-cost").textContent = money(perPerson);
+    setText("sticky-total-cost", money(total));
+    setText("sticky-per-person-cost", money(perPerson));
     document.getElementById("per-person-detail").textContent = `${travelers} travelers • ${days} days`;
     message.textContent = "Your budget has been calculated. Please confirm exact hotel and car availability on WhatsApp.";
   }
@@ -1054,6 +1094,11 @@ async function syncHotelsFromApi() {
     const rating = card.querySelector(".hotel-rating-row strong");
     if (rating && hotel.rating) {
       rating.innerHTML = `<svg class="icon icon-sm icon-fill" aria-hidden="true"><use href="#icon-star"></use></svg> ${hotel.rating}`;
+    }
+    const stars = card.querySelector(".hotel-rating-row .stars");
+    if (stars && hotel.rating) {
+      stars.innerHTML = starMarkup(hotel.rating);
+      stars.setAttribute("aria-label", `Rated ${hotel.rating} out of 5`);
     }
     const amenities = card.querySelector(".amenities");
     if (amenities && hotel.amenities?.length) {

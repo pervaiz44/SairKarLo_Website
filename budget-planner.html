@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261229-15">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261230-1">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -57,6 +57,7 @@
         <a class="nav-link" href="rent-a-car.html">Rent a Car</a>
         <a class="nav-link active" href="budget-planner.html">Budget Planner</a>
         <a class="nav-link" href="blog.html">Blog</a>
+        <a class="nav-link" href="contact.html">Contact</a>
       </nav>
 
       <div class="nav-actions">
@@ -163,23 +164,23 @@
           </div>
 
           <div class="breakdown-list">
-            <div class="breakdown-row"><span class="breakdown-icon hotel"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span><div><strong>Hotel</strong><small id="hotel-detail">Not selected</small></div><p id="hotel-cost">PKR 0</p><span class="breakdown-percent" id="hotel-percent">0%</span></div>
-            <div class="breakdown-row"><span class="breakdown-icon transport"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></span><div><strong>Transport</strong><small id="transport-detail">Not selected</small></div><p id="transport-cost">PKR 0</p><span class="breakdown-percent" id="transport-percent">0%</span></div>
-            <div class="breakdown-row"><span class="breakdown-icon food"><svg class="icon" aria-hidden="true"><use href="#icon-tag"></use></svg></span><div><strong>Food</strong><small>Breakfast, lunch & dinner</small></div><p id="food-cost">PKR 0</p><span class="breakdown-percent" id="food-percent">0%</span></div>
-            <div class="breakdown-row"><span class="breakdown-icon activities"><svg class="icon" aria-hidden="true"><use href="#icon-map-pin"></use></svg></span><div><strong>Activities</strong><small>Tours, entry tickets & guide</small></div><p id="activities-cost">PKR 0</p><span class="breakdown-percent" id="activities-percent">0%</span></div>
+            <div class="breakdown-row"><span class="breakdown-icon hotel"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span><div><strong>Hotel</strong><small id="hotel-detail">Not selected</small></div><p id="hotel-cost">—</p><span class="breakdown-percent" id="hotel-percent">0%</span></div>
+            <div class="breakdown-row"><span class="breakdown-icon transport"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></span><div><strong>Transport</strong><small id="transport-detail">Not selected</small></div><p id="transport-cost">—</p><span class="breakdown-percent" id="transport-percent">0%</span></div>
+            <div class="breakdown-row"><span class="breakdown-icon food"><svg class="icon" aria-hidden="true"><use href="#icon-tag"></use></svg></span><div><strong>Food</strong><small>Breakfast, lunch & dinner</small></div><p id="food-cost">—</p><span class="breakdown-percent" id="food-percent">0%</span></div>
+            <div class="breakdown-row"><span class="breakdown-icon activities"><svg class="icon" aria-hidden="true"><use href="#icon-map-pin"></use></svg></span><div><strong>Activities</strong><small>Tours, entry tickets & guide</small></div><p id="activities-cost">—</p><span class="breakdown-percent" id="activities-percent">0%</span></div>
           </div>
 
           <div class="budget-total">
-            <div><small>Total Estimated Cost</small><strong id="total-cost">PKR 0</strong><span>For your entire trip</span></div>
-            <div class="per-person"><small>Per Person</small><strong id="per-person-cost">PKR 0</strong><span id="per-person-detail">Select options</span></div>
+            <div><small>Total Estimated Cost</small><strong id="total-cost">Select options</strong><span>For your entire trip</span></div>
+            <div class="per-person"><small>Per Person</small><strong id="per-person-cost">Select options</strong><span id="per-person-detail">Select options</span></div>
           </div>
 
           <div class="expense-distribution">
             <div class="distribution-head"><h3>Expense Distribution</h3><span>Share of total cost</span></div>
-            <div class="distribution-row"><span><i class="dot hotel"></i>Hotel</span><div class="distribution-bar"><i id="hotel-bar" class="hotel"></i></div><strong id="hotel-bar-cost">PKR 0</strong></div>
-            <div class="distribution-row"><span><i class="dot transport"></i>Transport</span><div class="distribution-bar"><i id="transport-bar" class="transport"></i></div><strong id="transport-bar-cost">PKR 0</strong></div>
-            <div class="distribution-row"><span><i class="dot food"></i>Food</span><div class="distribution-bar"><i id="food-bar" class="food"></i></div><strong id="food-bar-cost">PKR 0</strong></div>
-            <div class="distribution-row"><span><i class="dot activities"></i>Activities</span><div class="distribution-bar"><i id="activities-bar" class="activities"></i></div><strong id="activities-bar-cost">PKR 0</strong></div>
+            <div class="distribution-row"><span><i class="dot hotel"></i>Hotel</span><div class="distribution-bar"><i id="hotel-bar" class="hotel"></i></div><strong id="hotel-bar-cost">—</strong></div>
+            <div class="distribution-row"><span><i class="dot transport"></i>Transport</span><div class="distribution-bar"><i id="transport-bar" class="transport"></i></div><strong id="transport-bar-cost">—</strong></div>
+            <div class="distribution-row"><span><i class="dot food"></i>Food</span><div class="distribution-bar"><i id="food-bar" class="food"></i></div><strong id="food-bar-cost">—</strong></div>
+            <div class="distribution-row"><span><i class="dot activities"></i>Activities</span><div class="distribution-bar"><i id="activities-bar" class="activities"></i></div><strong id="activities-bar-cost">—</strong></div>
           </div>
 
           <div class="budget-actions">
@@ -197,7 +198,11 @@
         <article><h3>Need Exact Quote?</h3><p>Confirm final hotel and car availability on WhatsApp.</p><a href="https://wa.me/923404762507?text=Hello%2C%20I%20need%20an%20exact%20trip%20budget." target="_blank" rel="noopener">Ask on WhatsApp</a></article>
       </div>
     </section>
-  </main>
+    <div class="budget-sticky-total" id="budget-sticky-total" aria-live="polite">
+    <div><small>Total Estimated Cost</small><strong id="sticky-total-cost">Select options</strong></div>
+    <div class="sticky-per-person"><small>Per Person</small><strong id="sticky-per-person-cost">—</strong></div>
+  </div>
+</main>
 
   <footer class="site-footer">
     <div class="container footer-grid">
@@ -254,6 +259,6 @@
 
   <a class="floating-whatsapp" href="https://wa.me/923404762507?text=Hello%20SairKarLo%2C%20I%20need%20help%20with%20trip%20planning." target="_blank" rel="noopener" aria-label="Chat with SairKarLo on WhatsApp"><svg class="icon icon-xl" aria-hidden="true"><use href="#icon-whatsapp"></use></svg></a>
 
-  <script src="assets/js/script.js?v=20261229-15"></script>
+  <script src="assets/js/script.js?v=20261230-1"></script>
 </body>
 </html>
