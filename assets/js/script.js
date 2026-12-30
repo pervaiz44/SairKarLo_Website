@@ -1672,3 +1672,27 @@ syncRoadStatusFromApi();
   });
   updateProgress();
 })();
+
+// Home testimonials: approved feedback only; section stays hidden if none.
+(async () => {
+  const section = document.getElementById("testimonials");
+  const grid = document.getElementById("home-feedback-grid");
+  if (!section || !grid) return;
+  try {
+    const apiUrl = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+      ? "http://localhost:5000/api" : "https://sairkarlo-api.vercel.app/api";
+    const response = await fetch(`${apiUrl}/feedback`);
+    if (!response.ok) return;
+    const result = await response.json();
+    const items = (result.data || []).slice(0, 3);
+    if (!items.length) return;
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    grid.innerHTML = items.map((item) => `
+      <article class="feedback-item">
+        <div class="feedback-stars" aria-label="${item.rating} out of 5 stars">${"★".repeat(item.rating)}<span>${"★".repeat(5 - item.rating)}</span></div>
+        <p>${esc(item.message)}</p>
+        <strong>${esc(item.name)}</strong>
+      </article>`).join("");
+    section.hidden = false;
+  } catch (e) { /* keep hidden */ }
+})();

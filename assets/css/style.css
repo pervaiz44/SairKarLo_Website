@@ -4446,3 +4446,77 @@ html {
 .packing-result-card:hover { transform: translateY(-4px); box-shadow: 0 28px 60px rgba(3,51,39,.16); }
 @media (max-width: 640px) { .packing-season-grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .packing-category, .packing-item, .packing-empty { animation: none; transition: none; } }
+
+/* ===== Premium design system layer (2026-12-30) ===== */
+:root{
+  --brand-green:#065f46; --brand-green-deep:#043b2d; --brand-yellow:#f5b301;
+  --surface:#ffffff; --surface-soft:#f4f8f5; --ink-soft:#334155;
+  --radius-lg:22px; --radius-md:16px; --radius-sm:12px;
+  --shadow-card:0 10px 30px rgba(4,59,45,.08);
+  --shadow-lift:0 24px 50px rgba(4,59,45,.16);
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3{letter-spacing:-.02em}
+:focus-visible{outline:3px solid rgba(245,179,1,.75);outline-offset:2px;border-radius:6px}
+.btn{min-height:44px;transition:transform .25s var(--ease),box-shadow .25s var(--ease),background .25s}
+.btn:hover{transform:translateY(-2px)}
+.site-header{background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.site-header.scrolled{box-shadow:0 14px 36px rgba(4,59,45,.14)}
+.dropdown-menu{transform:translateY(8px);transition:opacity .22s var(--ease),transform .22s var(--ease),visibility .22s}
+.nav-dropdown:hover .dropdown-menu,.nav-dropdown:focus-within .dropdown-menu{transform:translateY(0)}
+.dropdown-menu a{min-height:44px;display:flex;align-items:center}
+.section{padding:84px 0}
+.section-kicker{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:800;color:var(--brand-green);margin:0 0 8px}
+.destination-card,.hotel-card,.blog-card,.feature-card{border-radius:var(--radius-lg);box-shadow:var(--shadow-card);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.destination-card:hover,.hotel-card:hover,.blog-card:hover,.feature-card:hover{transform:translateY(-8px);box-shadow:var(--shadow-lift)}
+.card-media{overflow:hidden}
+.card-media img{transition:transform .6s var(--ease)}
+.destination-card:hover .card-media img,.hotel-card:hover .card-media img,.blog-card:hover .card-media img,.feature-card:hover img{transform:scale(1.05)}
+/* Cinematic hero (home) */
+.home-premium .hero{position:relative;isolation:isolate;overflow:hidden}
+.home-premium .hero::before{content:"";position:absolute;inset:0;z-index:-2;background:url("https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp") center/cover no-repeat;animation:heroZoom 22s var(--ease) infinite alternate}
+.home-premium .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(4,59,45,.88) 0%,rgba(4,59,45,.62) 46%,rgba(4,59,45,.18) 100%)}
+@keyframes heroZoom{from{transform:scale(1)}to{transform:scale(1.08)}}
+.home-premium .hero-copy>*{animation:fadeUp .8s var(--ease) both}
+.home-premium .hero-copy>*:nth-child(2){animation-delay:.08s}
+.home-premium .hero-copy>*:nth-child(3){animation-delay:.16s}
+.home-premium .hero-copy>*:nth-child(4){animation-delay:.24s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.home-premium .hero h1{color:#fff;font-size:clamp(42px,6vw,72px);line-height:1.04}
+.home-premium .hero-text{color:rgba(255,255,255,.9);font-size:clamp(16px,2vw,19px)}
+.home-premium .hero-badge{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px)}
+.home-premium .hero-card{border-radius:var(--radius-lg);box-shadow:var(--shadow-lift)}
+.home-premium .search-card{border-radius:var(--radius-lg);box-shadow:var(--shadow-lift);border:1px solid rgba(6,95,70,.08)}
+.home-premium .search-field select,.home-premium .search-field input{min-height:44px}
+/* How it works */
+.how-it-works{background:linear-gradient(180deg,var(--surface-soft),#fff)}
+.steps-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;position:relative}
+.step-card{background:#fff;border:1px solid #e4efe8;border-radius:var(--radius-lg);padding:28px 24px;box-shadow:var(--shadow-card);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.step-card:hover{transform:translateY(-8px);box-shadow:var(--shadow-lift)}
+.step-num{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--brand-green),#059669);color:#fff;font-weight:900;font-size:18px;margin-bottom:16px;box-shadow:0 10px 22px rgba(6,95,70,.28)}
+.step-card h3{margin:0 0 8px;font-size:19px}
+.step-card p{margin:0 0 16px;color:var(--ink-soft)}
+.step-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:800;color:var(--brand-green)}
+.step-link:hover{color:var(--yellow-dark)}
+/* Testimonials (approved feedback only) */
+.testimonials .feedback-item{background:#fff;border:1px solid #e4efe8;border-radius:var(--radius-lg);padding:26px;box-shadow:var(--shadow-card)}
+/* CTA band */
+.cta-band{background:linear-gradient(120deg,var(--brand-green-deep),var(--brand-green) 60%,#047857);color:#fff;padding:56px 0}
+.cta-band-inner{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap}
+.cta-band h2{margin:0 0 8px;font-size:clamp(26px,4vw,38px)}
+.cta-band p{margin:0;color:rgba(255,255,255,.88)}
+.cta-band-actions{display:flex;gap:14px;flex-wrap:wrap}
+.btn-ghost-light{display:inline-flex;align-items:center;justify-content:center;padding:12px 22px;border-radius:999px;border:1.5px solid rgba(255,255,255,.7);color:#fff;font-weight:800}
+.btn-ghost-light:hover{background:rgba(255,255,255,.14)}
+@media (max-width:1024px){.steps-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){
+  .section{padding:56px 0}
+  .home-premium .hero::after{background:linear-gradient(180deg,rgba(4,59,45,.86),rgba(4,59,45,.55))}
+  .cta-band-inner{flex-direction:column;align-items:flex-start}
+}
+@media (max-width:560px){.steps-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){
+  .home-premium .hero::before,.home-premium .hero-copy>*{animation:none}
+  .destination-card,.hotel-card,.blog-card,.feature-card,.step-card,.btn{transition:none}
+}

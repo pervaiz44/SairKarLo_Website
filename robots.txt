@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pervaiz44.github.io/SairKarLo_Website/sitemap.xml
