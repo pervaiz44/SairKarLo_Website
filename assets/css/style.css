@@ -4520,3 +4520,58 @@ h1,h2,h3{letter-spacing:-.02em}
   .home-premium .hero::before,.home-premium .hero-copy>*{animation:none}
   .destination-card,.hotel-card,.blog-card,.feature-card,.step-card,.btn{transition:none}
 }
+
+/* ===== Premium inner pages layer (Phase 2, 2026-12-30) ===== */
+::selection{background:rgba(245,179,1,.35)}
+/* Cinematic page heroes, consistent with homepage */
+.destination-hero,.hotels-hero,.rent-hero,.budget-hero,.blog-hero,.info-hero{position:relative;isolation:isolate}
+.destination-hero h1,.hotels-hero h1,.rent-hero h1,.budget-hero h1,.blog-hero h1,.info-hero h1{letter-spacing:-.03em;text-wrap:balance}
+.breadcrumb a{min-height:44px;display:inline-flex;align-items:center}
+.hero-badge{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+/* Unified premium cards across inner pages */
+.car-card,.sidebar-card,.info-card,.team-card,.legal-card,.contact-card,.destination-choice-card,.detail-card,.budget-card,.packing-category,.auth-card,.feedback-card,.booking-card,.pickup-card,.route-card,.value-card{border-radius:var(--radius-lg);box-shadow:var(--shadow-card);transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s var(--ease)}
+.car-card:hover,.sidebar-card:hover,.info-card:hover,.team-card:hover,.legal-card:hover,.contact-card:hover,.destination-choice-card:hover,.detail-card:hover,.pickup-card:hover,.route-card:hover{transform:translateY(-8px);box-shadow:var(--shadow-lift)}
+.car-card{overflow:hidden}
+.car-card img,.destination-choice-card img,.blog-card img,.hotel-card img{transition:transform .6s var(--ease)}
+.car-card:hover img,.destination-choice-card:hover img{transform:scale(1.05)}
+/* Filters, chips and controls: 44px touch targets */
+.filter-chip,.category-chip,.pickup-chip,.tab-btn,.view-btn{min-height:44px}
+.filter-group label{min-height:44px;display:flex;align-items:center}
+.filter-group input[type="checkbox"],.filter-group input[type="radio"]{width:20px;height:20px;flex:0 0 auto}
+input,select,textarea{border-radius:var(--radius-sm)}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select{min-height:44px}
+input:focus,select:focus,textarea:focus{border-color:var(--brand-green);box-shadow:0 0 0 4px rgba(6,95,70,.13);outline:none}
+.stepper button,.qty-btn{min-width:44px;min-height:44px}
+.star-btn,.rating-star{min-width:44px;min-height:44px}
+/* Planner option cards */
+.budget-option,.packing-option,.destination-option,.season-option{border-radius:var(--radius-md);transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s var(--ease)}
+.budget-option:hover,.packing-option:hover,.destination-option:hover,.season-option:hover{transform:translateY(-4px);box-shadow:var(--shadow-lift)}
+/* Tables and lists */
+table{border-radius:var(--radius-md);overflow:hidden}
+/* Footer polish shared by all pages */
+.site-footer{background:linear-gradient(180deg,var(--brand-green-deep),#03291f)}
+.footer-col a{min-height:44px;display:inline-flex;align-items:center}
+.social-link{min-width:44px;min-height:44px}
+/* Floating WhatsApp */
+.whatsapp-float{box-shadow:0 16px 36px rgba(4,59,45,.35);transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+.whatsapp-float:hover{transform:translateY(-4px) scale(1.04)}
+/* Scroll reveal consistency */
+.reveal{transition:opacity .7s var(--ease),transform .7s var(--ease)}
+@media (max-width:760px){
+  .destination-hero h1,.hotels-hero h1,.rent-hero h1,.budget-hero h1,.blog-hero h1,.info-hero h1{font-size:clamp(34px,10vw,48px)}
+  .car-card:hover,.sidebar-card:hover,.info-card:hover,.team-card:hover,.legal-card:hover,.contact-card:hover{transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .car-card,.sidebar-card,.info-card,.team-card,.legal-card,.contact-card,.destination-choice-card,.detail-card,.budget-card,.packing-category,.auth-card,.feedback-card,.booking-card,.pickup-card,.route-card,.value-card,.budget-option,.packing-option,.destination-option,.season-option,.whatsapp-float,.reveal{transition:none}
+  .car-card:hover img,.destination-choice-card:hover img{transform:none}
+}
+/* Phase 2 fixes: hotel listing cards + 1024px overflow */
+.hotel-listing-card{border-radius:var(--radius-lg);box-shadow:var(--shadow-card);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.hotel-listing-card:hover{transform:translateY(-8px);box-shadow:var(--shadow-lift)}
+.hotel-listing-media{overflow:hidden}
+.hotel-listing-media img{transition:transform .6s var(--ease)}
+.hotel-listing-card:hover .hotel-listing-media img{transform:scale(1.05)}
+.hotels-layout,.hotel-results,.hotel-tools{min-width:0}
+.hotel-tools{flex-wrap:wrap}
+.hotel-search{min-width:0;flex:1 1 220px}
+@media (prefers-reduced-motion:reduce){.hotel-listing-card,.hotel-listing-media img{transition:none}.hotel-listing-card:hover .hotel-listing-media img{transform:none}}
