@@ -1167,10 +1167,6 @@ async function syncBlogImagesFromApi() {
 
 (function initOnlineBooking() {
   const apiUrl = typeof SAIRKARLO_API_URL !== "undefined" ? SAIRKARLO_API_URL : "";
-  const bookLinks = [...document.querySelectorAll('a[href*="wa.me"]')]
-    .filter((link) => /book/i.test(link.textContent) && !link.closest(".nav-actions, .site-header, .site-footer"));
-  if (!bookLinks.length) return;
-
   const modal = document.createElement("div");
   modal.className = "booking-modal";
   modal.hidden = true;
@@ -1195,30 +1191,79 @@ async function syncBlogImagesFromApi() {
   let currentItem = "";
   const result = modal.querySelector("#booking-result");
 
-  bookLinks.forEach((link) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "btn btn-outline booking-online-button";
-    button.textContent = "Book Online";
-    button.addEventListener("click", () => {
-      const card = link.closest("article, .hotel-card, .car-card, .destination-card");
-      currentItem = card?.querySelector("h3, h1")?.textContent.trim() || "SairKarLo Booking";
-      modal.querySelector("#booking-item-name").textContent = currentItem;
-      result.textContent = "";
-      try {
-        const savedUser = JSON.parse(localStorage.getItem("sairkarloUser") || "null");
-        if (savedUser) {
-          const form = modal.querySelector("#booking-form");
-          if (savedUser.name) form.elements.customerName.value = savedUser.name;
-          if (savedUser.phone) form.elements.phone.value = savedUser.phone;
-          if (savedUser.email && form.elements.email) form.elements.email.value = savedUser.email;
-        }
-      } catch (error) {}
-      modal.hidden = false;
-      document.body.style.overflow = "hidden";
+  function openBookingModal(link) {
+    const card = link.closest("article, .hotel-card, .car-card, .destination-card, .hotel-detail");
+    currentItem = card?.querySelector("h3, h1")?.textContent.trim() || "SairKarLo Booking";
+    modal.querySelector("#booking-item-name").textContent = currentItem;
+    result.textContent = "";
+    try {
+      const savedUser = JSON.parse(localStorage.getItem("sairkarloUser") || "null");
+      if (savedUser) {
+        const form = modal.querySelector("#booking-form");
+        if (savedUser.name) form.elements.customerName.value = savedUser.name;
+        if (savedUser.phone) form.elements.phone.value = savedUser.phone;
+        if (savedUser.email && form.elements.email) form.elements.email.value = savedUser.email;
+      }
+    } catch (error) {}
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeBookMenus(except) {
+    document.querySelectorAll(".book-menu-wrap.open").forEach((wrap) => {
+      if (wrap === except) return;
+      wrap.classList.remove("open");
+      wrap.querySelector(".book-menu-button")?.setAttribute("aria-expanded", "false");
+      const menu = wrap.querySelector(".book-menu");
+      if (menu) menu.hidden = true;
     });
-    link.insertAdjacentElement("afterend", button);
-  });
+  }
+
+  function enhanceBookLink(link) {
+    if (link.dataset.bookEnhanced) return;
+    link.dataset.bookEnhanced = "true";
+    link.hidden = true;
+    link.setAttribute("aria-hidden", "true");
+    link.tabIndex = -1;
+    const wrap = document.createElement("span");
+    wrap.className = "book-menu-wrap";
+    wrap.innerHTML = `
+      <button type="button" class="book-menu-button" aria-haspopup="menu" aria-expanded="false">Book <span class="book-menu-chevron" aria-hidden="true">⌄</span></button>
+      <span class="book-menu" role="menu" hidden>
+        <button type="button" class="book-menu-option" role="menuitem">Online</button>
+        <a class="book-menu-option book-menu-whatsapp" role="menuitem" target="_blank" rel="noopener">WhatsApp</a>
+      </span>`;
+    link.insertAdjacentElement("afterend", wrap);
+    const toggle = wrap.querySelector(".book-menu-button");
+    const menu = wrap.querySelector(".book-menu");
+    const whatsapp = wrap.querySelector(".book-menu-whatsapp");
+    toggle.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const willOpen = menu.hidden;
+      closeBookMenus(wrap);
+      whatsapp.href = link.href;
+      menu.hidden = !willOpen;
+      wrap.classList.toggle("open", willOpen);
+      toggle.setAttribute("aria-expanded", String(willOpen));
+    });
+    wrap.querySelector(".book-menu-option").addEventListener("click", () => {
+      closeBookMenus();
+      openBookingModal(link);
+    });
+    whatsapp.addEventListener("click", () => { whatsapp.href = link.href; closeBookMenus(); });
+  }
+
+  function enhanceBookLinks(scope) {
+    (scope || document).querySelectorAll('a[href*="wa.me"]').forEach((link) => {
+      if (/^\s*book\b/i.test(link.textContent) && !link.closest(".nav-actions, .site-header, .site-footer, .book-menu")) {
+        enhanceBookLink(link);
+      }
+    });
+  }
+  enhanceBookLinks(document);
+  new MutationObserver(() => enhanceBookLinks(document)).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("click", (event) => { if (!event.target.closest(".book-menu-wrap")) closeBookMenus(); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeBookMenus(); });
 
   function closeModal() {
     modal.hidden = true;
@@ -1838,7 +1883,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
     if(q.includes("pack")||q.includes("cloth")||q.includes("wear"))
       return "Use our Packing Planner page: choose destination, season and days, and it builds your checklist. Always carry CNIC, cash, power bank and warm layers for the mountains.";
     if(q.includes("book")||q.includes("reserve"))
-      return "You can book on WhatsApp 0340 4762507, or use the Book Online button on any hotel or car. We confirm availability and final rate on WhatsApp.";
+      return "You can book on WhatsApp 0340 4762507, or use the Book button on any hotel or car and choose Online. We confirm availability and final rate on WhatsApp.";
     if(q.includes("contact")||q.includes("phone")||q.includes("number")||q.includes("whatsapp"))
       return "You can reach SairKarLo on WhatsApp at 0340 4762507 or email askpervaiz@gmail.com.";
     if(q.includes("best time")||q.includes("when")&&dest)return destInfo[dest];
