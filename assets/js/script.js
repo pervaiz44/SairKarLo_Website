@@ -336,7 +336,7 @@ function renderDestination(key) {
         <p class="stars">${starMarkup(rating)} <span>${rating >= 4.7 ? "Excellent" : rating >= 4.4 ? "Very Good" : "Good"}</span></p>
         <ul class="amenities"><li>Free WiFi</li><li>Breakfast</li><li>Mountain View</li></ul>
         <div class="stay-footer">
-          <strong>${price} <small>/ night</small></strong>
+          <strong>${price} <small>/ night</small></strong><a class="btn btn-outline hotel-detail-link" href="hotel-detail.html?hotel=${encodeURIComponent(name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))}">View Details</a>
           <a class="whatsapp-button" href="https://wa.me/923404762507?text=${encodeURIComponent(`Hello, I want to book ${name} in ${destination.shortName}.`)}" target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book</a>
         </div>
       </div>
@@ -1217,7 +1217,7 @@ async function syncBlogImagesFromApi() {
     button.textContent = "Book Online";
     button.addEventListener("click", () => {
       const card = link.closest("article, .hotel-card, .car-card, .destination-card");
-      currentItem = card?.querySelector("h3")?.textContent.trim() || "SairKarLo Booking";
+      currentItem = card?.querySelector("h3, h1")?.textContent.trim() || "SairKarLo Booking";
       modal.querySelector("#booking-item-name").textContent = currentItem;
       result.textContent = "";
       try {
@@ -1715,4 +1715,43 @@ async function syncBlogImagesFromApi() {
       </article>`).join("");
     section.hidden = false;
   } catch (e) { /* keep hidden */ }
+})();
+
+// Hotel detail page + card links
+function hotelSlug(name){return String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
+const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "location": "Karimabad, Hunza", "pricePerNight": 18500, "rating": 4.8, "amenities": ["Free WiFi", "Breakfast", "Mountain View", "Parking"], "imageUrl": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80"}, {"name": "Eagle's Nest Hotel", "destination": "hunza", "location": "Duikar, Hunza", "pricePerNight": 12500, "rating": 4.9, "amenities": ["Free WiFi", "Breakfast", "Mountain View", "Family Rooms"], "imageUrl": "https://intothewildunknown.com/wp-content/uploads/2026/04/IMG_8429-1024x768.jpg"}, {"name": "Ribath Hunza", "destination": "hunza", "location": "Aliabad, Hunza", "pricePerNight": 9800, "rating": 4.6, "amenities": ["Free WiFi", "Breakfast", "Mountain View", "Parking"], "imageUrl": "https://primelinedrive.com/wp-content/uploads/2026/07/Karimabad-Hunza-pakistan.webp"}, {"name": "Shigar Heritage Resort", "destination": "skardu", "location": "Shigar, Skardu", "pricePerNight": 16999, "rating": 4.7, "amenities": ["Free WiFi", "Breakfast", "Mountain View", "Restaurant"], "imageUrl": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80"}, {"name": "Baltistan Mountain Chalet", "destination": "skardu", "location": "College Road, Skardu", "pricePerNight": 11500, "rating": 4.9, "amenities": ["Free WiFi", "Breakfast", "Family Rooms", "Parking"], "imageUrl": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=900&q=80"}, {"name": "Hotel Mashabrum", "destination": "skardu", "location": "College Road, Skardu", "pricePerNight": 9500, "rating": 4.6, "amenities": ["Free WiFi", "Restaurant", "Mountain View", "Parking"], "imageUrl": "https://www.soultrips.co/media/1553/shangrila-lower-kachura-lake.jpg"}, {"name": "Pine Park Lodges", "destination": "naran", "location": "Naran, Kaghan Valley", "pricePerNight": 11500, "rating": 4.6, "amenities": ["Free WiFi", "Breakfast", "River View", "Family Rooms"], "imageUrl": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80"}, {"name": "Grey Walls Mountain Huts", "destination": "naran", "location": "Saiful Muluk Road, Naran", "pricePerNight": 10500, "rating": 4.6, "amenities": ["Free WiFi", "Breakfast", "Mountain View", "Parking"], "imageUrl": "https://marveloustourism.com/wp-content/uploads/2024/05/Lake-Saiful-Malok-Naran-by-Marvelous-Tourism-International-1.jpg"}, {"name": "Faran Hotel", "destination": "naran", "location": "Jheel Road, Naran", "pricePerNight": 8500, "rating": 4.3, "amenities": ["Free WiFi", "Restaurant", "Family Rooms", "Parking"], "imageUrl": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80"}];
+(function initHotelDetailLinks(){
+  document.querySelectorAll(".hotel-listing-card, .hotel-card").forEach((card)=>{
+    const name=card.querySelector("h3")?.textContent.trim(); if(!name||card.querySelector(".hotel-detail-link"))return;
+    const a=document.createElement("a");a.className="btn btn-outline hotel-detail-link";a.textContent="View Details";
+    a.href=`hotel-detail.html?hotel=${encodeURIComponent(hotelSlug(name))}`;
+    const wa=card.querySelector(".whatsapp-button"); if(wa) wa.insertAdjacentElement("beforebegin",a);
+  });
+})();
+(async function initHotelDetail(){
+  const wrap=document.getElementById("hotel-detail"); if(!wrap)return;
+  const wanted=new URLSearchParams(location.search).get("hotel")||"";
+  let hotels=FALLBACK_HOTELS;
+  const api=await fetchFromApi("/hotels");
+  if(api&&api.length){const byName=new Map(FALLBACK_HOTELS.map(h=>[h.name.toLowerCase(),h]));
+    hotels=api.map(h=>({...byName.get(String(h.name).toLowerCase()),...h,imageUrl:h.imageUrl||byName.get(String(h.name).toLowerCase())?.imageUrl||""}));}
+  const hotel=hotels.find(h=>hotelSlug(h.name)===wanted||String(h._id||h.id||"")===wanted)||hotels[0];
+  const destName={hunza:"Hunza",skardu:"Skardu",naran:"Naran Kaghan"}[hotel.destination]||hotel.destination;
+  document.title=`${hotel.name} — SairKarLo`;
+  const img=document.getElementById("detail-image"); img.src=hotel.imageUrl||""; img.alt=`${hotel.name} in ${destName}`;
+  document.getElementById("detail-destination").textContent=destName;
+  document.getElementById("detail-name").textContent=hotel.name;
+  document.getElementById("detail-location").textContent=hotel.location||destName;
+  document.getElementById("detail-stars").innerHTML=starMarkup(hotel.rating);
+  document.getElementById("detail-rating").textContent=hotel.rating?`${hotel.rating} / 5`:"";
+  document.getElementById("detail-description").textContent=hotel.description||`${hotel.name} is a comfortable stay in ${hotel.location||destName}, ideal for travellers exploring ${destName}. Enjoy ${(hotel.amenities||[]).join(", ").toLowerCase()} with warm local hospitality, booked easily through SairKarLo on WhatsApp.`;
+  document.getElementById("detail-amenities").innerHTML=(hotel.amenities||[]).map(a=>`<li>${a}</li>`).join("");
+  document.getElementById("detail-price").innerHTML=`${formatPKR(hotel.pricePerNight)} <span>/ night</span>`;
+  document.getElementById("detail-whatsapp").href=`https://wa.me/923404762507?text=${encodeURIComponent(`Hello, I want to book ${hotel.name} in ${destName}.`)}`;
+  document.getElementById("related-hotels").innerHTML=hotels.filter(h=>h.destination===hotel.destination&&h.name!==hotel.name).map(h=>`
+    <article class="related-card"><img src="${h.imageUrl||""}" alt="${h.name}" loading="lazy" decoding="async"><div>
+    <h3>${h.name}</h3><p class="location">${h.location||destName}</p><p class="stars">${starMarkup(h.rating)} ${h.rating||""}</p>
+    <p class="hotel-price">${formatPKR(h.pricePerNight)} <span>/ night</span></p>
+    <a class="btn btn-outline" href="hotel-detail.html?hotel=${encodeURIComponent(hotelSlug(h.name))}">View Details</a></div></article>`).join("");
+  document.documentElement.dataset.hotelDetail="ready";
 })();

@@ -4590,3 +4590,18 @@ h3, h4 { font-weight: 700; letter-spacing: -0.015em; }
 p, li, input, select, textarea, label { font-family: var(--font-body); }
 .eyebrow, .blog-kicker { letter-spacing: 0.22em; text-transform: uppercase; font-weight: 800; }
 button, .btn { font-weight: 700; letter-spacing: -0.01em; }
+
+/* Hotel detail page */
+.hotel-detail-page{padding:2rem 0 4rem}.back-link{display:inline-block;margin-bottom:1rem;font-weight:700;color:var(--green,#046a4a)}
+.hotel-detail{display:grid;grid-template-columns:1.15fr 1fr;gap:2rem;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 18px 45px rgba(4,59,45,.14)}
+.hotel-detail-media{position:relative;min-height:420px;background:linear-gradient(135deg,#043b2d,#0a7a55)}.hotel-detail-media img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.hotel-detail-body{padding:2rem 2rem 2rem 0}.hotel-detail-body h1{font-size:clamp(1.8rem,4vw,2.8rem);margin:.3rem 0}
+.hotel-detail-desc{line-height:1.75;color:#43534d}.detail-amenities{display:flex;flex-wrap:wrap;gap:.5rem}
+.hotel-detail-book{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-top:1.4rem}
+.detail-note{font-size:.9rem;color:#6b7a74}.related-hotels{margin-top:3rem}
+.related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem}
+.related-card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 28px rgba(4,59,45,.12);transition:transform .25s,box-shadow .25s}
+.related-card:hover{transform:translateY(-6px);box-shadow:0 18px 38px rgba(4,59,45,.2)}
+.related-card img{width:100%;height:170px;object-fit:cover}.related-card div{padding:1rem}
+.hotel-detail-link{margin-right:.5rem}
+@media(max-width:820px){.hotel-detail{grid-template-columns:1fr}.hotel-detail-media{min-height:260px}.hotel-detail-body{padding:0 1.25rem 1.5rem}}
