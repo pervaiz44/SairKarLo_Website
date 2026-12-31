@@ -1909,3 +1909,39 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
 })();
 
+
+/* AI Trip Assistant page */
+(function(){
+  var box=document.getElementById("ai-messages");
+  if(!box) return;
+  var form=document.getElementById("ai-form"), input=document.getElementById("ai-input");
+  var history=[];
+  function add(text,who,cards){
+    var d=document.createElement("div"); d.className="ai-msg "+who; d.textContent=text;
+    (cards||[]).forEach(function(c){
+      var a=document.createElement("a"); a.className="ai-result"; a.href=c.url;
+      var s=document.createElement("strong"); s.textContent=c.name;
+      var sm=document.createElement("small"); sm.textContent=c.detail+" · View →";
+      a.appendChild(s); a.appendChild(sm); d.appendChild(a);
+    });
+    box.appendChild(d); box.scrollTop=box.scrollHeight; return d;
+  }
+  add("Assalam-o-Alaikum! I am Sair AI, your SairKarLo trip assistant. Ask me about Hunza, Skardu and Naran Kaghan — hotels, rent a car, road status, budget or packing.","bot");
+  function ask(q){
+    q=(q||"").trim(); if(!q) return;
+    add(q,"user"); history.push({role:"user",text:q});
+    var typing=add("Sair AI is typing…","bot typing");
+    var btn=form.querySelector(".ai-send"); btn.disabled=true;
+    fetch(SAIRKARLO_API_URL+"/ai/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:q,history:history.slice(-7,-1)})})
+      .then(function(r){return r.json();})
+      .then(function(j){
+        typing.remove();
+        var reply=j.reply||j.message||"Sorry, I could not answer. Please WhatsApp 0340 4762507.";
+        add(reply,"bot",j.cards); history.push({role:"assistant",text:reply});
+      })
+      .catch(function(){ typing.remove(); add("I could not connect right now. Please try again, or WhatsApp us on 0340 4762507.","bot"); })
+      .finally(function(){ btn.disabled=false; input.focus(); });
+  }
+  form.addEventListener("submit",function(e){ e.preventDefault(); var q=input.value; input.value=""; ask(q); });
+  document.querySelectorAll("[data-ai-q]").forEach(function(b){ b.addEventListener("click",function(){ ask(b.getAttribute("data-ai-q")); }); });
+})();
