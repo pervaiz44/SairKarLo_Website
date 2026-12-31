@@ -10,3 +10,22 @@
 .filter-sheet-footer .btn{flex:1;min-height:48px}
 body.sheet-open{overflow:hidden}
 }
+.assistant-root{position:fixed;left:16px;bottom:16px;z-index:96;font-family:var(--font-body)}
+.assistant-toggle{background:#046a4a;color:#fff;border:0;border-radius:999px;padding:.8rem 1.1rem;font-weight:800;box-shadow:0 14px 34px rgba(4,59,45,.35);cursor:pointer;min-height:48px}
+.assistant-toggle:hover{background:#043b2d}
+.assistant-panel{position:absolute;left:0;bottom:62px;width:min(360px,calc(100vw - 32px));background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(4,59,45,.3);overflow:hidden;display:flex;flex-direction:column}
+.assistant-panel[hidden]{display:none}
+.assistant-panel header{background:#043b2d;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:.9rem 1rem}
+.assistant-close{background:none;border:0;color:#fff;font-size:1.4rem;cursor:pointer;min-width:44px;min-height:44px}
+.assistant-messages{padding:1rem;display:flex;flex-direction:column;gap:.6rem;max-height:320px;overflow-y:auto}
+.assistant-msg{background:#eef6f1;border-radius:14px;padding:.65rem .8rem;line-height:1.5;font-size:.93rem;max-width:88%}
+.assistant-msg.user{align-self:flex-end;background:#f7c948;color:#17352b}
+.assistant-chips{display:flex;flex-wrap:wrap;gap:.45rem;padding:0 1rem .7rem}
+.assistant-chips button{border:1px solid #bcd8c9;background:#fff;border-radius:999px;padding:.45rem .75rem;cursor:pointer;font-weight:600;min-height:40px}
+.assistant-chips button:hover{background:#e9f6ef}
+.assistant-form{display:flex;gap:.5rem;padding:0 1rem .7rem}
+.assistant-form input{flex:1;border:1px solid #cfddd5;border-radius:12px;padding:.7rem;min-height:44px}
+.assistant-form button{background:#046a4a;color:#fff;border:0;border-radius:12px;padding:0 1rem;font-weight:800;cursor:pointer}
+.assistant-wa{display:block;text-align:center;padding:.7rem;background:#f2f8f4;font-weight:700;color:#046a4a}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:760px){.assistant-root.assistant-raised{bottom:92px}.assistant-panel{bottom:62px}}

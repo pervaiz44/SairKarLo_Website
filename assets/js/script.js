@@ -1788,3 +1788,71 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   footer.querySelector("#sheet-clear").addEventListener("click",()=>{document.getElementById("clear-filters")?.click();syncCount();});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
 })();
+
+// SairKarLo Assistant (rule-based FAQ, no external AI key)
+(function initAssistant(){
+  if(document.querySelector(".assistant-root"))return;
+  const root=document.createElement("div"); root.className="assistant-root"+(document.querySelector(".budget-sticky-total")?" assistant-raised":"");
+  root.innerHTML=`
+    <button type="button" class="assistant-toggle" aria-expanded="false" aria-controls="assistant-panel">💬 Ask SairKarLo</button>
+    <section class="assistant-panel" id="assistant-panel" role="dialog" aria-label="SairKarLo Assistant" hidden>
+      <header><strong>SairKarLo Assistant</strong><button type="button" class="assistant-close" aria-label="Close assistant">×</button></header>
+      <div class="assistant-messages" aria-live="polite"></div>
+      <div class="assistant-chips"></div>
+      <form class="assistant-form"><label class="sr-only" for="assistant-input">Ask a question</label>
+      <input id="assistant-input" type="text" placeholder="Ask about Hunza, hotels, cars..." autocomplete="off">
+      <button type="submit">Send</button></form>
+      <a class="assistant-wa" href="https://wa.me/923404762507?text=Hello%20SairKarLo%2C%20I%20need%20help%20planning%20my%20trip." target="_blank" rel="noopener">Chat on WhatsApp instead</a>
+    </section>`;
+  document.body.appendChild(root);
+  const toggle=root.querySelector(".assistant-toggle"),panel=root.querySelector(".assistant-panel"),
+        msgs=root.querySelector(".assistant-messages"),chips=root.querySelector(".assistant-chips"),
+        form=root.querySelector(".assistant-form"),input=root.querySelector("#assistant-input");
+  let dataLoaded=false,hotels=(typeof FALLBACK_HOTELS!=="undefined"?FALLBACK_HOTELS:[]),cars=[
+    {name:"Toyota Corolla",pricePerDay:7000,seats:4},{name:"Suzuki Bolan",pricePerDay:6000,seats:7},
+    {name:"Toyota Land Cruiser Prado",pricePerDay:18000,seats:5},{name:"Toyota Hiace Van",pricePerDay:15000,seats:12},
+    {name:"Toyota Fortuner",pricePerDay:20000,seats:6},{name:"Toyota Coaster",pricePerDay:28000,seats:22}],roads=null;
+  async function loadData(){if(dataLoaded)return;dataLoaded=true;
+    const [h,c,r]=await Promise.all([fetchFromApi("/hotels"),fetchFromApi("/cars"),fetchFromApi("/road-status")]);
+    if(h&&h.length)hotels=h; if(c&&c.length)cars=c; if(r&&r.length)roads=r;}
+  function add(text,who="bot"){const d=document.createElement("div");d.className=`assistant-msg ${who}`;d.textContent=text;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;}
+  const destInfo={
+    hunza:"Hunza Valley is famous for Karimabad, Baltit Fort, Attabad Lake, Passu Cones and Eagle's Nest. Best time is April to October. A 4-5 day trip is ideal.",
+    skardu:"Skardu is famous for Shangrila, Upper Kachura Lake, Shigar Fort and Deosai Plains. Best time is May to September. A 4-6 day trip is ideal.",
+    naran:"Naran Kaghan is famous for Saiful Muluk Lake, Lulusar Lake, Babusar Top and the Kunhar River. Best time is June to September, as winter roads close."};
+  function answer(qRaw){
+    const q=qRaw.toLowerCase();
+    const dest=q.includes("hunza")?"hunza":q.includes("skardu")?"skardu":(q.includes("naran")||q.includes("kaghan"))?"naran":null;
+    const destName={hunza:"Hunza",skardu:"Skardu",naran:"Naran Kaghan"};
+    if(/^(hi|hello|assalam|salam)/.test(q))return "Hello! Ask me about Hunza, Skardu, Naran Kaghan, hotels, cars, budget, packing or road status.";
+    if(q.includes("road")){ if(roads){const r=dest?roads.filter(x=>x.slug===dest):roads;
+      return r.map(x=>`${x.name||destName[x.slug]||x.slug}: ${x.roadStatus}. ${x.roadNote||"Please confirm on WhatsApp before travel."}`).join(" ");}
+      return "Road status changes with weather. Please check the Destinations page or confirm the latest update on WhatsApp 0340 4762507 before travel.";}
+    if(q.includes("hotel")||q.includes("stay")||q.includes("room")){
+      const list=hotels.filter(h=>!dest||h.destination===dest).sort((a,b)=>a.pricePerNight-b.pricePerNight).slice(0,3);
+      return (dest?`Hotels in ${destName[dest]}: `:"Our hotels: ")+list.map(h=>`${h.name} (${formatPKR(h.pricePerNight)}/night, rated ${h.rating||"-"})`).join("; ")+". Rates are sample testing rates; confirm on WhatsApp. See the Hotels page for details.";}
+    if(q.includes("car")||q.includes("rent")||q.includes("driver")){
+      return "Cars with driver (sample rates): "+cars.slice(0,4).map(c=>`${c.name} ${formatPKR(c.pricePerDay)}/day (${c.seats} seats)`).join("; ")+". Pickup from Islamabad, Rawalpindi, Gilgit and Mansehra. See Rent a Car page.";}
+    if(q.includes("budget")||q.includes("cost")||q.includes("price")||q.includes("expense"))
+      return "Use our Budget Planner page: choose destination, days, travellers, hotel tier and transport (including your own car fuel) and it calculates the total and per-person cost instantly.";
+    if(q.includes("pack")||q.includes("cloth")||q.includes("wear"))
+      return "Use our Packing Planner page: choose destination, season and days, and it builds your checklist. Always carry CNIC, cash, power bank and warm layers for the mountains.";
+    if(q.includes("book")||q.includes("reserve"))
+      return "You can book on WhatsApp 0340 4762507, or use the Book Online button on any hotel or car. We confirm availability and final rate on WhatsApp.";
+    if(q.includes("contact")||q.includes("phone")||q.includes("number")||q.includes("whatsapp"))
+      return "You can reach SairKarLo on WhatsApp at 0340 4762507 or email askpervaiz@gmail.com.";
+    if(q.includes("best time")||q.includes("when")&&dest)return destInfo[dest];
+    if(dest)return destInfo[dest]+" Ask me about hotels, cars or road status for "+destName[dest]+".";
+    return "I can help with Hunza, Skardu and Naran Kaghan trips, hotels, cars, budget, packing and road status. For anything else, please chat on WhatsApp 0340 4762507.";
+  }
+  async function ask(text){add(text,"user");await loadData();add(answer(text));}
+  ["Hunza hotels","Road status","Rent a car prices","Budget planner","Packing list"].forEach(label=>{
+    const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",()=>ask(label));chips.appendChild(b);});
+  let greeted=false;
+  function setOpen(open){panel.hidden=!open;toggle.setAttribute("aria-expanded",String(open));
+    if(open){if(!greeted){greeted=true;add("Hello! I am the SairKarLo Assistant. Ask me about destinations, hotels, cars, budget, packing or road status.");}input.focus();}}
+  toggle.addEventListener("click",()=>setOpen(panel.hidden));
+  root.querySelector(".assistant-close").addEventListener("click",()=>setOpen(false));
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden)setOpen(false);});
+  form.addEventListener("submit",e=>{e.preventDefault();const v=input.value.trim();if(!v)return;input.value="";ask(v);});
+})();
