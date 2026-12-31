@@ -1,4 +1,3 @@
-// Star display that matches the actual rating (4.3 -> 4 filled, 1 empty).
 function starMarkup(rating) {
   const filled = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
   return "★".repeat(filled) + (filled < 5 ? `<span class="star-empty">${"☆".repeat(5 - filled)}</span>` : "");
@@ -95,7 +94,6 @@ if (searchForm) searchForm.addEventListener("submit", (event) => {
 
 if (year) year.textContent = new Date().getFullYear();
 
-// Premium scroll-reveal animation for sections and cards.
 document.documentElement.classList.add("js");
 
 const revealItems = document.querySelectorAll(
@@ -125,7 +123,6 @@ if ("IntersectionObserver" in window) {
   revealItems.forEach((item) => item.classList.add("is-visible"));
 }
 
-// Page 2 — Destinations data, filters, detail switching and live weather.
 const destinationData = {
   hunza: {
     name: "Hunza Valley",
@@ -382,7 +379,6 @@ if (document.getElementById("destination-detail")) {
   });
 }
 
-// Page 3 — Hotels filters, search, sorting and view switching.
 const hotelGrid = document.getElementById("hotel-grid");
 
 if (hotelGrid) {
@@ -496,7 +492,6 @@ if (hotelGrid) {
   applyHotelFilters();
 }
 
-// Page 4 — Rent a Car filters, pickup cities and WhatsApp search.
 const carGrid = document.getElementById("car-grid");
 
 if (carGrid) {
@@ -586,7 +581,6 @@ if (carGrid) {
   filterCars();
 }
 
-// Page 5 — Budget Planner calculator.
 const budgetForm = document.getElementById("budget-form");
 
 if (budgetForm) {
@@ -829,7 +823,6 @@ if (budgetForm) {
   calculateBudget();
 }
 
-// Page 6 — Blog articles, filters, search and reader.
 const blogGrid = document.getElementById("blog-grid");
 
 if (blogGrid) {
@@ -1024,7 +1017,6 @@ if (blogGrid) {
   filterArticles();
 }
 
-// Contact page — send the form through WhatsApp.
 const contactForm = document.getElementById("contact-form");
 
 if (contactForm) {
@@ -1045,12 +1037,6 @@ if (contactForm) {
   });
 }
 
-// Phase 2 — Backend API connection.
-// When the backend is deployed, set SAIRKARLO_API_URL to its public URL,
-// for example: const SAIRKARLO_API_URL = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" ? "http://localhost:5000/api" : "https://sairkarlo-api.vercel.app/api";
-// On localhost it automatically talks to the local backend (npm run dev).
-// If the API is unavailable, the website keeps showing its built-in data,
-// so visitors never see a broken page.
 const SAIRKARLO_API_URL =
   window.SAIRKARLO_API_URL ||
   (["localhost", "127.0.0.1"].includes(window.location.hostname)
@@ -1179,7 +1165,6 @@ async function syncBlogImagesFromApi() {
 }
 
 
-// Phase 4: Online booking request (saves to backend API, WhatsApp stays available)
 (function initOnlineBooking() {
   const apiUrl = typeof SAIRKARLO_API_URL !== "undefined" ? SAIRKARLO_API_URL : "";
   const bookLinks = [...document.querySelectorAll('a[href*="wa.me"]')]
@@ -1268,7 +1253,6 @@ async function syncBlogImagesFromApi() {
 })();
 
 
-// Phase 5: User login/signup, navbar account state and My Bookings
 (function initUserAuth() {
   const apiUrl = typeof SAIRKARLO_API_URL !== "undefined" ? SAIRKARLO_API_URL : "";
   const getUser = () => { try { return JSON.parse(localStorage.getItem("sairkarloUser") || "null"); } catch { return null; } };
@@ -1388,12 +1372,10 @@ async function syncBlogImagesFromApi() {
   loadMyBookings();
 })();
 
-// Feedback (approval-based) + forgot password
 (function initFeedbackAndReset() {
   const apiUrl = typeof SAIRKARLO_API_URL !== "undefined" ? SAIRKARLO_API_URL : "";
   const escapeHtml = (value) => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
-  // Footer Feedback link on every page
   const quickLinks = document.querySelector('footer nav[aria-label="Quick links"]');
   if (quickLinks && !quickLinks.querySelector('a[href="feedback.html"]')) {
     const link = document.createElement("a");
@@ -1402,7 +1384,6 @@ async function syncBlogImagesFromApi() {
     quickLinks.appendChild(link);
   }
 
-  // ---- Feedback page ----
   const feedbackForm = document.getElementById("feedback-form");
   if (feedbackForm) {
     let selectedRating = 0;
@@ -1481,7 +1462,6 @@ async function syncBlogImagesFromApi() {
     })();
   }
 
-  // ---- Forgot password page ----
   const forgotForm = document.getElementById("forgot-form");
   const resetForm = document.getElementById("reset-form");
   if (forgotForm && resetForm) {
@@ -1693,7 +1673,6 @@ async function syncBlogImagesFromApi() {
   updateProgress();
 })();
 
-// Home testimonials: approved feedback only; section stays hidden if none.
 (async () => {
   const section = document.getElementById("testimonials");
   const grid = document.getElementById("home-feedback-grid");
@@ -1717,7 +1696,6 @@ async function syncBlogImagesFromApi() {
   } catch (e) { /* keep hidden */ }
 })();
 
-// Hotel detail page + card links
 function hotelSlug(name){return String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
 const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "location": "Karimabad, Hunza", "pricePerNight": 18500, "rating": 4.8, "amenities": ["Free WiFi", "Breakfast", "Mountain View", "Parking"], "imageUrl": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80"}, {"name": "Eagle's Nest Hotel", "destination": "hunza", "location": "Duikar, Hunza", "pricePerNight": 12500, "rating": 4.9, "amenities": ["Free WiFi", "Breakfast", "Mountain View", "Family Rooms"], "imageUrl": "https://intothewildunknown.com/wp-content/uploads/2026/04/IMG_8429-1024x768.jpg"}, {"name": "Ribath Hunza", "destination": "hunza", "location": "Aliabad, Hunza", "pricePerNight": 9800, "rating": 4.6, "amenities": ["Free WiFi", "Breakfast", "Mountain View", "Parking"], "imageUrl": "https://primelinedrive.com/wp-content/uploads/2026/07/Karimabad-Hunza-pakistan.webp"}, {"name": "Shigar Heritage Resort", "destination": "skardu", "location": "Shigar, Skardu", "pricePerNight": 16999, "rating": 4.7, "amenities": ["Free WiFi", "Breakfast", "Mountain View", "Restaurant"], "imageUrl": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80"}, {"name": "Baltistan Mountain Chalet", "destination": "skardu", "location": "College Road, Skardu", "pricePerNight": 11500, "rating": 4.9, "amenities": ["Free WiFi", "Breakfast", "Family Rooms", "Parking"], "imageUrl": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=900&q=80"}, {"name": "Hotel Mashabrum", "destination": "skardu", "location": "College Road, Skardu", "pricePerNight": 9500, "rating": 4.6, "amenities": ["Free WiFi", "Restaurant", "Mountain View", "Parking"], "imageUrl": "https://www.soultrips.co/media/1553/shangrila-lower-kachura-lake.jpg"}, {"name": "Pine Park Lodges", "destination": "naran", "location": "Naran, Kaghan Valley", "pricePerNight": 11500, "rating": 4.6, "amenities": ["Free WiFi", "Breakfast", "River View", "Family Rooms"], "imageUrl": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80"}, {"name": "Grey Walls Mountain Huts", "destination": "naran", "location": "Saiful Muluk Road, Naran", "pricePerNight": 10500, "rating": 4.6, "amenities": ["Free WiFi", "Breakfast", "Mountain View", "Parking"], "imageUrl": "https://marveloustourism.com/wp-content/uploads/2024/05/Lake-Saiful-Malok-Naran-by-Marvelous-Tourism-International-1.jpg"}, {"name": "Faran Hotel", "destination": "naran", "location": "Jheel Road, Naran", "pricePerNight": 8500, "rating": 4.3, "amenities": ["Free WiFi", "Restaurant", "Family Rooms", "Parking"], "imageUrl": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80"}];
 (function initHotelDetailLinks(){
