@@ -1100,6 +1100,8 @@ async function syncHotelsFromApi() {
       stars.innerHTML = starMarkup(hotel.rating);
       stars.setAttribute("aria-label", `Rated ${hotel.rating} out of 5`);
     }
+    const hotelImg = card.querySelector("img");
+    if (hotelImg && hotel.imageUrl) hotelImg.src = hotel.imageUrl;
     const amenities = card.querySelector(".amenities");
     if (amenities && hotel.amenities?.length) {
       amenities.innerHTML = hotel.amenities.map((item) => `<li>${item}</li>`).join("");
@@ -1126,6 +1128,8 @@ async function syncCarsFromApi() {
     if (price) {
       price.innerHTML = `${formatPKR(car.pricePerDay)} <span>/ day</span><small>Driver included</small>`;
     }
+    const carImg = card.querySelector("img");
+    if (carImg && car.imageUrl) carImg.src = car.imageUrl;
     const specs = card.querySelectorAll(".car-specs li strong");
     if (specs[0]) specs[0].textContent = `${car.seats} Seats`;
     if (specs[1] && car.bags) specs[1].textContent = `${car.bags} Bags`;
@@ -1144,6 +1148,7 @@ async function syncRoadStatusFromApi() {
   statuses.forEach((item) => {
     if (destinationData[item.slug]) {
       destinationData[item.slug].roadStatus = item.roadStatus;
+      if (item.imageUrl) destinationData[item.slug].image = item.imageUrl;
       if (item.roadNote) destinationData[item.slug].roadText = item.roadNote;
     }
   });
@@ -1157,6 +1162,21 @@ async function syncRoadStatusFromApi() {
 syncHotelsFromApi();
 syncCarsFromApi();
 syncRoadStatusFromApi();
+syncBlogImagesFromApi();
+
+async function syncBlogImagesFromApi() {
+  const cards = document.querySelectorAll("[data-article-card]");
+  if (!cards.length) return;
+  const posts = await fetchFromApi("/blog");
+  if (!posts || !posts.length) return;
+  cards.forEach((card) => {
+    const title = card.querySelector("h3")?.textContent.trim().toLowerCase();
+    const post = posts.find((p) => String(p.title || "").toLowerCase() === title);
+    const img = card.querySelector("img");
+    if (post && post.imageUrl && img) img.src = post.imageUrl;
+  });
+  document.documentElement.dataset.apiBlog = "connected";
+}
 
 
 // Phase 4: Online booking request (saves to backend API, WhatsApp stays available)

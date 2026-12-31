@@ -16,6 +16,8 @@
   --shadow-sm: 0 8px 24px rgba(6, 78, 59, 0.08);
   --shadow-md: 0 18px 45px rgba(6, 78, 59, 0.14);
   --radius: 18px;
+  --font-body: "Inter", Arial, sans-serif;
+  --font-head: "Plus Jakarta Sans", "Inter", Arial, sans-serif;
 }
 
 * {
@@ -28,7 +30,9 @@ html {
 
 body {
   margin: 0;
-  font-family: "Inter", Arial, sans-serif;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   color: var(--ink);
   background: var(--bg);
   line-height: 1.55;
@@ -4575,3 +4579,14 @@ table{border-radius:var(--radius-md);overflow:hidden}
 .hotel-tools{flex-wrap:wrap}
 .hotel-search{min-width:0;flex:1 1 220px}
 @media (prefers-reduced-motion:reduce){.hotel-listing-card,.hotel-listing-media img{transition:none}.hotel-listing-card:hover .hotel-listing-media img{transform:none}}
+
+/* Typography upgrade 2026-12-31: Plus Jakarta Sans headings + Inter body */
+h1, h2, h3, h4, .logo-text, .brand, .stat strong, .price, .hotel-price, .car-price,
+.total-amount, .budget-total, button, .btn, .nav-links a, .eyebrow, .blog-kicker {
+  font-family: var(--font-head);
+}
+h1, h2 { font-weight: 800; letter-spacing: -0.03em; }
+h3, h4 { font-weight: 700; letter-spacing: -0.015em; }
+p, li, input, select, textarea, label { font-family: var(--font-body); }
+.eyebrow, .blog-kicker { letter-spacing: 0.22em; text-transform: uppercase; font-weight: 800; }
+button, .btn { font-weight: 700; letter-spacing: -0.01em; }
