@@ -1767,3 +1767,24 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   });
   document.addEventListener("click",e=>{if(!wrap.contains(e.target))close();});
 })();
+
+// Mobile hotel filter bottom sheet
+(function initMobileFilterSheet(){
+  const filters=document.getElementById("hotel-filters"); const toggle=document.getElementById("mobile-filter-toggle");
+  if(!filters||!toggle)return;
+  const backdrop=document.createElement("div"); backdrop.className="filter-backdrop"; backdrop.hidden=true; document.body.appendChild(backdrop);
+  const footer=document.createElement("div"); footer.className="filter-sheet-footer";
+  footer.innerHTML='<button type="button" class="btn btn-outline" id="sheet-clear">Clear all</button><button type="button" class="btn btn-yellow" id="sheet-show">Show results</button>';
+  filters.appendChild(footer);
+  const showBtn=footer.querySelector("#sheet-show");
+  function syncCount(){const n=document.getElementById("hotel-count")?.textContent||"0";showBtn.textContent=`Show ${n} results`;}
+  syncCount();
+  const countEl=document.getElementById("hotel-count");
+  if(countEl)new MutationObserver(syncCount).observe(countEl,{childList:true});
+  function close(){filters.classList.remove("open");toggle.setAttribute("aria-expanded","false");backdrop.hidden=true;document.body.classList.remove("sheet-open");}
+  new MutationObserver(()=>{const open=filters.classList.contains("open")&&window.innerWidth<=980;backdrop.hidden=!open;document.body.classList.toggle("sheet-open",open);syncCount();}).observe(filters,{attributes:true,attributeFilter:["class"]});
+  backdrop.addEventListener("click",close);
+  showBtn.addEventListener("click",close);
+  footer.querySelector("#sheet-clear").addEventListener("click",()=>{document.getElementById("clear-filters")?.click();syncCount();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+})();
