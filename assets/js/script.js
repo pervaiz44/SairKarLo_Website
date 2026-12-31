@@ -1733,3 +1733,37 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
     <a class="btn btn-outline" href="hotel-detail.html?hotel=${encodeURIComponent(hotelSlug(h.name))}">View Details</a></div></article>`).join("");
   document.documentElement.dataset.hotelDetail="ready";
 })();
+
+// Hotel search suggestions
+(function initHotelSearchSuggestions(){
+  const input=document.getElementById("hotel-search"); if(!input)return;
+  const wrap=input.closest(".hotel-search")||input.parentElement; wrap.classList.add("search-suggest-wrap");
+  const list=document.createElement("ul"); list.className="search-suggestions"; list.id="search-suggestions"; list.setAttribute("role","listbox"); list.hidden=true; wrap.appendChild(list);
+  input.setAttribute("role","combobox"); input.setAttribute("aria-expanded","false"); input.setAttribute("aria-controls","search-suggestions"); input.setAttribute("autocomplete","off");
+  const items=[];
+  document.querySelectorAll("[data-hotel-card]").forEach(card=>{
+    const name=card.querySelector("h3")?.textContent.trim(); const loc=card.querySelector(".location")?.textContent.trim();
+    if(name)items.push({label:name,sub:loc||"",value:name});
+  });
+  [["Hunza","Destination"],["Skardu","Destination"],["Naran Kaghan","Destination"]].forEach(([label,sub])=>items.push({label,sub,value:label}));
+  let active=-1,current=[];
+  function close(){list.hidden=true;input.setAttribute("aria-expanded","false");active=-1;}
+  function choose(item){input.value=item.value;close();input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();}
+  function render(){
+    const q=input.value.trim().toLowerCase();
+    current=q?items.filter(i=>(i.label+" "+i.sub).toLowerCase().includes(q)).slice(0,7):[];
+    if(!current.length){close();return;}
+    list.innerHTML=current.map((i,idx)=>`<li role="option" id="suggest-${idx}" aria-selected="${idx===active}" class="${idx===active?"active":""}"><strong>${i.label}</strong><small>${i.sub}</small></li>`).join("");
+    list.hidden=false;input.setAttribute("aria-expanded","true");
+    list.querySelectorAll("li").forEach((li,idx)=>li.addEventListener("mousedown",e=>{e.preventDefault();choose(current[idx]);}));
+  }
+  input.addEventListener("input",()=>{active=-1;render();});
+  input.addEventListener("keydown",e=>{
+    if(list.hidden)return;
+    if(e.key==="ArrowDown"){e.preventDefault();active=Math.min(active+1,current.length-1);render();}
+    else if(e.key==="ArrowUp"){e.preventDefault();active=Math.max(active-1,0);render();}
+    else if(e.key==="Enter"&&active>=0){e.preventDefault();choose(current[active]);}
+    else if(e.key==="Escape"){close();}
+  });
+  document.addEventListener("click",e=>{if(!wrap.contains(e.target))close();});
+})();
