@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://sairkarlo-api.vercel.app" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261231-10">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261231-11">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -42,6 +42,16 @@
     <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
     <symbol id="icon-facebook" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></symbol>
     <symbol id="icon-instagram" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37zM17.5 6.5h.01"/></symbol>
+
+    <symbol id="icon-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></symbol>
+    <symbol id="icon-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V5"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="9" cy="13.5" r=".6" fill="currentColor"/><circle cx="15" cy="13.5" r=".6" fill="currentColor"/><path d="M9.5 16.8c.8.7 4.2.7 5 0"/><path d="M2.5 13v3M21.5 13v3"/></symbol>
+    <symbol id="icon-bed" viewBox="0 0 24 24"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M2 17h20"/></symbol>
+    <symbol id="icon-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/></symbol>
+    <symbol id="icon-wallet" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></symbol>
+    <symbol id="icon-backpack" viewBox="0 0 24 24"><path d="M6 21v-9a6 6 0 0 1 12 0v9"/><path d="M6 21h12"/><path d="M9 21v-5a3 3 0 0 1 6 0v5"/><path d="M10 6.5a2 2 0 0 1 4 0"/></symbol>
+    <symbol id="icon-car" viewBox="0 0 24 24"><path d="M5 16 6.6 9.8A2 2 0 0 1 8.5 8.3h7a2 2 0 0 1 1.9 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><circle cx="7.5" cy="18" r=".6" fill="currentColor"/><circle cx="16.5" cy="18" r=".6" fill="currentColor"/><path d="M6 20v1.5M18 20v1.5"/></symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
     <symbol id="icon-youtube" viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-1.92 29 29 0 0 0 .46-5.33 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></symbol>
   </svg>
   <header class="site-header" id="top">
@@ -90,53 +100,49 @@
   <main>
     <section class="ai-hero">
       <div class="container">
-        <p class="ai-badge">✦ Powered by AI</p>
+        <p class="ai-badge"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-sparkles"></use></svg> Powered by AI</p>
         <h1>AI Trip Assistant</h1>
         <p class="ai-sub">Your smart travel companion for Hunza, Skardu &amp; Naran Kaghan — answers from SairKarLo's own hotels, cars and road updates.</p>
       </div>
     </section>
     <section class="container ai-layout">
-      <aside class="ai-side">
-        <div class="ai-card">
-          <h2>Quick Questions</h2>
+      <aside class="ai-side ai-side-left">
+        <div class="ai-card ai-quick">
+          <h2><span class="ai-card-icon"><svg class="icon" aria-hidden="true"><use href="#icon-sparkles"></use></svg></span> Quick Questions</h2>
           <p class="ai-muted">Tap to ask instantly</p>
-          <button class="ai-chip" type="button" data-ai-q="Hunza hotels">🏨 Hunza hotels</button>
-          <button class="ai-chip" type="button" data-ai-q="Road status today">🛣️ Road status today</button>
-          <button class="ai-chip" type="button" data-ai-q="Budget for Skardu">🧮 Budget for Skardu</button>
-          <button class="ai-chip" type="button" data-ai-q="Packing list for Naran Kaghan">🎒 Packing list</button>
-          <button class="ai-chip" type="button" data-ai-q="Rent a car for Hunza">🚙 Rent a car</button>
-        </div>
-        <div class="ai-card ai-help">
-          <h2>Need human help?</h2>
-          <p class="ai-muted">Talk to our team on WhatsApp.</p>
-          <a class="btn btn-yellow" href="https://wa.me/923404762507?text=Hello%20SairKarLo%2C%20I%20need%20help%20with%20trip%20planning." target="_blank" rel="noopener">WhatsApp 0340 4762507</a>
+          <div class="ai-chips">
+          <button class="ai-chip" type="button" data-ai-q="Hunza hotels"><img class="ai-chip-img" src="https://primelinedrive.com/wp-content/uploads/2026/07/Karimabad-Hunza-pakistan.webp" alt="" loading="eager" decoding="async"><span class="ai-chip-label">Hunza hotels</span><svg class="icon icon-sm ai-chip-arrow" aria-hidden="true"><use href="#icon-chevron-right"></use></svg></button>
+          <button class="ai-chip" type="button" data-ai-q="Road status today"><img class="ai-chip-img" src="https://pohcdn.com/sites/default/files/styles/paragraph__text_with_image___twi_image/public/2021-11/Karakoram-Highway.jpeg" alt="" loading="eager" decoding="async"><span class="ai-chip-label">Road status today</span><svg class="icon icon-sm ai-chip-arrow" aria-hidden="true"><use href="#icon-chevron-right"></use></svg></button>
+          <button class="ai-chip" type="button" data-ai-q="Budget for Skardu"><img class="ai-chip-img" src="https://wanderingsmileys.com/wp-content/uploads/2026/11/smiley-club-travel-budgets.jpg" alt="" loading="eager" decoding="async"><span class="ai-chip-label">Budget for Skardu</span><svg class="icon icon-sm ai-chip-arrow" aria-hidden="true"><use href="#icon-chevron-right"></use></svg></button>
+          <button class="ai-chip" type="button" data-ai-q="Packing list for Naran Kaghan"><img class="ai-chip-img" src="https://www.youngpioneertours.com/wp-content/uploads/2022/06/Pakistan-Karakoram-Highway-group.jpg" alt="" loading="eager" decoding="async"><span class="ai-chip-label">Packing list</span><svg class="icon icon-sm ai-chip-arrow" aria-hidden="true"><use href="#icon-chevron-right"></use></svg></button>
+          <button class="ai-chip" type="button" data-ai-q="Rent a car for Hunza"><img class="ai-chip-img" src="https://www.yuga.ru/media/c5/d1/toyota(1)__2z7isdu.webp" alt="" loading="eager" decoding="async"><span class="ai-chip-label">Rent a car</span><svg class="icon icon-sm ai-chip-arrow" aria-hidden="true"><use href="#icon-chevron-right"></use></svg></button>
+          </div>
         </div>
       </aside>
       <div class="ai-chat ai-card">
         <div class="ai-chat-head">
-          <span class="ai-avatar" aria-hidden="true">✦</span>
+          <span class="ai-avatar" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-bot"></use></svg><span class="ai-avatar-dot"></span></span>
           <div><strong>Sair AI</strong><small>Ask anything about your Pakistan trip</small></div>
-          <span class="ai-online">● Online</span>
+          <span class="ai-online"><span class="ai-online-dot"></span> Online</span>
         </div>
         <div class="ai-messages" id="ai-messages" aria-live="polite"></div>
         <form class="ai-form" id="ai-form">
           <input id="ai-input" type="text" maxlength="600" placeholder="Ask about Hunza, Skardu, Naran… hotels, roads, weather, budget" aria-label="Ask the AI Trip Assistant" autocomplete="off">
-          <button class="ai-send" type="submit" aria-label="Send question">➤</button>
+          <button class="ai-send" type="submit" aria-label="Send question"><svg class="icon" aria-hidden="true"><use href="#icon-send"></use></svg></button>
         </form>
-        <p class="ai-note">AI can make mistakes. Prices shown are sample/testing rates — please confirm final rates and road conditions on WhatsApp.</p>
       </div>
-      <aside class="ai-side">
+      <aside class="ai-side ai-side-right">
         <div class="ai-card">
           <h2>Top Destinations</h2>
-          <a class="ai-dest" href="destinations.html#hunza"><strong>Hunza</strong><small>Valley · Forts · Lakes</small></a>
-          <a class="ai-dest" href="destinations.html#skardu"><strong>Skardu</strong><small>Lakes · Deosai · Shangrila</small></a>
-          <a class="ai-dest" href="destinations.html#naran"><strong>Naran Kaghan</strong><small>Saiful Muluk · Babusar Top</small></a>
+          <a class="ai-dest" href="destinations.html#hunza"><img src="https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp" alt="" loading="eager" decoding="async"><span class="ai-dest-text"><strong>Hunza</strong><small>Valley · Forts · Lakes</small></span><span class="ai-dest-arrow"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></span></a>
+          <a class="ai-dest" href="destinations.html#skardu"><img src="https://www.soultrips.co/media/1553/shangrila-lower-kachura-lake.jpg" alt="" loading="eager" decoding="async"><span class="ai-dest-text"><strong>Skardu</strong><small>Lakes · Deosai · Shangrila</small></span><span class="ai-dest-arrow"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></span></a>
+          <a class="ai-dest" href="destinations.html#naran"><img src="https://marveloustourism.com/wp-content/uploads/2024/05/Lake-Saiful-Malok-Naran-by-Marvelous-Tourism-International-1.jpg" alt="" loading="eager" decoding="async"><span class="ai-dest-text"><strong>Naran Kaghan</strong><small>Saiful Muluk · Babusar Top</small></span><span class="ai-dest-arrow"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></span></a>
         </div>
         <div class="ai-card">
           <h2>Plan Faster</h2>
-          <a class="ai-dest" href="budget-planner.html"><strong>Budget Planner</strong><small>Estimate your full trip cost</small></a>
-          <a class="ai-dest" href="packing-planner.html"><strong>Packing Planner</strong><small>Checklist by destination &amp; season</small></a>
-          <a class="ai-dest" href="hotels.html"><strong>Hotels</strong><small>Stays in all three destinations</small></a>
+          <a class="ai-plan" href="budget-planner.html"><span class="ai-chip-icon tone-amber"><svg class="icon" aria-hidden="true"><use href="#icon-calculator"></use></svg></span><span class="ai-plan-text"><strong>Budget Planner</strong><small>Estimate your full trip cost</small></span><svg class="icon icon-sm ai-chip-arrow" aria-hidden="true"><use href="#icon-chevron-right"></use></svg></a>
+          <a class="ai-plan" href="packing-planner.html"><span class="ai-chip-icon tone-purple"><svg class="icon" aria-hidden="true"><use href="#icon-backpack"></use></svg></span><span class="ai-plan-text"><strong>Packing Planner</strong><small>Checklist by destination &amp; season</small></span><svg class="icon icon-sm ai-chip-arrow" aria-hidden="true"><use href="#icon-chevron-right"></use></svg></a>
+          <a class="ai-plan" href="hotels.html"><span class="ai-chip-icon tone-green"><svg class="icon" aria-hidden="true"><use href="#icon-bed"></use></svg></span><span class="ai-plan-text"><strong>Hotels</strong><small>Stays in all three destinations</small></span><svg class="icon icon-sm ai-chip-arrow" aria-hidden="true"><use href="#icon-chevron-right"></use></svg></a>
         </div>
       </aside>
     </section>
@@ -196,6 +202,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20261231-10"></script>
+  <script defer src="assets/js/script.js?v=20261231-11"></script>
 </body>
 </html>
