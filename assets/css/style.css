@@ -55,3 +55,16 @@ body.sheet-open{overflow:hidden}
 .nav-actions{gap:12px}
 .btn-book{padding-inline:12px}
 }
+
+/* Destinations detail-only view (31 Dec 2026) */
+.destination-detail{scroll-margin-top:84px}
+.destination-picker-section{scroll-margin-top:84px}
+.destination-detail-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:6px 0 18px}
+.destination-back{min-height:44px;padding:0 18px;border:1.5px solid var(--green-700);border-radius:999px;background:var(--white);color:var(--green-800);font-weight:800;cursor:pointer;transition:background-color .25s ease,color .25s ease,transform .25s ease,box-shadow .25s ease}
+.destination-back:hover{background:var(--green-700);color:var(--white);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.destination-switcher{display:flex;gap:8px;flex-wrap:wrap}
+.destination-switcher button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--white);color:var(--ink);font-weight:750;cursor:pointer;transition:background-color .25s ease,color .25s ease,transform .25s ease,box-shadow .25s ease}
+.destination-switcher button:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.destination-switcher button.active{background:var(--green-700);border-color:var(--green-700);color:var(--white)}
+@media(max-width:640px){.destination-detail-toolbar{justify-content:flex-start}.destination-switcher button{padding:0 13px}}
+@media(prefers-reduced-motion:reduce){.destination-back,.destination-switcher button{transition:none}}

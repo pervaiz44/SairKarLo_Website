@@ -275,9 +275,17 @@ async function loadDestinationWeather(destination) {
   }
 }
 
+let currentDestinationKey = null;
+
 function renderDestination(key) {
   const destination = destinationData[key];
   if (!destination || !document.getElementById("destination-detail")) return;
+  currentDestinationKey = key;
+  document.querySelectorAll("[data-switch-destination]").forEach((chip) => {
+    const isCurrent = chip.dataset.switchDestination === key;
+    chip.classList.toggle("active", isCurrent);
+    chip.setAttribute("aria-pressed", isCurrent ? "true" : "false");
+  });
 
   document.querySelectorAll("[data-destination-card]").forEach((card) => {
     card.classList.toggle("selected", card.dataset.destinationCard === key);
@@ -352,30 +360,98 @@ function highlightPanel(panel) {
 }
 
 if (document.getElementById("destination-detail")) {
-  const hashDestination = window.location.hash.replace("#", "");
-  renderDestination(destinationData[hashDestination] ? hashDestination : "hunza");
+  const pickerSection = document.getElementById("destination-picker");
+  const detailSection = document.getElementById("destination-detail");
+
+  function setActiveFilterChip(filter) {
+    document.querySelectorAll(".filter-chip").forEach((chip) => {
+      chip.classList.toggle("active", chip.dataset.filter === filter);
+    });
+  }
+
+  function showDestinationDetail(key, panel, updateHash = true) {
+    if (!destinationData[key]) return;
+    renderDestination(key);
+    if (pickerSection) pickerSection.hidden = true;
+    detailSection.hidden = false;
+    setActiveFilterChip(key);
+    if (updateHash && window.location.hash !== `#${key}`) {
+      history.pushState(null, "", `#${key}`);
+    }
+    if (panel) {
+      highlightPanel(panel);
+    } else {
+      detailSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function showAllDestinations(scroll = true) {
+    detailSection.hidden = true;
+    if (pickerSection) pickerSection.hidden = false;
+    document.querySelectorAll("[data-destination-card]").forEach((card) => {
+      card.classList.remove("hidden-card", "selected");
+    });
+    setActiveFilterChip("all");
+    if (window.location.hash) {
+      history.pushState(null, "", window.location.pathname + window.location.search);
+    }
+    if (scroll && pickerSection) {
+      pickerSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  const initialHash = window.location.hash.replace("#", "");
+  if (destinationData[initialHash]) {
+    showDestinationDetail(initialHash, null, false);
+    window.requestAnimationFrame(() => {
+      detailSection.scrollIntoView({ behavior: "auto", block: "start" });
+    });
+  } else {
+    showAllDestinations(false);
+  }
 
   document.querySelectorAll(".filter-chip").forEach((chip) => {
     chip.addEventListener("click", () => {
-      document.querySelectorAll(".filter-chip").forEach((item) => item.classList.remove("active"));
-      chip.classList.add("active");
       const filter = chip.dataset.filter;
-      document.querySelectorAll("[data-destination-card]").forEach((card) => {
-        card.classList.toggle("hidden-card", filter !== "all" && card.dataset.destinationCard !== filter);
-      });
-      if (filter !== "all") renderDestination(filter);
+      if (filter === "all") {
+        showAllDestinations();
+      } else {
+        showDestinationDetail(filter);
+      }
     });
   });
 
   document.querySelectorAll("[data-destination]").forEach((button) => {
     button.addEventListener("click", () => {
-      renderDestination(button.dataset.destination);
-      if (button.dataset.panel) {
-        highlightPanel(button.dataset.panel);
-      } else {
-        document.getElementById("destination-detail").scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      showDestinationDetail(button.dataset.destination, button.dataset.panel || null);
     });
+  });
+
+  document.querySelectorAll("[data-switch-destination]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      showDestinationDetail(chip.dataset.switchDestination);
+    });
+  });
+
+  const backButton = document.getElementById("destination-back");
+  if (backButton) {
+    backButton.addEventListener("click", () => showAllDestinations());
+  }
+
+  window.addEventListener("hashchange", () => {
+    const hash = window.location.hash.replace("#", "");
+    if (destinationData[hash]) {
+      showDestinationDetail(hash, null, false);
+    }
+  });
+
+  window.addEventListener("popstate", () => {
+    const hash = window.location.hash.replace("#", "");
+    if (destinationData[hash]) {
+      showDestinationDetail(hash, null, false);
+    } else if (!hash) {
+      showAllDestinations(false);
+    }
   });
 }
 
@@ -1138,9 +1214,8 @@ async function syncRoadStatusFromApi() {
       if (item.roadNote) destinationData[item.slug].roadText = item.roadNote;
     }
   });
-  const hashDestination = window.location.hash.replace("#", "");
-  if (typeof renderDestination === "function") {
-    renderDestination(destinationData[hashDestination] ? hashDestination : "hunza");
+  if (typeof renderDestination === "function" && currentDestinationKey) {
+    renderDestination(currentDestinationKey);
   }
   document.documentElement.dataset.apiRoadStatus = "connected";
 }

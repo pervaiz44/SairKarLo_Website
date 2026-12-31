@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://sairkarlo-api.vercel.app" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261231-8">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261231-9">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -110,7 +110,7 @@
       </div>
     </section>
 
-    <section class="section destination-picker-section">
+    <section class="section destination-picker-section" id="destination-picker">
       <div class="container">
         <div class="section-head">
           <div>
@@ -181,8 +181,16 @@
       </div>
     </section>
 
-    <section class="destination-detail" id="destination-detail" aria-live="polite">
+    <section class="destination-detail" id="destination-detail" aria-live="polite" hidden>
       <div class="container">
+        <div class="destination-detail-toolbar">
+          <button class="destination-back" type="button" id="destination-back">← All Destinations</button>
+          <div class="destination-switcher" aria-label="Switch destination">
+            <button type="button" data-switch-destination="hunza">Hunza</button>
+            <button type="button" data-switch-destination="skardu">Skardu</button>
+            <button type="button" data-switch-destination="naran">Naran Kaghan</button>
+          </div>
+        </div>
         <div class="detail-hero">
           <img loading="lazy" decoding="async" id="detail-image" src="https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp" alt="Hunza Valley destination">
           <div class="detail-hero-overlay"></div>
@@ -338,6 +346,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20261231-8"></script>
+  <script defer src="assets/js/script.js?v=20261231-9"></script>
 </body>
 </html>
