@@ -759,6 +759,7 @@ if (budgetForm) {
   let selectedTripStyle = "";
   const selectedInterests = new Set();
   let itinerarySignature = "";
+  let resultsRevealed = false;
 
   const daysInput = document.getElementById("budget-days");
   const travelersInput = document.getElementById("budget-travelers");
@@ -1065,7 +1066,7 @@ if (budgetForm) {
     if (!e) {
       ["group-total","group-per-person"].forEach((id)=>setText(id,"Select options"));
       ["group-rooms","group-hotel-split","group-transport-split","group-per-day"].forEach((id)=>setText(id,"—"));
-      setText("group-note","Select your trip options — group and per-person costs calculate automatically.");
+      setText("group-note","Select your trip options — group and per-person costs will appear here.");
       renderPie({},0);
       return;
     }
@@ -1101,7 +1102,40 @@ if (budgetForm) {
         : "Select destination, fuel type, and write fuel price and car average. Fuel cost will calculate automatically.";
   }
 
+
+  function updateBudgetGuidance() {
+    const mark = (id, done) => document.getElementById(id)?.classList.toggle("done", Boolean(done));
+    mark("guide-destination", selectedDestination);
+    mark("guide-style", selectedHotelTier);
+    mark("guide-transport", selectedTransport);
+  }
+  function revealBudgetResults(scroll = true) {
+    resultsRevealed = true;
+    const guidance = document.getElementById("budget-guidance");
+    const results = document.getElementById("budget-results");
+    if (guidance) guidance.hidden = true;
+    [results, document.getElementById("planner-results-extra"), document.getElementById("budget-tips"), document.getElementById("splitter-section")].forEach((el) => {
+      if (!el) return;
+      el.hidden = false;
+      el.classList.remove("results-reveal");
+      void el.offsetWidth;
+      el.classList.add("results-reveal");
+    });
+    const stickyBtn = document.getElementById("sticky-calculate");
+    if (stickyBtn) stickyBtn.hidden = true;
+    setText("sticky-label", "Total Estimated Cost");
+    if (scroll) document.querySelector(".budget-result-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function missingBudgetStep() {
+    if (!selectedDestination) return { step: 1, text: "Please select a destination first — Hunza, Skardu or Naran Kaghan." };
+    if (!selectedHotelTier) return { step: 3, text: "Please choose a trip style or hotel tier, then press Calculate." };
+    if (!selectedTransport) return { step: 5, text: "Please select transport, then press Calculate." };
+    if (selectedTransport === "owncar" && !ownCarFuel()) return { step: 5, text: "Please select fuel type and write fuel price and car average for Own Car." };
+    return null;
+  }
+
   function calculateBudget(showMessage = false) {
+    updateBudgetGuidance();
     const days = Math.max(1, Number(daysInput.value || 1));
     const travelers = Math.max(1, Number(travelersInput.value || 1));
     const data = budgetData[selectedDestination];
@@ -1117,7 +1151,7 @@ if (budgetForm) {
       });
       document.getElementById("total-cost").textContent = "Select options";
       document.getElementById("per-person-cost").textContent = "Select options";
-      setText("sticky-total-cost", "Select options");
+      setText("sticky-total-cost", resultsRevealed ? "Select options" : "Complete the steps");
       setText("sticky-per-person-cost", "—");
       document.getElementById("per-person-detail").textContent = "Select options";
       updateGroup(null);
@@ -1143,7 +1177,7 @@ if (budgetForm) {
       renderItinerary(days);
       renderBudgetFit(state);
       updateOwnCarNote();
-      setText("sticky-total-cost", "Select fuel details");
+      setText("sticky-total-cost", resultsRevealed ? "Select fuel details" : "Add fuel details");
       setText("sticky-per-person-cost", "—");
       if (showMessage) message.textContent = "Please select fuel type and write fuel price and car average for Own Car.";
       return;
@@ -1202,7 +1236,7 @@ if (budgetForm) {
     renderScenarios(days, travelers, rooms);
     renderItinerary(days);
     renderBudgetFit(state);
-    message.textContent = "Your budget has been calculated. Please confirm exact hotel and car availability on WhatsApp.";
+    message.textContent = resultsRevealed ? "Your budget is ready — it updates automatically if you change any option. Please confirm exact hotel and car availability on WhatsApp." : "All set — press Calculate Budget to see your trip budget, comparison and itinerary.";
   }
 
   document.querySelectorAll("[data-budget-destination]").forEach((button) => {
@@ -1342,8 +1376,30 @@ if (budgetForm) {
 
   budgetForm.addEventListener("submit", (event) => {
     event.preventDefault();
+    const missing = missingBudgetStep();
+    if (missing) {
+      message.textContent = missing.text;
+      showWizardStep(missing.step);
+      document.querySelector(".budget-form-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     calculateBudget(true);
-    document.querySelector(".budget-result-card").scrollIntoView({ behavior: "smooth", block: "start" });
+    revealBudgetResults(true);
+  });
+  document.getElementById("sticky-calculate")?.addEventListener("click", () => {
+    const missing = missingBudgetStep();
+    if (missing) {
+      message.textContent = missing.text;
+      showWizardStep(missing.step);
+      document.querySelector(".budget-form-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    calculateBudget(true);
+    revealBudgetResults(true);
+  });
+  document.getElementById("open-splitter")?.addEventListener("click", () => {
+    const section = document.getElementById("splitter-section");
+    if (section) { section.hidden = false; section.classList.add("results-reveal"); section.scrollIntoView({ behavior: "smooth", block: "start" }); }
   });
 
   document.getElementById("save-estimate").addEventListener("click", () => {
@@ -1679,7 +1735,7 @@ ${itineraryText() ? `<h2 style="color:#065f46">Daily Itinerary</h2><pre style="w
     setVal("special-requirements", trip.specialRequirements);
     setVal("total-budget-input", trip.totalBudgetInput || ""); setVal("per-person-budget-input", trip.perPersonBudgetInput || "");
     if (trip.splitter && Array.isArray(trip.splitter.members)) { splitter = trip.splitter; persistSplitter(); renderSplitter(); }
-    updateRateLabels(); calculateBudget();
+    updateRateLabels(); calculateBudget(); if (latestEstimate) revealBudgetResults(false);
     if (Array.isArray(trip.itinerary) && trip.itinerary.length) {
       renderItinerary(Math.max(1, Number(daysInput.value || 1)), true);
       const dayEls = document.querySelectorAll(".itinerary-day");

@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://sairkarlo-api.vercel.app" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270101-15">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270101-16">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -109,7 +109,7 @@
         <form class="budget-form-card smart-planner" id="budget-form" novalidate>
           <div class="budget-card-head">
             <span class="budget-head-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-compass"></use></svg></span>
-            <div><h2>Create Your Trip</h2><p>Five easy steps — your budget updates live</p></div>
+            <div><h2>Create Your Trip</h2><p>Five easy steps — then press Calculate to see your budget</p></div>
             <span class="destination-pill" id="destination-pill">Select destination</span>
           </div>
 
@@ -251,7 +251,7 @@
                 <label>Car Average (km per litre)
                   <input id="car-average" type="number" min="1" step="0.1" placeholder="Write car average">
                 </label>
-                <p class="own-car-note" id="own-car-note">Select destination, fuel type, and write fuel price and car average. Fuel cost will calculate automatically.</p>
+                <p class="own-car-note" id="own-car-note">Select destination, fuel type, and write fuel price and car average. Fuel cost will be included when you press Calculate.</p>
               </div>
             </fieldset>
           </section>
@@ -262,7 +262,7 @@
             <button class="calculate-button wizard-calculate" type="submit" id="wizard-calculate" hidden>Calculate Budget <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
           </div>
           <p class="budget-free-note">Free estimate • No sign-up needed</p>
-          <p class="budget-message" id="budget-message" role="status">Start with your destination — your budget, comparison and itinerary will build live.</p>
+          <p class="budget-message" id="budget-message" role="status">Select destination, style and transport, then press Calculate to see your trip budget.</p>
         </form>
 
         <aside class="budget-result-card" aria-live="polite">
@@ -281,11 +281,24 @@
             </div>
           </div>
 
+          <div class="budget-guidance" id="budget-guidance">
+            <span class="budget-guidance-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-calculator"></use></svg></span>
+            <h3>Your budget will appear here</h3>
+            <p>Select destination, style and transport, then press <strong>Calculate</strong> to see your trip budget.</p>
+            <ul class="budget-guidance-steps">
+              <li id="guide-destination"><span>1</span> Destination</li>
+              <li id="guide-style"><span>2</span> Style / hotel tier</li>
+              <li id="guide-transport"><span>3</span> Transport</li>
+            </ul>
+            <button type="button" class="budget-guidance-splitter" id="open-splitter">Use Group Expense Splitter</button>
+          </div>
+
+          <div class="budget-results" id="budget-results" hidden>
           <div class="breakdown-list">
-            <div class="breakdown-row"><span class="breakdown-icon hotel"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span><div><strong>Hotel</strong><small id="hotel-detail">Not selected</small></div><p id="hotel-cost">—</p><span class="breakdown-percent" id="hotel-percent">0%</span></div>
-            <div class="breakdown-row"><span class="breakdown-icon transport"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></span><div><strong>Transport</strong><small id="transport-detail">Not selected</small></div><p id="transport-cost">—</p><span class="breakdown-percent" id="transport-percent">0%</span></div>
-            <div class="breakdown-row"><span class="breakdown-icon food"><svg class="icon" aria-hidden="true"><use href="#icon-tag"></use></svg></span><div><strong>Food</strong><small>Breakfast, lunch & dinner</small></div><p id="food-cost">—</p><span class="breakdown-percent" id="food-percent">0%</span></div>
-            <div class="breakdown-row"><span class="breakdown-icon activities"><svg class="icon" aria-hidden="true"><use href="#icon-map-pin"></use></svg></span><div><strong>Activities</strong><small>Tours, entry tickets & guide</small></div><p id="activities-cost">—</p><span class="breakdown-percent" id="activities-percent">0%</span></div>
+            <div class="breakdown-row"><span class="breakdown-icon hotel"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span><div><strong>Hotel</strong><small id="hotel-detail">Not selected</small></div><p id="hotel-cost">—</p><span class="breakdown-percent" id="hotel-percent">—</span></div>
+            <div class="breakdown-row"><span class="breakdown-icon transport"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></span><div><strong>Transport</strong><small id="transport-detail">Not selected</small></div><p id="transport-cost">—</p><span class="breakdown-percent" id="transport-percent">—</span></div>
+            <div class="breakdown-row"><span class="breakdown-icon food"><svg class="icon" aria-hidden="true"><use href="#icon-tag"></use></svg></span><div><strong>Food</strong><small>Breakfast, lunch & dinner</small></div><p id="food-cost">—</p><span class="breakdown-percent" id="food-percent">—</span></div>
+            <div class="breakdown-row"><span class="breakdown-icon activities"><svg class="icon" aria-hidden="true"><use href="#icon-map-pin"></use></svg></span><div><strong>Activities</strong><small>Tours, entry tickets & guide</small></div><p id="activities-cost">—</p><span class="breakdown-percent" id="activities-percent">—</span></div>
           </div>
 
           <div class="budget-total">
@@ -336,11 +349,12 @@
             <button type="button" id="print-estimate">Print</button>
           </div>
           <p class="budget-disclaimer">Prices are sample average rates. Final costs may vary by season, availability and route.</p>
+          </div>
         </aside>
       </div>
 
       
-      <div class="container planner-extra">
+      <div class="container planner-extra planner-results-extra" id="planner-results-extra" hidden>
         <section class="planner-panel" aria-label="Budget comparison">
           <div class="planner-panel-head">
             <div><h2>Budget, Standard or Premium?</h2><p>Compare three estimated plans side by side for your selected destination, days and travelers.</p></div>
@@ -362,7 +376,7 @@
         </section>
       </div>
 
-      <div class="container planner-extra">
+      <div class="container planner-extra" id="splitter-section" hidden>
         <section class="planner-panel splitter-panel" aria-label="Group expense splitter">
           <div class="planner-panel-head">
             <div><h2>Group Expense Splitter</h2><p>Add your group members and shared expenses — SairKarLo calculates who owes whom.</p></div>
@@ -395,7 +409,7 @@
             <div class="splitter-box">
               <h3>Expenses</h3>
               <div id="splitter-expenses"><p class="planner-empty">No expenses yet.</p></div>
-              <p class="splitter-total" id="splitter-total">Total shared expenses: PKR 0</p>
+              <p class="splitter-total" id="splitter-total">Total shared expenses: —</p>
             </div>
             <div class="splitter-box">
               <h3>Balances — Who Owes Whom</h3>
@@ -411,15 +425,16 @@
         </section>
       </div>
 
-      <div class="container budget-tips">
+      <div class="container budget-tips planner-results-extra" id="budget-tips" hidden>
         <article><h3>Budget Tip</h3><p>Travelling in a group reduces the car and hotel cost per person.</p></article>
         <article><h3>Road Status</h3><p>Before your trip, check the road status and live weather on the destination page.</p><a href="destinations.html">Check Destinations</a></article>
         <article><h3>Need Exact Quote?</h3><p>Confirm final hotel and car availability on WhatsApp.</p><a href="https://wa.me/923404762507?text=Hello%2C%20I%20need%20an%20exact%20trip%20budget." target="_blank" rel="noopener">Ask on WhatsApp</a></article>
       </div>
     </section>
     <div class="budget-sticky-total" id="budget-sticky-total" aria-live="polite">
-    <div><small>Total Estimated Cost</small><strong id="sticky-total-cost">Select options</strong></div>
+    <div><small id="sticky-label">Trip Budget</small><strong id="sticky-total-cost">Complete the steps</strong></div>
     <div class="sticky-per-person"><small>Per Person</small><strong id="sticky-per-person-cost">—</strong></div>
+    <button type="button" class="sticky-calculate" id="sticky-calculate">Calculate</button>
   </div>
 </main>
 
@@ -478,6 +493,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270101-15"></script>
+  <script defer src="assets/js/script.js?v=20270101-16"></script>
 </body>
 </html>
