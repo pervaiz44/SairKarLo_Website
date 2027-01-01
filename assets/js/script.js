@@ -30,16 +30,16 @@ const year = document.querySelector("#year");
 const WHATSAPP_NUMBER = "923404762507";
 
 window.addEventListener("scroll", () => {
-  header.classList.toggle("scrolled", window.scrollY > 8);
+  header?.classList.toggle("scrolled", window.scrollY > 8);
 });
 
-menuToggle.addEventListener("click", () => {
+menuToggle?.addEventListener("click", () => {
   const isOpen = mainNav.classList.toggle("open");
   menuToggle.setAttribute("aria-expanded", String(isOpen));
   menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
 });
 
-mainNav.querySelectorAll("a").forEach((link) => {
+mainNav?.querySelectorAll("a").forEach((link) => {
   link.addEventListener("click", () => {
     mainNav.classList.remove("open");
     menuToggle.setAttribute("aria-expanded", "false");
@@ -47,11 +47,43 @@ mainNav.querySelectorAll("a").forEach((link) => {
   });
 });
 
+const SAVED_KEY = "sairkarloSaved";
+function getSavedItems() { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"); } catch { return []; } }
+function setSavedItems(items) { localStorage.setItem(SAVED_KEY, JSON.stringify(items)); updateSavedCount(); }
+function updateSavedCount() {
+  const n = getSavedItems().length;
+  document.querySelectorAll(".saved-count").forEach((el) => { el.textContent = n; el.hidden = !n; });
+}
+function savedItemFromButton(button) {
+  const card = button.closest("article, .destination-choice, .hotel-detail, .stay-card") || button.parentElement;
+  const name = (card.querySelector("h3, h1, h2")?.textContent || button.getAttribute("aria-label")?.replace(/^Save /, "") || "").trim();
+  if (!name) return null;
+  let type = "Hotel", url = `hotel-detail.html?hotel=${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+  if (card.classList.contains("car-card")) { type = "Car"; url = "rent-a-car.html"; }
+  else if (card.classList.contains("destination-card") || card.classList.contains("destination-choice")) {
+    type = "Destination";
+    const key = name.toLowerCase().includes("skardu") ? "skardu" : name.toLowerCase().includes("naran") ? "naran" : "hunza";
+    url = `destinations.html#${key}`;
+  }
+  const img = card.querySelector("img")?.src || "";
+  const detail = (card.querySelector(".location, .car-type, p")?.textContent || "").trim().slice(0, 90);
+  return { id: `${type}:${name}`, type, name, url, img, detail };
+}
 function bindFavoriteButtons() {
   document.querySelectorAll(".favorite:not([data-bound])").forEach((button) => {
     button.dataset.bound = "true";
+    const item = savedItemFromButton(button);
+    if (item && getSavedItems().some((s) => s.id === item.id)) {
+      button.classList.add("active"); button.setAttribute("aria-pressed", "true");
+    }
     button.addEventListener("click", () => {
-      const isActive = button.classList.toggle("active");
+      const it = savedItemFromButton(button); if (!it) return;
+      let items = getSavedItems();
+      const exists = items.some((s) => s.id === it.id);
+      items = exists ? items.filter((s) => s.id !== it.id) : [it, ...items];
+      setSavedItems(items);
+      const isActive = !exists;
+      button.classList.toggle("active", isActive);
       button.setAttribute("aria-pressed", String(isActive));
     });
   });
@@ -1388,7 +1420,7 @@ async function syncBlogImagesFromApi() {
       const firstName = String(user.name || "Account").trim().split(" ")[0];
       wrap.innerHTML = `<a href="my-bookings.html" class="nav-user-name">Hi, ${firstName}</a><button type="button" id="nav-logout">Logout</button>`;
     } else {
-      wrap.innerHTML = `<a href="login.html">Login</a><a href="signup.html">Sign Up</a>`;
+      wrap.innerHTML = `<a href="auth.html">Login / Sign Up</a>`;
     }
     nav.appendChild(wrap);
     wrap.querySelector("#nav-logout")?.addEventListener("click", () => {
@@ -1463,7 +1495,7 @@ async function syncBlogImagesFromApi() {
     if (!grid) return;
     const message = document.getElementById("my-bookings-message");
     if (!getToken()) {
-      message.innerHTML = 'Please <a href="login.html">login</a> to see your bookings. New here? <a href="signup.html">Create an account</a>.';
+      message.innerHTML = 'Please <a href="auth.html?tab=login">login</a> to see your bookings. New here? <a href="auth.html?tab=signup">Create an account</a>.';
       return;
     }
     try {
@@ -1827,7 +1859,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   });
 })();
 (async function initHotelDetail(){
-  const wrap=document.getElementById("hotel-detail"); if(!wrap)return;
+  const wrap=document.getElementById("hotel-detail"); if(!wrap||!wrap.classList.contains("hotel-detail"))return;
   const wanted=new URLSearchParams(location.search).get("hotel")||"";
   let hotels=FALLBACK_HOTELS;
   const api=await fetchFromApi("/hotels");
@@ -1846,6 +1878,28 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   document.getElementById("detail-amenities").innerHTML=(hotel.amenities||[]).map(a=>`<li>${a}</li>`).join("");
   document.getElementById("detail-price").innerHTML=`${formatPKR(hotel.pricePerNight)} <span>/ night</span>`;
   document.getElementById("detail-whatsapp").href=`https://wa.me/923404762507?text=${encodeURIComponent(`Hello, I want to book ${hotel.name} in ${destName}.`)}`;
+  // Gallery: hotel photo first, then same-destination stay photos
+  const gallery=[hotel.imageUrl,...hotels.filter(h=>h.destination===hotel.destination&&h.name!==hotel.name).map(h=>h.imageUrl),
+    ...hotels.filter(h=>h.destination!==hotel.destination).map(h=>h.imageUrl)].filter((v,i,a)=>v&&a.indexOf(v)===i).slice(0,4);
+  const thumbs=document.getElementById("gallery-thumbs");
+  if(thumbs){thumbs.innerHTML=gallery.map((src,i)=>`<button type="button" class="gallery-thumb${i===0?" active":""}" data-gallery-src="${src}" aria-label="Show photo ${i+1} of ${hotel.name}"><img src="${src}" alt="${hotel.name} photo ${i+1}" loading="lazy" decoding="async"></button>`).join("");
+    thumbs.querySelectorAll(".gallery-thumb").forEach(btn=>btn.addEventListener("click",()=>{
+      img.src=btn.dataset.gallerySrc;
+      thumbs.querySelectorAll(".gallery-thumb").forEach(b=>b.classList.toggle("active",b===btn));
+    }));}
+  // Room types (sample, derived from nightly rate)
+  const roomsEl=document.getElementById("room-types");
+  if(roomsEl){const base=Number(hotel.pricePerNight)||0;
+    const rooms=[["Standard Room","2 guests · Queen bed · Mountain-facing window",base],
+      ["Deluxe Room","2–3 guests · King bed · Balcony · Breakfast included",Math.round(base*1.35/100)*100],
+      ["Family Suite","4–5 guests · Two rooms · Lounge · Breakfast included",Math.round(base*1.9/100)*100]];
+    roomsEl.innerHTML=rooms.map(([n,d,p])=>`<article class="room-card"><h3>${n}</h3><p>${d}</p><p class="hotel-price">${formatPKR(p)} <span>/ night</span></p><a class="btn btn-outline" href="https://wa.me/923404762507?text=${encodeURIComponent(`Hello, I want to book the ${n} at ${hotel.name} in ${destName}.`)}" target="_blank" rel="noopener">Book on WhatsApp</a></article>`).join("");}
+  // Map (no API key)
+  const mapQ=encodeURIComponent(`${hotel.name}, ${hotel.location||destName}, Pakistan`);
+  const mapFrame=document.getElementById("detail-map");
+  if(mapFrame)mapFrame.src=`https://www.google.com/maps?q=${mapQ}&output=embed`;
+  const mapLink=document.getElementById("detail-map-link");
+  if(mapLink)mapLink.href=`https://www.google.com/maps/search/?api=1&query=${mapQ}`;
   document.getElementById("related-hotels").innerHTML=hotels.filter(h=>h.destination===hotel.destination&&h.name!==hotel.name).map(h=>`
     <article class="related-card"><img src="${h.imageUrl||""}" alt="${h.name}" loading="lazy" decoding="async"><div>
     <h3>${h.name}</h3><p class="location">${h.location||destName}</p><p class="stars">${starMarkup(h.rating)} ${h.rating||""}</p>
@@ -1954,4 +2008,125 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   }
   form.addEventListener("submit",function(e){ e.preventDefault(); var q=input.value; input.value=""; ask(q); });
   document.querySelectorAll("[data-ai-q]").forEach(function(b){ b.addEventListener("click",function(){ ask(b.getAttribute("data-ai-q")); }); });
+})();
+
+
+/* ---- Auth tabs (login / sign up one page) ---- */
+(function initAuthTabs(){
+  const tabs=document.querySelectorAll("[data-auth-tab]"); if(!tabs.length)return;
+  function show(tab,push){
+    tabs.forEach(t=>{const on=t.dataset.authTab===tab;t.classList.toggle("active",on);t.setAttribute("aria-selected",String(on));});
+    document.querySelectorAll(".auth-panel").forEach(p=>{p.hidden=p.id!=="panel-"+tab;});
+    document.title=(tab==="signup"?"Sign Up":"Login")+" — SairKarLo";
+    if(push)history.replaceState(null,"","auth.html?tab="+tab);
+  }
+  const start=new URLSearchParams(location.search).get("tab")==="signup"||location.hash==="#signup"?"signup":"login";
+  show(start,false);
+  tabs.forEach(t=>t.addEventListener("click",()=>show(t.dataset.authTab,true)));
+  document.querySelectorAll("[data-auth-switch]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();show(a.dataset.authSwitch,true);window.scrollTo({top:0,behavior:"smooth"});}));
+})();
+
+/* ---- Dark mode + saved link in navbar ---- */
+(function initThemeAndSaved(){
+  const stored=localStorage.getItem("sairkarloTheme");
+  const prefersDark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
+  function apply(theme){
+    document.documentElement.dataset.theme=theme;
+    document.querySelectorAll(".theme-toggle").forEach(b=>{
+      b.setAttribute("aria-label",theme==="dark"?"Switch to light mode":"Switch to dark mode");
+      b.setAttribute("aria-pressed",String(theme==="dark"));
+    });
+  }
+  apply(stored||(prefersDark?"dark":"light"));
+  const actions=document.querySelector(".nav-actions");
+  if(actions&&!actions.querySelector(".theme-toggle")){
+    const saved=document.createElement("a");
+    saved.className="nav-saved"; saved.href="saved.html"; saved.setAttribute("aria-label","My Saved");
+    saved.innerHTML='<svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg><span class="saved-count" hidden>0</span>';
+    const btn=document.createElement("button");
+    btn.type="button"; btn.className="theme-toggle";
+    btn.innerHTML='<svg class="icon icon-moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon icon-sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    btn.addEventListener("click",()=>{
+      const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
+      localStorage.setItem("sairkarloTheme",next); apply(next);
+    });
+    actions.insertBefore(saved,actions.firstChild);
+    actions.insertBefore(btn,actions.firstChild);
+    apply(document.documentElement.dataset.theme);
+  }
+  if(typeof updateSavedCount==="function")updateSavedCount();
+})();
+
+/* ---- My Saved page ---- */
+(function initSavedPage(){
+  const grid=document.getElementById("saved-grid"); if(!grid)return;
+  const empty=document.getElementById("saved-empty");
+  function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+  function render(){
+    const items=getSavedItems();
+    empty.hidden=items.length>0; grid.hidden=!items.length;
+    grid.innerHTML=items.map(it=>`<article class="saved-card">
+      ${it.img?`<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" decoding="async">`:""}
+      <div><span class="saved-type">${esc(it.type)}</span><h3>${esc(it.name)}</h3><p>${esc(it.detail)}</p>
+      <p class="saved-actions"><a class="btn btn-outline" href="${esc(it.url)}">View</a>
+      <button class="btn btn-outline saved-remove" type="button" data-remove="${esc(it.id)}">Remove</button></p></div></article>`).join("");
+    grid.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{
+      setSavedItems(getSavedItems().filter(s=>s.id!==b.dataset.remove)); render();
+    }));
+  }
+  render();
+})();
+
+/* ---- Home global search ---- */
+(function initGlobalSearch(){
+  const form=document.getElementById("global-search"); if(!form)return;
+  const input=document.getElementById("global-search-input");
+  const list=document.getElementById("global-suggestions");
+  const destName={hunza:"Hunza",skardu:"Skardu",naran:"Naran Kaghan"};
+  const items=[];
+  (typeof FALLBACK_HOTELS!=="undefined"?FALLBACK_HOTELS:[]).forEach(h=>items.push({
+    label:h.name,sub:`Hotel · ${h.location||destName[h.destination]||""}`,
+    url:`hotel-detail.html?hotel=${hotelSlug(h.name)}`}));
+  [["Hunza","Destination · Gilgit-Baltistan","destinations.html#hunza"],
+   ["Skardu","Destination · Gilgit-Baltistan","destinations.html#skardu"],
+   ["Naran Kaghan","Destination · Khyber Pakhtunkhwa","destinations.html#naran"],
+   ["Toyota Corolla","Rent a Car · Sedan","rent-a-car.html"],
+   ["Suzuki Bolan","Rent a Car · Van","rent-a-car.html"],
+   ["Toyota Land Cruiser Prado","Rent a Car · SUV / 4x4","rent-a-car.html"],
+   ["Toyota Hiace Van","Rent a Car · Hiace","rent-a-car.html"],
+   ["Toyota Fortuner","Rent a Car · SUV / 4x4","rent-a-car.html"],
+   ["Toyota Coaster","Rent a Car · Coaster","rent-a-car.html"],
+   ["Budget Planner","Planning","budget-planner.html"],
+   ["Packing Planner","Planning","packing-planner.html"],
+   ["AI Assistant","Ask Sair AI","ai-assistant.html"],
+   ["Hotels","All stays","hotels.html"],
+   ["Rent a Car","Cars with driver","rent-a-car.html"],
+   ["Blog","Travel guides","blog.html"]
+  ].forEach(([label,sub,url])=>items.push({label,sub,url}));
+  input.setAttribute("role","combobox"); input.setAttribute("aria-expanded","false");
+  input.setAttribute("aria-controls","global-suggestions");
+  let active=-1,current=[];
+  function close(){list.hidden=true;input.setAttribute("aria-expanded","false");active=-1;}
+  function render(){
+    const q=input.value.trim().toLowerCase();
+    current=q?items.filter(i=>(i.label+" "+i.sub).toLowerCase().includes(q)).slice(0,8):[];
+    if(!current.length){close();return;}
+    list.innerHTML=current.map((i,idx)=>`<li role="option" id="gsuggest-${idx}" aria-selected="${idx===active}" class="${idx===active?"active":""}"><strong>${i.label}</strong><small>${i.sub}</small></li>`).join("");
+    list.hidden=false;input.setAttribute("aria-expanded","true");
+    list.querySelectorAll("li").forEach((li,idx)=>li.addEventListener("mousedown",e=>{e.preventDefault();window.location.href=current[idx].url;}));
+  }
+  input.addEventListener("input",()=>{active=-1;render();});
+  input.addEventListener("keydown",e=>{
+    if(e.key==="ArrowDown"&&!list.hidden){e.preventDefault();active=Math.min(active+1,current.length-1);render();}
+    else if(e.key==="ArrowUp"&&!list.hidden){e.preventDefault();active=Math.max(active-1,0);render();}
+    else if(e.key==="Escape"){close();}
+  });
+  form.addEventListener("submit",e=>{
+    e.preventDefault();
+    if(active>=0&&current[active]){window.location.href=current[active].url;return;}
+    const q=input.value.trim().toLowerCase(); if(!q)return;
+    const hit=items.find(i=>(i.label+" "+i.sub).toLowerCase().includes(q));
+    window.location.href=hit?hit.url:`hotels.html`;
+  });
+  document.addEventListener("click",e=>{if(!form.contains(e.target))close();});
 })();

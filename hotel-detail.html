@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://sairkarlo-api.vercel.app" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261231-11">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270101-1">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -92,7 +92,10 @@
     <section class="container hotel-detail-wrap">
       <a class="back-link" href="hotels.html">← Back to Hotels</a>
       <article class="hotel-detail" id="hotel-detail">
-        <div class="hotel-detail-media"><img decoding="async" id="detail-image" src="" alt="Hotel photo" fetchpriority="high"><span class="hotel-destination-badge" id="detail-destination">Hunza</span></div>
+        <div class="hotel-gallery">
+            <div class="hotel-detail-media"><img decoding="async" id="detail-image" src="" alt="Hotel photo" fetchpriority="high"><span class="hotel-destination-badge" id="detail-destination">Hunza</span></div>
+            <div class="gallery-thumbs" id="gallery-thumbs" role="list" aria-label="Hotel photos"></div>
+          </div>
         <div class="hotel-detail-body">
           <p class="eyebrow">SairKarLo Stay</p>
           <h1 id="detail-name">Loading hotel...</h1>
@@ -108,6 +111,9 @@
           <p class="detail-note">Sample rate for testing. Please confirm the final rate and availability on WhatsApp before travel.</p>
         </div>
       </article>
+      <section class="hotel-rooms"><h2>Room Types</h2><p class="detail-note">Sample room types and rates for testing — confirm the final room and rate on WhatsApp.</p><div class="room-grid" id="room-types"></div></section>
+      <section class="hotel-map"><h2>Location Map</h2><div class="map-frame"><iframe id="detail-map" title="Hotel location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="about:blank"></iframe></div><p><a class="btn btn-outline" id="detail-map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Hunza" target="_blank" rel="noopener">Open in Google Maps</a></p></section>
+      <section class="hotel-cancel"><h2>Cancellation</h2><p>Free cancellation up to 3 days before check-in on most bookings. For late cancellation or date changes, message us on WhatsApp and we will help. Final policy is confirmed at booking time.</p></section>
       <section class="related-hotels"><h2>More stays in this destination</h2><div class="related-grid" id="related-hotels"></div></section>
     </section>
   </main>
@@ -137,6 +143,7 @@
         <a href="blog.html">Blog</a>
         <a href="team.html">Our Team</a>
         <a href="contact.html">Contact Us</a>
+        <a href="saved.html">My Saved</a>
       </nav>
 
       <nav aria-label="Popular places">
@@ -165,6 +172,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20261231-11"></script>
+  <script defer src="assets/js/script.js?v=20270101-1"></script>
 </body>
 </html>
