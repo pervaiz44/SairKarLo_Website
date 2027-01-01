@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://sairkarlo-api.vercel.app" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270101-16">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270101-17">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -93,8 +93,8 @@
       <div class="container budget-hero-inner">
         <div>
           <p class="breadcrumb dark"><a href="index.html">Home</a><span>/</span><span>Planning</span><span>/</span><strong>Packing Planner</strong></p>
-          <h1>Packing <span>Planner</span></h1>
-          <p>Select your destination, season and trip days — SairKarLo will build your complete packing checklist so nothing important is left behind.</p>
+          <h1>SmartPack <span>Planner</span></h1>
+          <p>Pack smart, travel easy. Select your destination, season, days and activities — SairKarLo will build a personal packing checklist for every traveler.</p>
         </div>
         <div class="budget-trust">
           <span><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-check"></use></svg> Smart Checklist</span>
@@ -143,30 +143,88 @@
             </div>
           </div>
 
+          <fieldset class="budget-fieldset">
+            <legend>Activities <small>(optional — select any)</small></legend>
+            <div class="packing-activities" id="packing-activities">
+              <button type="button" data-packing-activity="hiking" aria-pressed="false"><strong>Hiking</strong><span>Trails &amp; viewpoints</span></button>
+              <button type="button" data-packing-activity="boating" aria-pressed="false"><strong>Boating</strong><span>Lakes &amp; rivers</span></button>
+              <button type="button" data-packing-activity="photography" aria-pressed="false"><strong>Photography</strong><span>Camera &amp; gear</span></button>
+              <button type="button" data-packing-activity="snow" aria-pressed="false"><strong>Snow</strong><span>Snow activities</span></button>
+              <button type="button" data-packing-activity="camping" aria-pressed="false"><strong>Camping</strong><span>Night outdoors</span></button>
+              <button type="button" data-packing-activity="sightseeing" aria-pressed="false"><strong>Sightseeing</strong><span>Forts &amp; places</span></button>
+              <button type="button" data-packing-activity="relaxed" aria-pressed="false"><strong>Relaxed</strong><span>Easy, slow trip</span></button>
+            </div>
+          </fieldset>
+
+          <fieldset class="budget-fieldset">
+            <legend>Traveler Names <small>(optional)</small></legend>
+            <div class="packing-names" id="packing-names"></div>
+            <p class="packing-names-note">Each traveler gets a personal checklist. Leave blank to use Traveler 1, Traveler 2…</p>
+          </fieldset>
+
+          <div class="packing-trip-name">
+            <label for="packing-trip-name">Trip / List Name <small>(optional, for saving)</small></label>
+            <input id="packing-trip-name" type="text" maxlength="120" placeholder="e.g. Hunza Family Trip">
+          </div>
+
           <button class="calculate-button" type="submit">Generate Checklist <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
           <p class="budget-free-note">Free checklist • No sign-up needed</p>
-          <p class="budget-message" id="packing-message" role="status">Select a destination and season — your checklist will appear on the right.</p>
+          <p class="budget-message" id="packing-message" role="status">Select a destination and season, then press Generate Checklist.</p>
         </form>
 
-        <aside class="budget-result-card packing-result-card" aria-live="polite">
+        <aside class="budget-result-card packing-guide-card" id="packing-guide" aria-live="polite">
+          <div class="budget-card-head">
+            <div><h2>Your SmartPack Checklist</h2><p>Three simple steps</p></div>
+          </div>
+          <ol class="packing-guide-steps">
+            <li><strong>1</strong><span>Select destination &amp; season</span></li>
+            <li><strong>2</strong><span>Add days, travelers &amp; activities</span></li>
+            <li><strong>3</strong><span>Press <em>Generate Checklist</em></span></li>
+          </ol>
+          <p class="packing-guide-note">Your personal checklist will appear here — with a separate list for every traveler, plus a combined group list.</p>
+          <div class="packing-saved" id="packing-saved-guide"></div>
+        </aside>
+
+        <aside class="budget-result-card packing-result-card" id="packing-results" aria-live="polite" hidden>
           <div class="budget-card-head">
             <div><h2>Your Packing Checklist</h2><p id="packing-subtitle">Select your trip options</p></div>
             <span class="estimated-badge" id="packing-percent-badge">0%</span>
           </div>
 
+          <div class="packing-weather" id="packing-weather" hidden></div>
+
           <div class="packing-progress" aria-hidden="true"><i id="packing-progress-bar"></i></div>
           <p class="packing-progress-text" id="packing-progress-text">0 of 0 packed</p>
 
-          <div class="packing-checklist" id="packing-checklist">
-            <p class="packing-empty">Select a destination and season, then press <strong>Generate Checklist</strong>. Your items will appear here, ready to tick as you pack.</p>
+          <div class="packing-tabs" id="packing-tabs" role="tablist" aria-label="Traveler checklists"></div>
+
+          <div class="packing-toolbar">
+            <label class="packing-search"><span class="sr-only">Search items</span><input id="packing-search" type="search" placeholder="Search items…"></label>
+            <label><span class="sr-only">Category filter</span><select id="packing-category-filter"><option value="">All categories</option></select></label>
+            <label class="packing-unpacked"><input id="packing-unpacked-only" type="checkbox"> Show unpacked only</label>
           </div>
 
+          <div class="packing-checklist" id="packing-checklist"></div>
+
+          <form class="packing-add" id="packing-add-form">
+            <h3>Add Your Own Item</h3>
+            <div class="packing-add-grid">
+              <label>Item name<input id="packing-add-name" type="text" maxlength="160" placeholder="e.g. Prayer mat" required></label>
+              <label>Quantity<input id="packing-add-qty" type="text" maxlength="40" placeholder="1"></label>
+              <label>Category<input id="packing-add-category" type="text" maxlength="80" placeholder="My Items" list="packing-category-list"><datalist id="packing-category-list"></datalist></label>
+              <button type="submit" class="packing-add-btn">Add Item</button>
+            </div>
+            <p class="packing-add-note" id="packing-add-note"></p>
+          </form>
+
           <div class="budget-actions packing-actions">
+            <button type="button" id="save-checklist">Save List</button>
             <button type="button" id="print-checklist">Print Checklist</button>
             <button type="button" id="share-checklist">Share on WhatsApp</button>
-            <button type="button" id="reset-checklist">Reset</button>
+            <button type="button" id="reset-checklist">Reset Ticks</button>
           </div>
-          <p class="budget-disclaimer">Ticked items are saved on this device automatically.</p>
+          <p class="budget-disclaimer" id="packing-save-note">Ticked items are saved on this device automatically. Login to save lists to your account.</p>
+          <div class="packing-saved" id="packing-saved"></div>
         </aside>
       </div>
 
@@ -176,7 +234,7 @@
         <article><h3>Need Help Packing?</h3><p>Ask SairKarLo on WhatsApp about weather, road status and what to carry.</p><a href="https://wa.me/923404762507?text=Hello%2C%20I%20need%20packing%20help%20for%20my%20trip." target="_blank" rel="noopener">Ask on WhatsApp</a></article>
       </div>
     </section>
-    <div class="budget-sticky-total packing-sticky-total" id="packing-sticky-total" aria-live="polite">
+    <div class="budget-sticky-total packing-sticky-total" id="packing-sticky-total" aria-live="polite" hidden>
       <div><small>Packing Progress</small><strong id="sticky-packing-progress">Select options</strong></div>
       <div class="sticky-per-person"><small>Packed</small><strong id="sticky-packing-percent">—</strong></div>
     </div>
@@ -237,6 +295,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270101-16"></script>
+  <script defer src="assets/js/script.js?v=20270101-17"></script>
 </body>
 </html>

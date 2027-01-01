@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://sairkarlo-api.vercel.app" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270101-16">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270101-17">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -96,6 +96,7 @@
         <button type="button" class="dash-menu-btn active" data-dash-tab="overview">Dashboard</button>
         <button type="button" class="dash-menu-btn" data-dash-tab="bookings">My Bookings</button>
         <button type="button" class="dash-menu-btn" data-dash-tab="trips">My Trips</button>
+        <button type="button" class="dash-menu-btn" data-dash-tab="packing">Packing Lists</button>
         <button type="button" class="dash-menu-btn" data-dash-tab="saved">My Saved</button>
         <button type="button" class="dash-menu-btn" data-dash-tab="profile">Profile</button>
         <button type="button" class="dash-menu-btn dash-logout" id="dash-logout">Logout</button>
@@ -113,6 +114,7 @@
         <h2 class="dash-h2">Quick Actions</h2>
         <div class="dash-actions">
           <a class="dash-action" href="budget-planner.html"><strong>Plan My Trip</strong><span>Budget planner with real estimates</span></a>
+          <a class="dash-action" href="packing-planner.html"><strong>SmartPack Planner</strong><span>Personal packing checklist</span></a>
           <a class="dash-action" href="ai-assistant.html"><strong>Ask AI Assistant</strong><span>Hotels, roads and trip help</span></a>
           <a class="dash-action" href="https://wa.me/923404762507" target="_blank" rel="noopener"><strong>WhatsApp Support</strong><span>0340 4762507</span></a>
         </div>
@@ -126,6 +128,10 @@
       <div class="dash-panel" data-dash-panel="trips">
         <h1 class="dash-title">My Trips</h1><p class="dash-sub" id="dash-trips-msg">Loading your saved trips...</p>
         <div id="dash-trips" class="dash-grid" aria-busy="true"><article class="skeleton-card" aria-hidden="true"><div class="skeleton-line w60"></div><div class="skeleton-line"></div><div class="skeleton-line w40"></div></article><article class="skeleton-card" aria-hidden="true"><div class="skeleton-line w60"></div><div class="skeleton-line"></div><div class="skeleton-line w40"></div></article></div>
+      </div>
+      <div class="dash-panel" data-dash-panel="packing">
+        <h1 class="dash-title">Packing Lists</h1><p class="dash-sub" id="dash-packing-msg">Loading your saved packing lists...</p>
+        <div id="dash-packing" class="dash-grid" aria-busy="true"><article class="skeleton-card" aria-hidden="true"><div class="skeleton-line w60"></div><div class="skeleton-line"></div><div class="skeleton-line w40"></div></article></div>
       </div>
       <div class="dash-panel" data-dash-panel="saved">
         <h1 class="dash-title">My Saved</h1><p class="dash-sub">Hotels, cars and places you saved with the heart button.</p>
@@ -209,6 +215,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270101-16"></script>
+  <script defer src="assets/js/script.js?v=20270101-17"></script>
 </body>
 </html>
