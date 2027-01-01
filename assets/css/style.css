@@ -438,3 +438,6 @@ html[data-theme="dark"] .auth-message.success:not(:empty){background:#123527;bor
   .skeleton-media,.skeleton-line,.api-loading::after,.btn-spinner{animation:none}
   .site-toast{transition:none}
 }
+
+.price-note,.road-updated-home,.rate-checked,.reviews-note{margin:.35rem 0 0;font-size:.78rem;line-height:1.45;color:var(--muted,#64748b)}.favourite-label{font-weight:700;color:var(--green-700,#047857)}.destination-body .price-note,.destination-body .road-updated-home,.destination-body .rate-checked{flex-basis:100%}.rate-checked:empty{display:none}html[data-theme='dark'] .price-note,html[data-theme='dark'] .road-updated-home,html[data-theme='dark'] .rate-checked,html[data-theme='dark'] .reviews-note{color:#cbd5e1}
+.destination-body{flex-wrap:wrap}.destination-body .price-note,.destination-body .road-updated-home,.destination-body .rate-checked{flex:0 0 100%}

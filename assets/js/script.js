@@ -54,6 +54,11 @@ function markApiLoading(element) {
   window.setTimeout(() => { element.classList.remove("api-loading"); element.removeAttribute("aria-busy"); }, 1600);
 }
 
+function ratingLabel(rating, reviewsCount) {
+  const count = Number(reviewsCount) || 0;
+  if (count > 0 && rating) return `${rating} (${count.toLocaleString("en-PK")} reviews)`;
+  return "";
+}
 function starMarkup(rating) {
   const filled = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
   return "★".repeat(filled) + (filled < 5 ? `<span class="star-empty">${"☆".repeat(5 - filled)}</span>` : "");
@@ -350,7 +355,7 @@ function renderDestination(key) {
   detailImage.alt = `${destination.name} destination`;
   setText("detail-breadcrumb", destination.name);
   setText("detail-name", destination.name);
-  setText("detail-rating", destination.rating);
+  setText("detail-rating", ratingLabel(destination.rating, destination.reviewsCount) || "Traveller favourite");
   setText("detail-region", destination.region);
   setText("detail-altitude", destination.altitude);
   setText("detail-days", destination.days);
@@ -390,13 +395,13 @@ function renderDestination(key) {
     <article class="stay-card">
       <div class="stay-media">
         <img src="${image}" alt="${name}" loading="lazy">
-        <span class="rating-badge"><svg class="icon icon-sm icon-fill" aria-hidden="true"><use href="#icon-star"></use></svg> ${rating}</span>
+        <span class="rating-badge">Featured stay</span>
         <button class="favorite" type="button" aria-label="Save ${name}"><svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg></button>
       </div>
       <div class="stay-body">
         <h3>${name}</h3>
         <p class="location"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> ${area}</p>
-        <p class="stars">${starMarkup(rating)} <span>${rating >= 4.7 ? "Excellent" : rating >= 4.4 ? "Very Good" : "Good"}</span></p>
+        <p class="reviews-note">Guest reviews coming soon</p>
         <ul class="amenities"><li>Free WiFi</li><li>Breakfast</li><li>Mountain View</li></ul>
         <div class="stay-footer">
           <strong>${price} <small>/ night</small></strong><a class="btn btn-outline hotel-detail-link" href="hotel-detail.html?hotel=${encodeURIComponent(name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))}">View Details</a>
@@ -1205,16 +1210,14 @@ function formatPKR(amount) {
 
 async function syncHotelsFromApi() {
   const grid = document.getElementById("hotel-grid");
-  if (!grid) return;
-  markApiLoading(grid);
+  const featured = Array.from(document.querySelectorAll(".hotel-card"));
+  if (!grid && !featured.length) return;
+  if (grid) markApiLoading(grid);
   const hotels = await fetchFromApi("/hotels");
   if (!hotels || hotels.length === 0) return;
-
-  const cards = Array.from(grid.querySelectorAll("[data-hotel-card]"));
+  const cards = [...(grid ? Array.from(grid.querySelectorAll("[data-hotel-card]")) : []), ...featured];
   hotels.forEach((hotel) => {
-    const card = cards.find(
-      (item) => item.querySelector("h3")?.textContent.trim().toLowerCase() === hotel.name.toLowerCase()
-    );
+    const card = cards.find((item) => item.querySelector("h3")?.textContent.trim().toLowerCase() === hotel.name.toLowerCase());
     if (!card) return;
     card.dataset.destination = hotel.destination;
     card.dataset.price = hotel.pricePerNight;
@@ -1222,21 +1225,22 @@ async function syncHotelsFromApi() {
     card.dataset.amenities = (hotel.amenities || []).join(" ").toLowerCase();
     const price = card.querySelector(".hotel-price");
     if (price) price.innerHTML = `${formatPKR(hotel.pricePerNight)} <span>/ night</span>`;
-    const rating = card.querySelector(".hotel-rating-row strong");
-    if (rating && hotel.rating) {
-      rating.innerHTML = `<svg class="icon icon-sm icon-fill" aria-hidden="true"><use href="#icon-star"></use></svg> ${hotel.rating}`;
-    }
-    const stars = card.querySelector(".hotel-rating-row .stars");
-    if (stars && hotel.rating) {
-      stars.innerHTML = starMarkup(hotel.rating);
-      stars.setAttribute("aria-label", `Rated ${hotel.rating} out of 5`);
-    }
+    const checked = card.querySelector("[data-rate-checked-hotel]");
+    const checkedLabel = formatUpdatedDate(hotel.updatedAt);
+    if (checked && checkedLabel) checked.textContent = `Rate checked: ${checkedLabel}`;
+    const row = card.querySelector(".hotel-rating-row");
+    const label = ratingLabel(hotel.rating, hotel.reviewsCount);
+    if (row) row.innerHTML = label
+      ? `<span class="stars" aria-label="Rated ${hotel.rating} out of 5">${starMarkup(hotel.rating)}</span><span>Guest rating ${label}</span>`
+      : `<span class="reviews-note">Guest reviews coming soon</span>`;
+    const badge = card.querySelector(".rating-badge");
+    if (badge) badge.textContent = label ? `★ ${label}` : "Featured stay";
+    const note = card.querySelector(".reviews-note");
+    if (note && label) note.textContent = `Guest rating ${label}`;
     const hotelImg = card.querySelector("img");
     if (hotelImg && hotel.imageUrl) hotelImg.src = hotel.imageUrl;
     const amenities = card.querySelector(".amenities");
-    if (amenities && hotel.amenities?.length) {
-      amenities.innerHTML = hotel.amenities.map((item) => `<li>${item}</li>`).join("");
-    }
+    if (amenities && hotel.amenities?.length) amenities.innerHTML = hotel.amenities.map((item) => `<li>${item}</li>`).join("");
   });
   document.documentElement.dataset.apiHotels = "connected";
 }
@@ -1260,6 +1264,9 @@ async function syncCarsFromApi() {
     if (price) {
       price.innerHTML = `${formatPKR(car.pricePerDay)} <span>/ day</span><small>Driver included</small>`;
     }
+    const checkedCar = card.querySelector("[data-rate-checked-car]");
+    const checkedCarLabel = formatUpdatedDate(car.updatedAt);
+    if (checkedCar && checkedCarLabel) checkedCar.textContent = `Rate checked: ${checkedCarLabel}`;
     const carImg = card.querySelector("img");
     if (carImg && car.imageUrl) carImg.src = car.imageUrl;
     const specs = card.querySelectorAll(".car-specs li strong");
@@ -1282,12 +1289,27 @@ async function syncRoadStatusFromApi() {
       if (item.updatedAt) destinationData[item.slug].roadUpdatedAt = item.updatedAt;
       if (item.imageUrl) destinationData[item.slug].image = item.imageUrl;
       if (item.roadNote) destinationData[item.slug].roadText = item.roadNote;
+      if (item.rating) destinationData[item.slug].rating = item.rating;
+      destinationData[item.slug].reviewsCount = item.reviewsCount || 0;
     }
   });
+  const statusWords = { open: "Road Open", closed: "Road Closed", seasonal: "Seasonal — Check Before Travel", unknown: "Road Status" };
   document.querySelectorAll("[data-road-badge]").forEach((badge) => {
     const item = statuses.find((entry) => entry.slug === badge.dataset.roadBadge);
     const icon = badge.querySelector(".traffic-light");
     if (item && icon) icon.dataset.roadState = item.roadStatus || "unknown";
+    const text = badge.querySelector("[data-road-text]");
+    if (item && text) text.textContent = statusWords[item.roadStatus] || "Road Status";
+    badge.setAttribute("aria-label", `${item?.name || ""} ${text?.textContent || "Road Status"}`);
+  });
+  statuses.forEach((item) => {
+    const label = formatUpdatedDate(item.updatedAt);
+    document.querySelectorAll(`[data-road-updated="${item.slug}"]`).forEach((el) => {
+      el.textContent = label ? `Road updated: ${label} • Confirm on WhatsApp` : "Road updates — confirm on WhatsApp before travel";
+    });
+    document.querySelectorAll(`[data-rate-checked="${item.slug}"]`).forEach((el) => {
+      if (label) el.textContent = `Rates last checked: ${label}`;
+    });
   });
   if (typeof renderDestination === "function" && currentDestinationKey) {
     renderDestination(currentDestinationKey);
@@ -1942,8 +1964,8 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   document.getElementById("detail-destination").textContent=destName;
   document.getElementById("detail-name").textContent=hotel.name;
   document.getElementById("detail-location").textContent=hotel.location||destName;
-  document.getElementById("detail-stars").innerHTML=starMarkup(hotel.rating);
-  document.getElementById("detail-rating").textContent=hotel.rating?`${hotel.rating} / 5`:"";
+  document.getElementById("detail-stars").innerHTML=ratingLabel(hotel.rating,hotel.reviewsCount)?starMarkup(hotel.rating):"";
+  document.getElementById("detail-rating").textContent=ratingLabel(hotel.rating,hotel.reviewsCount)?`Guest rating ${ratingLabel(hotel.rating,hotel.reviewsCount)}`:"Guest reviews coming soon";
   document.getElementById("detail-description").textContent=hotel.description||`${hotel.name} is a comfortable stay in ${hotel.location||destName}, ideal for travellers exploring ${destName}. Enjoy ${(hotel.amenities||[]).join(", ").toLowerCase()} with warm local hospitality, booked easily through SairKarLo on WhatsApp.`;
   document.getElementById("detail-amenities").innerHTML=(hotel.amenities||[]).map(a=>`<li>${a}</li>`).join("");
   document.getElementById("detail-price").innerHTML=`${formatPKR(hotel.pricePerNight)} <span>/ night</span>`;
@@ -1972,7 +1994,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   if(mapLink)mapLink.href=`https://www.google.com/maps/search/?api=1&query=${mapQ}`;
   document.getElementById("related-hotels").innerHTML=hotels.filter(h=>h.destination===hotel.destination&&h.name!==hotel.name).map(h=>`
     <article class="related-card"><img src="${h.imageUrl||""}" alt="${h.name}" loading="lazy" decoding="async"><div>
-    <h3>${h.name}</h3><p class="location">${h.location||destName}</p><p class="stars">${starMarkup(h.rating)} ${h.rating||""}</p>
+    <h3>${h.name}</h3><p class="location">${h.location||destName}</p><p class="reviews-note">${ratingLabel(h.rating,h.reviewsCount)?`Guest rating ${ratingLabel(h.rating,h.reviewsCount)}`:"Guest reviews coming soon"}</p>
     <p class="hotel-price">${formatPKR(h.pricePerNight)} <span>/ night</span></p>
     <a class="btn btn-outline" href="hotel-detail.html?hotel=${encodeURIComponent(hotelSlug(h.name))}">View Details</a></div></article>`).join("");
   document.documentElement.dataset.hotelDetail="ready";
