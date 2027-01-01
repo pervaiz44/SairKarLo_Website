@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://sairkarlo-api.vercel.app" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270101-2">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270101-3">
 </head>
 <body class="home-premium">
   <svg class="svg-sprite" aria-hidden="true">
@@ -98,13 +98,6 @@
             <a class="btn btn-yellow" href="destinations.html">Explore Destinations <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
             <a class="btn btn-ghost" href="https://www.youtube.com/results?search_query=Hunza+Valley+Pakistan" target="_blank" rel="noopener"><span class="play-icon" aria-hidden="true"><svg class="icon icon-sm icon-fill" aria-hidden="true"><use href="#icon-play"></use></svg></span> Watch Hunza Film</a>
           </div>
-          <form class="global-search" id="global-search" role="search">
-            <label class="sr-only" for="global-search-input">Search hotels, destinations and cars</label>
-            <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
-            <input id="global-search-input" type="search" placeholder="Search a hotel, place or car — e.g. Hunza Serena" autocomplete="off">
-            <button class="btn btn-yellow global-search-btn" type="submit">Search</button>
-            <ul class="search-suggestions global-suggestions" id="global-suggestions" role="listbox" hidden></ul>
-          </form>
         </div>
 
         <aside class="hero-card" aria-label="Hunza Valley highlight">
@@ -120,40 +113,12 @@
 
     <section class="search-section" aria-label="Trip search">
       <div class="container">
-        <form class="search-card" id="trip-search">
-          <label class="search-field">
-            <span class="field-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-map-pin"></use></svg></span>
-            <span class="field-copy"><small>Destination</small>
-              <select id="destination" name="destination" required>
-                <option value="">Where do you want to go?</option>
-                <option value="Hunza">Hunza</option>
-                <option value="Skardu">Skardu</option>
-                <option value="Naran Kaghan">Naran Kaghan</option>
-              </select>
-            </span>
-          </label>
-
-          <label class="search-field">
-            <span class="field-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg></span>
-            <span class="field-copy"><small>Dates</small>
-              <input id="travel-date" name="travel-date" type="date" required>
-            </span>
-          </label>
-
-          <label class="search-field">
-            <span class="field-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg></span>
-            <span class="field-copy"><small>Travelers</small>
-              <select id="travelers" name="travelers">
-                <option value="1 Adult, 1 Room">1 Adult, 1 Room</option>
-                <option value="2 Adults, 1 Room" selected>2 Adults, 1 Room</option>
-                <option value="2 Adults, 2 Children">2 Adults, 2 Children</option>
-                <option value="4 Adults, 2 Rooms">4 Adults, 2 Rooms</option>
-                <option value="Group Trip">Group Trip</option>
-              </select>
-            </span>
-          </label>
-
-          <button class="btn btn-green search-button" type="submit"><svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg> Search</button>
+        <form class="global-search home-search" id="global-search" role="search">
+          <label class="sr-only" for="global-search-input">Search hotels, destinations and cars</label>
+          <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+          <input id="global-search-input" type="search" placeholder="Search a hotel, place or car — e.g. Hunza Serena" autocomplete="off">
+          <button class="btn btn-green global-search-btn" type="submit"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-search"></use></svg> Search</button>
+          <ul class="search-suggestions global-suggestions" id="global-suggestions" role="listbox" hidden></ul>
         </form>
 
         <div class="trust-row" aria-label="SairKarLo benefits">
@@ -504,6 +469,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270101-2"></script>
+  <script defer src="assets/js/script.js?v=20270101-3"></script>
 </body>
 </html>

@@ -23,8 +23,6 @@ normalizeStars();
 const header = document.querySelector(".site-header");
 const menuToggle = document.querySelector(".menu-toggle");
 const mainNav = document.querySelector("#main-nav");
-const searchForm = document.querySelector("#trip-search");
-const travelDate = document.querySelector("#travel-date");
 const year = document.querySelector("#year");
 
 const WHATSAPP_NUMBER = "923404762507";
@@ -91,38 +89,6 @@ function bindFavoriteButtons() {
 
 bindFavoriteButtons();
 
-if (travelDate) {
-  const today = new Date();
-  const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
-    .toISOString()
-    .split("T")[0];
-  travelDate.min = localDate;
-}
-
-if (searchForm) searchForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-
-  const destination = document.querySelector("#destination").value;
-  const date = travelDate.value;
-  const travelers = document.querySelector("#travelers").value;
-
-  const formattedDate = new Date(`${date}T00:00:00`).toLocaleDateString("en-PK", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-
-  const message = [
-    "Hello SairKarLo,",
-    `I need details for a ${destination} trip.`,
-    `Date: ${formattedDate}`,
-    `Travelers: ${travelers}`,
-    "Please share hotels, car options and the estimated budget.",
-  ].join("\n");
-
-  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-  window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-});
 
 if (year) year.textContent = new Date().getFullYear();
 
