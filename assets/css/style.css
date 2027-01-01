@@ -706,3 +706,13 @@ html[data-theme="dark"] .packing-combined-note{background:#3a2f10;color:#fde68a}
 .packing-item-actions{margin-left:32px;justify-content:flex-start}
 .packing-item:hover{transform:none}
 }
+
+/* Packing item robust fix 2027-01-01 v19: badge inline, actions below on <=1024px */
+.packing-item-main .packing-qty{margin-left:0 !important;flex:0 0 auto;position:static}
+.packing-item-main .packing-label{flex:1 1 auto;min-width:0}
+@media(max-width:1024px){
+.packing-checklist .packing-item{display:grid !important;grid-template-columns:minmax(0,1fr) !important;gap:8px;align-items:start}
+.packing-checklist .packing-item-main{display:flex !important;width:100%;align-items:flex-start;flex-wrap:nowrap}
+.packing-checklist .packing-item-actions{display:flex !important;margin-left:32px;justify-content:flex-start;position:static}
+.packing-checklist .packing-item:hover{transform:none}
+}
