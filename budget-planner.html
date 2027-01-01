@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://sairkarlo-api.vercel.app" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270101-14">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270101-15">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -330,6 +330,7 @@
 
           <div class="budget-actions">
             <button type="button" id="save-estimate">Save Estimate</button>
+            <button type="button" id="save-trip" class="save-trip-btn">Save Trip to My Trips</button>
             <button type="button" id="share-estimate">Share on WhatsApp</button>
             <button type="button" id="download-summary">Download Summary</button>
             <button type="button" id="print-estimate">Print</button>
@@ -357,6 +358,55 @@
           </div>
           <div class="itinerary-list" id="itinerary-list">
             <p class="planner-empty">Select a destination and days — your day-by-day itinerary will appear here.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="container planner-extra">
+        <section class="planner-panel splitter-panel" aria-label="Group expense splitter">
+          <div class="planner-panel-head">
+            <div><h2>Group Expense Splitter</h2><p>Add your group members and shared expenses — SairKarLo calculates who owes whom.</p></div>
+            <span class="estimated-badge">Saved in this browser</span>
+          </div>
+          <div class="splitter-grid">
+            <div class="splitter-box">
+              <h3>1. Group Members</h3>
+              <div class="splitter-row">
+                <input id="splitter-member-name" type="text" placeholder="Member name (alphabets only)" autocomplete="off">
+                <button type="button" id="splitter-add-member">Add Member</button>
+              </div>
+              <div class="splitter-members" id="splitter-members"><p class="planner-empty">No members yet. Add at least 2 members to split expenses.</p></div>
+            </div>
+            <div class="splitter-box">
+              <h3>2. Add Shared Expense</h3>
+              <label class="planner-field">Expense Title<input id="splitter-title" type="text" placeholder="e.g. Hotel, Petrol, Dinner"></label>
+              <label class="planner-field">Amount (PKR)<input id="splitter-amount" type="number" min="1" step="1" placeholder="e.g. 12000"></label>
+              <label class="planner-field">Paid By<select id="splitter-paid-by"><option value="">Select member</option></select></label>
+              <label class="planner-field">Split Type<select id="splitter-mode"><option value="equal">Split equally</option><option value="custom">Custom amounts</option></select></label>
+              <p class="splitter-label">Split among (none selected = all members)</p>
+              <div class="splitter-among" id="splitter-among"></div>
+              <div class="splitter-custom" id="splitter-custom" hidden></div>
+              <button type="button" id="splitter-add-expense" class="splitter-main-btn">Add Expense</button>
+              <button type="button" id="splitter-cancel-edit" class="splitter-ghost-btn" hidden>Cancel Edit</button>
+              <p class="budget-message" id="splitter-message" role="status"></p>
+            </div>
+          </div>
+          <div class="splitter-grid">
+            <div class="splitter-box">
+              <h3>Expenses</h3>
+              <div id="splitter-expenses"><p class="planner-empty">No expenses yet.</p></div>
+              <p class="splitter-total" id="splitter-total">Total shared expenses: PKR 0</p>
+            </div>
+            <div class="splitter-box">
+              <h3>Balances — Who Owes Whom</h3>
+              <div id="splitter-balances"><p class="planner-empty">Add members and an expense to see balances.</p></div>
+              <h3>Settle Up</h3>
+              <div id="splitter-settle"><p class="planner-empty">Nothing to settle yet.</p></div>
+              <div class="budget-actions splitter-actions">
+                <button type="button" id="splitter-download">Download Splitter Summary</button>
+                <button type="button" id="splitter-share">Share on WhatsApp</button>
+              </div>
+            </div>
           </div>
         </section>
       </div>
@@ -428,6 +478,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270101-14"></script>
+  <script defer src="assets/js/script.js?v=20270101-15"></script>
 </body>
 </html>

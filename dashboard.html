@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://sairkarlo-api.vercel.app" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270101-14">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270101-15">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -95,6 +95,7 @@
       <nav class="dash-menu" aria-label="Dashboard">
         <button type="button" class="dash-menu-btn active" data-dash-tab="overview">Dashboard</button>
         <button type="button" class="dash-menu-btn" data-dash-tab="bookings">My Bookings</button>
+        <button type="button" class="dash-menu-btn" data-dash-tab="trips">My Trips</button>
         <button type="button" class="dash-menu-btn" data-dash-tab="saved">My Saved</button>
         <button type="button" class="dash-menu-btn" data-dash-tab="profile">Profile</button>
         <button type="button" class="dash-menu-btn dash-logout" id="dash-logout">Logout</button>
@@ -121,6 +122,10 @@
       <div class="dash-panel" data-dash-panel="bookings">
         <h1 class="dash-title">My Bookings</h1><p class="dash-sub" id="dash-bookings-msg">Loading your bookings...</p>
         <div id="dash-bookings" class="dash-grid" aria-busy="true"><article class="skeleton-card" aria-hidden="true"><div class="skeleton-line w60"></div><div class="skeleton-line"></div><div class="skeleton-line w40"></div></article><article class="skeleton-card" aria-hidden="true"><div class="skeleton-line w60"></div><div class="skeleton-line"></div><div class="skeleton-line w40"></div></article><article class="skeleton-card" aria-hidden="true"><div class="skeleton-line w60"></div><div class="skeleton-line"></div><div class="skeleton-line w40"></div></article></div>
+      </div>
+      <div class="dash-panel" data-dash-panel="trips">
+        <h1 class="dash-title">My Trips</h1><p class="dash-sub" id="dash-trips-msg">Loading your saved trips...</p>
+        <div id="dash-trips" class="dash-grid" aria-busy="true"><article class="skeleton-card" aria-hidden="true"><div class="skeleton-line w60"></div><div class="skeleton-line"></div><div class="skeleton-line w40"></div></article><article class="skeleton-card" aria-hidden="true"><div class="skeleton-line w60"></div><div class="skeleton-line"></div><div class="skeleton-line w40"></div></article></div>
       </div>
       <div class="dash-panel" data-dash-panel="saved">
         <h1 class="dash-title">My Saved</h1><p class="dash-sub">Hotels, cars and places you saved with the heart button.</p>
@@ -204,6 +209,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270101-14"></script>
+  <script defer src="assets/js/script.js?v=20270101-15"></script>
 </body>
 </html>

@@ -1410,6 +1410,312 @@ ${itineraryText() ? `<h2 style="color:#065f46">Daily Itinerary</h2><pre style="w
     message.textContent = "Your trip summary has been downloaded. Open it in any browser to print or save as PDF.";
   });
 
+
+  /* ---- Phase 2: Group Expense Splitter ---- */
+  const splitterKey = "sairkarlo-splitter";
+  let splitter = { members: [], expenses: [] };
+  try { const savedSplitter = JSON.parse(localStorage.getItem(splitterKey) || "null"); if (savedSplitter && Array.isArray(savedSplitter.members)) splitter = savedSplitter; } catch {}
+  let editingExpenseId = "";
+  const splitterMsg = (t) => setText("splitter-message", t);
+  const persistSplitter = () => { try { localStorage.setItem(splitterKey, JSON.stringify(splitter)); } catch {} };
+  function splitterBalances() {
+    const bal = {}; splitter.members.forEach((m) => { bal[m] = 0; });
+    splitter.expenses.forEach((e) => {
+      if (!(e.paidBy in bal)) bal[e.paidBy] = 0;
+      bal[e.paidBy] += e.amount;
+      const among = e.splitAmong && e.splitAmong.length ? e.splitAmong : splitter.members;
+      if (e.custom && Object.keys(e.custom).length) {
+        Object.entries(e.custom).forEach(([m, v]) => { if (!(m in bal)) bal[m] = 0; bal[m] -= Number(v) || 0; });
+      } else if (among.length) {
+        const share = e.amount / among.length;
+        among.forEach((m) => { if (!(m in bal)) bal[m] = 0; bal[m] -= share; });
+      }
+    });
+    return bal;
+  }
+  function settleSuggestions(bal) {
+    const debtors = Object.entries(bal).filter(([, v]) => v < -0.5).map(([m, v]) => [m, -v]).sort((a, b) => b[1] - a[1]);
+    const creditors = Object.entries(bal).filter(([, v]) => v > 0.5).map(([m, v]) => [m, v]).sort((a, b) => b[1] - a[1]);
+    const rows = []; let i = 0, j = 0;
+    while (i < debtors.length && j < creditors.length) {
+      const pay = Math.min(debtors[i][1], creditors[j][1]);
+      if (pay > 0.5) rows.push({ from: debtors[i][0], to: creditors[j][0], amount: pay });
+      debtors[i][1] -= pay; creditors[j][1] -= pay;
+      if (debtors[i][1] <= 0.5) i += 1;
+      if (creditors[j][1] <= 0.5) j += 1;
+    }
+    return rows;
+  }
+  function renderSplitter() {
+    const membersEl = document.getElementById("splitter-members");
+    if (!membersEl) return;
+    membersEl.innerHTML = splitter.members.length
+      ? splitter.members.map((m) => `<span class="splitter-chip">${escapeHtml(m)}<button type="button" data-remove-member="${escapeHtml(m)}" aria-label="Remove ${escapeHtml(m)}">×</button></span>`).join("")
+      : '<p class="planner-empty">No members yet. Add at least 2 members to split expenses.</p>';
+    membersEl.querySelectorAll("[data-remove-member]").forEach((b) => b.addEventListener("click", () => {
+      const name = b.dataset.removeMember;
+      splitter.members = splitter.members.filter((m) => m !== name);
+      persistSplitter(); renderSplitter();
+      splitterMsg(`${name} removed. Past expenses keep their record.`);
+    }));
+    const paidBy = document.getElementById("splitter-paid-by");
+    const keepPaid = paidBy.value;
+    paidBy.innerHTML = '<option value="">Select member</option>' + splitter.members.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
+    if (splitter.members.includes(keepPaid)) paidBy.value = keepPaid;
+    const amongEl = document.getElementById("splitter-among");
+    const checkedBefore = [...amongEl.querySelectorAll("input:checked")].map((i) => i.value);
+    amongEl.innerHTML = splitter.members.length
+      ? splitter.members.map((m) => `<label><input type="checkbox" value="${escapeHtml(m)}" ${checkedBefore.includes(m) ? "checked" : ""}> ${escapeHtml(m)}</label>`).join("")
+      : '<p class="planner-empty">Add members first.</p>';
+    amongEl.querySelectorAll("input").forEach((i) => i.addEventListener("change", renderCustomInputs));
+    renderCustomInputs();
+    const expEl = document.getElementById("splitter-expenses");
+    expEl.innerHTML = splitter.expenses.length
+      ? splitter.expenses.map((e) => `<div class="splitter-expense"><div><strong>${escapeHtml(e.title)}</strong><small>Paid by ${escapeHtml(e.paidBy)} • ${e.custom ? "Custom split" : `Split among ${(e.splitAmong && e.splitAmong.length ? e.splitAmong : splitter.members).join(", ")}`}</small></div><strong>${money(e.amount)}</strong><span class="splitter-expense-actions"><button type="button" data-edit-expense="${e.id}">Edit</button><button type="button" data-delete-expense="${e.id}">Delete</button></span></div>`).join("")
+      : '<p class="planner-empty">No expenses yet.</p>';
+    expEl.querySelectorAll("[data-delete-expense]").forEach((b) => b.addEventListener("click", () => {
+      splitter.expenses = splitter.expenses.filter((e) => e.id !== b.dataset.deleteExpense);
+      persistSplitter(); renderSplitter(); splitterMsg("Expense deleted.");
+    }));
+    expEl.querySelectorAll("[data-edit-expense]").forEach((b) => b.addEventListener("click", () => {
+      const e = splitter.expenses.find((x) => x.id === b.dataset.editExpense);
+      if (!e) return;
+      editingExpenseId = e.id;
+      document.getElementById("splitter-title").value = e.title;
+      document.getElementById("splitter-amount").value = e.amount;
+      document.getElementById("splitter-paid-by").value = e.paidBy;
+      document.getElementById("splitter-mode").value = e.custom ? "custom" : "equal";
+      document.querySelectorAll("#splitter-among input").forEach((i) => { i.checked = (e.splitAmong || []).includes(i.value); });
+      renderCustomInputs();
+      if (e.custom) document.querySelectorAll("[data-custom-amount]").forEach((i) => { i.value = e.custom[i.dataset.customAmount] || ""; });
+      document.getElementById("splitter-add-expense").textContent = "Save Expense";
+      document.getElementById("splitter-cancel-edit").hidden = false;
+      splitterMsg("Editing expense — change values and press Save Expense.");
+    }));
+    const totalShared = splitter.expenses.reduce((s, e) => s + e.amount, 0);
+    setText("splitter-total", `Total shared expenses: ${money(totalShared)}${splitter.members.length ? ` • ${money(totalShared / splitter.members.length)} per member (equal share)` : ""}`);
+    const bal = splitterBalances();
+    const balEl = document.getElementById("splitter-balances");
+    balEl.innerHTML = splitter.members.length && splitter.expenses.length
+      ? splitter.members.map((m) => { const v = bal[m] || 0; const cls = v > 0.5 ? "pos" : v < -0.5 ? "neg" : ""; const label = v > 0.5 ? `will receive ${money(v)}` : v < -0.5 ? `owes ${money(-v)}` : "settled"; return `<div class="splitter-balance"><div><strong>${escapeHtml(m)}</strong><small>${label}</small></div><span class="${cls}">${v >= 0 ? "+" : "−"}${money(Math.abs(v)).replace("PKR ", "PKR ")}</span></div>`; }).join("")
+      : '<p class="planner-empty">Add members and an expense to see balances.</p>';
+    const settle = settleSuggestions(bal);
+    document.getElementById("splitter-settle").innerHTML = settle.length
+      ? settle.map((r) => `<div class="splitter-settle-row"><span>${escapeHtml(r.from)} → ${escapeHtml(r.to)}</span><strong>${money(r.amount)}</strong></div>`).join("")
+      : '<p class="planner-empty">Nothing to settle — everyone is even.</p>';
+  }
+  function renderCustomInputs() {
+    const box = document.getElementById("splitter-custom");
+    const mode = document.getElementById("splitter-mode")?.value;
+    if (!box) return;
+    if (mode !== "custom") { box.hidden = true; box.innerHTML = ""; return; }
+    const checked = [...document.querySelectorAll("#splitter-among input:checked")].map((i) => i.value);
+    const among = checked.length ? checked : splitter.members;
+    const prev = {};
+    box.querySelectorAll("[data-custom-amount]").forEach((i) => { prev[i.dataset.customAmount] = i.value; });
+    box.hidden = false;
+    box.innerHTML = among.map((m) => `<label>${escapeHtml(m)} <input type="number" min="0" step="1" data-custom-amount="${escapeHtml(m)}" value="${escapeHtml(prev[m] || "")}" placeholder="PKR"></label>`).join("");
+  }
+  document.getElementById("splitter-mode")?.addEventListener("change", renderCustomInputs);
+  document.getElementById("splitter-add-member")?.addEventListener("click", () => {
+    const input = document.getElementById("splitter-member-name");
+    const name = input.value.trim().replace(/\s+/g, " ");
+    if (!/^[A-Za-z][A-Za-z .'-]*$/.test(name) || name.replace(/[^A-Za-z]/g, "").length < 2) { splitterMsg("Please enter a real name using alphabets only (no numbers)."); return; }
+    if (splitter.members.some((m) => m.toLowerCase() === name.toLowerCase())) { splitterMsg("This member is already added."); return; }
+    splitter.members.push(name); input.value = "";
+    persistSplitter(); renderSplitter(); splitterMsg(`${name} added to the group.`);
+  });
+  document.getElementById("splitter-member-name")?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); document.getElementById("splitter-add-member").click(); } });
+  document.getElementById("splitter-cancel-edit")?.addEventListener("click", () => {
+    editingExpenseId = "";
+    ["splitter-title", "splitter-amount"].forEach((id) => { document.getElementById(id).value = ""; });
+    document.getElementById("splitter-add-expense").textContent = "Add Expense";
+    document.getElementById("splitter-cancel-edit").hidden = true;
+    splitterMsg("");
+  });
+  document.getElementById("splitter-add-expense")?.addEventListener("click", () => {
+    const title = document.getElementById("splitter-title").value.trim();
+    const amount = Number(document.getElementById("splitter-amount").value || 0);
+    const paidBy = document.getElementById("splitter-paid-by").value;
+    const mode = document.getElementById("splitter-mode").value;
+    if (splitter.members.length < 2) { splitterMsg("Please add at least 2 group members first."); return; }
+    if (!title) { splitterMsg("Please write the expense title, e.g. Hotel or Petrol."); return; }
+    if (!amount || amount <= 0) { splitterMsg("Please write a valid amount in PKR."); return; }
+    if (!paidBy) { splitterMsg("Please select who paid this expense."); return; }
+    const checked = [...document.querySelectorAll("#splitter-among input:checked")].map((i) => i.value);
+    const splitAmong = checked.length ? checked : [...splitter.members];
+    let custom = null;
+    if (mode === "custom") {
+      custom = {};
+      document.querySelectorAll("[data-custom-amount]").forEach((i) => { const v = Number(i.value || 0); if (v > 0) custom[i.dataset.customAmount] = v; });
+      const sum = Object.values(custom).reduce((s, v) => s + v, 0);
+      if (Math.abs(sum - amount) > 1) { splitterMsg(`Custom amounts total ${money(sum)} — they must equal the expense amount ${money(amount)}.`); return; }
+    }
+    if (editingExpenseId) {
+      const e = splitter.expenses.find((x) => x.id === editingExpenseId);
+      if (e) Object.assign(e, { title, amount, paidBy, splitAmong, custom });
+      editingExpenseId = "";
+      document.getElementById("splitter-add-expense").textContent = "Add Expense";
+      document.getElementById("splitter-cancel-edit").hidden = true;
+      splitterMsg("Expense updated.");
+    } else {
+      splitter.expenses.push({ id: `exp-${Date.now().toString(36)}`, title, amount, paidBy, splitAmong, custom });
+      splitterMsg("Expense added. Balances updated below.");
+    }
+    document.getElementById("splitter-title").value = "";
+    document.getElementById("splitter-amount").value = "";
+    persistSplitter(); renderSplitter();
+  });
+  function splitterSummaryText() {
+    const bal = splitterBalances(); const settle = settleSuggestions(bal);
+    const totalShared = splitter.expenses.reduce((s, e) => s + e.amount, 0);
+    return [
+      "SairKarLo — Group Expense Splitter Summary",
+      latestEstimate ? `Trip: ${latestEstimate.destination}, ${latestEstimate.days} days` : "",
+      `Members: ${splitter.members.join(", ")}`,
+      "", "Expenses:",
+      ...splitter.expenses.map((e) => `- ${e.title}: ${money(e.amount)} (paid by ${e.paidBy})`),
+      `Total shared: ${money(totalShared)}`,
+      "", "Balances:",
+      ...splitter.members.map((m) => `- ${m}: ${(bal[m] || 0) > 0.5 ? `will receive ${money(bal[m])}` : (bal[m] || 0) < -0.5 ? `owes ${money(-bal[m])}` : "settled"}`),
+      "", "Settle up:",
+      ...(settle.length ? settle.map((r) => `- ${r.from} pays ${r.to}: ${money(r.amount)}`) : ["- Everyone is even."]),
+    ].filter((l) => l !== "").join("\n");
+  }
+  document.getElementById("splitter-share")?.addEventListener("click", () => {
+    if (!splitter.expenses.length) { splitterMsg("Add an expense first, then share the summary."); return; }
+    window.open(`https://wa.me/?text=${encodeURIComponent(splitterSummaryText())}`, "_blank", "noopener,noreferrer");
+  });
+  document.getElementById("splitter-download")?.addEventListener("click", () => {
+    if (!splitter.expenses.length) { splitterMsg("Add an expense first, then download the summary."); return; }
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>SairKarLo Group Expense Summary</title></head><body style="font-family:Arial,sans-serif;color:#10231d;max-width:720px;margin:32px auto;padding:0 20px"><p style="font-size:32px;font-weight:900;margin:0"><span style="color:#065f46">Sair</span><span style="color:#f5b301">KarLo</span></p><p style="color:#64748b">Discover More. Travel Smarter.</p><pre style="white-space:pre-wrap;font-family:Arial,sans-serif;font-size:16px;line-height:1.6">${escapeHtml(splitterSummaryText())}</pre></body></html>`;
+    const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+    const a = document.createElement("a"); a.href = url; a.download = "SairKarLo-Group-Expense-Summary.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    splitterMsg("Splitter summary downloaded.");
+  });
+  renderSplitter();
+
+  /* ---- Phase 2: Save / Load My Trips ---- */
+  let editingTripId = "";
+  function itineraryData() {
+    return [...document.querySelectorAll(".itinerary-day")].map((dayEl, idx) => ({
+      day: idx + 1,
+      title: dayEl.querySelector("h3")?.textContent || "",
+      slots: [...dayEl.querySelectorAll(".itinerary-slot")].map((slot) => ({
+        label: slot.querySelector("span")?.textContent || "",
+        text: slot.querySelector("input")?.value || "",
+      })).filter((s) => s.text),
+    }));
+  }
+  function tripPayload() {
+    const e = latestEstimate; if (!e) return null;
+    const state = plannerState(e.days, e.travelers);
+    return {
+      title: `${e.destination} Trip`,
+      destination: selectedDestination, destinationName: e.destination,
+      startingCity: state.startingCity, departureDate: state.departureDate, returnDate: state.returnDate,
+      flexibleDates: state.flexibleDates, days: e.days, travelers: e.travelers,
+      adults: state.adults, children: state.children, rooms: e.rooms,
+      groupType: state.groupType, tripStyle: state.tripStyle || selectedTripStyle,
+      hotelTier: e.hotelTier, transport: e.transport, interests: state.interests,
+      specialRequirements: state.specialRequirements,
+      totalBudgetInput: state.totalBudget, perPersonBudgetInput: state.perPersonBudget,
+      breakdown: { hotel: Math.round(e.hotelCost), transport: Math.round(e.transportCost), food: Math.round(e.foodCost), activities: Math.round(e.activitiesCost) },
+      total: Math.round(e.total), perPerson: Math.round(e.perPerson),
+      itinerary: itineraryData(), splitter: JSON.parse(JSON.stringify(splitter)), status: "planned",
+    };
+  }
+  document.getElementById("save-trip")?.addEventListener("click", async () => {
+    const payload = tripPayload();
+    if (!payload) { message.textContent = "Please select destination, hotel tier and transport first, then save your trip."; return; }
+    const token = localStorage.getItem("sairkarloUserToken") || "";
+    if (!token) {
+      localStorage.setItem("sairkarlo-trip-draft", JSON.stringify(payload));
+      message.innerHTML = 'Trip draft saved in this browser. <a href="auth.html?tab=login">Login / Sign Up</a> to save it permanently in My Trips, then press Save Trip again.';
+      return;
+    }
+    const btn = document.getElementById("save-trip");
+    if (typeof setButtonLoading === "function") setButtonLoading(btn, true, "Saving trip...");
+    try {
+      const apiUrl = typeof SAIRKARLO_API_URL !== "undefined" ? SAIRKARLO_API_URL : "";
+      const r = await fetch(`${apiUrl}/trips${editingTripId ? `/${editingTripId}` : ""}`, {
+        method: editingTripId ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.message || "Could not save trip");
+      editingTripId = j.data?._id || editingTripId;
+      localStorage.removeItem("sairkarlo-trip-draft");
+      message.innerHTML = 'Trip saved in <a href="dashboard.html#trips">My Trips</a>. You can open, edit, duplicate or complete it from your dashboard.';
+      if (typeof showToast === "function") showToast("Trip saved in My Trips.");
+    } catch (err) {
+      localStorage.setItem("sairkarlo-trip-draft", JSON.stringify(payload));
+      message.textContent = "Could not save online right now — draft saved in this browser. Please check internet and press Save Trip again.";
+    } finally { if (typeof setButtonLoading === "function") setButtonLoading(btn, false); }
+  });
+  function applyTrip(trip) {
+    if (!trip || !budgetData[trip.destination]) return;
+    selectedDestination = trip.destination;
+    document.querySelectorAll("[data-budget-destination]").forEach((i) => i.classList.toggle("active", i.dataset.budgetDestination === selectedDestination));
+    selectedHotelTier = trip.hotelTier || "";
+    document.querySelectorAll("[data-hotel-tier]").forEach((i) => i.classList.toggle("active", i.dataset.hotelTier === selectedHotelTier));
+    selectedTransport = trip.transport || "";
+    document.querySelectorAll("[data-transport]").forEach((i) => i.classList.toggle("active", i.dataset.transport === selectedTransport));
+    const panel = document.getElementById("own-car-panel"); if (panel) panel.hidden = selectedTransport !== "owncar";
+    selectedGroupType = trip.groupType || "";
+    document.querySelectorAll("[data-group-type]").forEach((i) => i.classList.toggle("active", i.dataset.groupType === selectedGroupType));
+    selectedTripStyle = trip.tripStyle || "";
+    document.querySelectorAll("[data-trip-style]").forEach((i) => i.classList.toggle("active", i.dataset.tripStyle === selectedTripStyle));
+    selectedInterests.clear(); (trip.interests || []).forEach((v) => selectedInterests.add(v));
+    document.querySelectorAll("[data-interest]").forEach((i) => i.classList.toggle("active", selectedInterests.has(i.dataset.interest)));
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null && v !== "") el.value = v; };
+    setVal("starting-city", trip.startingCity); setVal("departure-date", trip.departureDate); setVal("return-date", trip.returnDate);
+    const flex = document.getElementById("flexible-dates"); if (flex) flex.checked = Boolean(trip.flexibleDates);
+    daysInput.value = trip.days || 3; travelersInput.value = trip.travelers || 2;
+    setVal("adults-count", trip.adults); setVal("children-count", trip.children); setVal("rooms-count", trip.rooms);
+    setVal("special-requirements", trip.specialRequirements);
+    setVal("total-budget-input", trip.totalBudgetInput || ""); setVal("per-person-budget-input", trip.perPersonBudgetInput || "");
+    if (trip.splitter && Array.isArray(trip.splitter.members)) { splitter = trip.splitter; persistSplitter(); renderSplitter(); }
+    updateRateLabels(); calculateBudget();
+    if (Array.isArray(trip.itinerary) && trip.itinerary.length) {
+      renderItinerary(Math.max(1, Number(daysInput.value || 1)), true);
+      const dayEls = document.querySelectorAll(".itinerary-day");
+      trip.itinerary.forEach((day, idx) => {
+        const dayEl = dayEls[idx]; if (!dayEl) return;
+        const titleEl = dayEl.querySelector("h3"); if (titleEl && day.title) titleEl.textContent = day.title;
+        const slotsEl = dayEl.querySelector(".itinerary-slots");
+        if (slotsEl && Array.isArray(day.slots) && day.slots.length) {
+          slotsEl.innerHTML = day.slots.map((s) => `<div class="itinerary-slot"><span>${escapeHtml(s.label || "Extra")}</span><input type="text" value="${escapeHtml(s.text || "")}" aria-label="Activity"><button type="button" data-delete-activity aria-label="Delete this activity">×</button></div>`).join("");
+        }
+      });
+      bindItineraryButtons(); updateItineraryCosts(Math.max(1, Number(daysInput.value || 1)));
+    }
+    message.textContent = `Loaded your saved trip: ${trip.title || trip.destinationName || "My Trip"}. Edit anything and press Save Trip to update it.`;
+  }
+  setTimeout(async function loadTripFromUrl() {
+    const params = new URLSearchParams(location.search);
+    const tripId = params.get("trip");
+    if (tripId === "local") {
+      try { const draft = JSON.parse(localStorage.getItem("sairkarlo-trip-draft") || "null"); if (draft) applyTrip(draft); } catch {}
+      return;
+    }
+    if (!tripId) return;
+    const token = localStorage.getItem("sairkarloUserToken") || "";
+    if (!token) { message.innerHTML = 'Please <a href="auth.html?tab=login">login</a> to open your saved trip.'; return; }
+    try {
+      const apiUrl = typeof SAIRKARLO_API_URL !== "undefined" ? SAIRKARLO_API_URL : "";
+      const r = await fetch(`${apiUrl}/trips/${encodeURIComponent(tripId)}`, { headers: { Authorization: `Bearer ${token}` } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.message || "Trip not found");
+      editingTripId = tripId;
+      applyTrip(j.data);
+    } catch (err) { message.textContent = "Could not load that saved trip. Please open it again from My Trips in your dashboard."; }
+  }, 0);
+
+
   document.getElementById("print-estimate").addEventListener("click", () => window.print());
   updateRateLabels();
   calculateBudget();
@@ -2701,7 +3007,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   }
   tabs.forEach(b=>b.addEventListener("click",()=>show(b.dataset.dashTab)));
   const start=(location.hash||"").replace("#","");
-  if(["bookings","saved","profile"].includes(start))show(start);
+  if(["bookings","saved","profile","trips"].includes(start))show(start);
   document.getElementById("dash-logout").addEventListener("click",()=>{
     localStorage.removeItem("sairkarloUserToken");localStorage.removeItem("sairkarloUser");
     window.location.href="index.html";
@@ -2771,5 +3077,47 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
       e.target.reset();msg.className="auth-message success";msg.textContent="Password changed successfully.";showToast("Password changed successfully.");
     }catch(err){msg.textContent=friendlyError(err,"Could not change your password. Please try again.")}finally{setButtonLoading(btn,false)}
   });
-  loadMe();loadBookings();renderSaved();
+  const tripImages={hunza:"https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp",skardu:"https://www.soultrips.co/media/1553/shangrila-lower-kachura-lake.jpg",naran:"https://marveloustourism.com/wp-content/uploads/2024/05/Lake-Saiful-Malok-Naran-by-Marvelous-Tourism-International-1.jpg"};
+  const tripMoney=v=>"PKR "+Math.round(Number(v)||0).toLocaleString("en-PK");
+  const emptyTrips=`<div class="dash-empty empty-state"><span class="empty-icon" aria-hidden="true"><svg class="icon icon-lg"><use href="#icon-map-pin"></use></svg></span><h3>No saved trips yet</h3><p>Plan a trip in the Smart Trip Planner and press Save Trip — it will appear here.</p><a class="btn btn-green" href="budget-planner.html">Plan My Trip</a></div>`;
+  function tripCard(t){
+    const status=String(t.status||"planned").toLowerCase();
+    const date=t.departureDate?esc(String(t.departureDate).slice(0,10))+(t.returnDate?" → "+esc(String(t.returnDate).slice(0,10)):""):(t.flexibleDates?"Flexible dates":"Dates not set");
+    return `<article class="dash-card"><img class="dash-card-img" src="${tripImages[t.destination]||tripImages.hunza}" alt="${esc(t.destinationName||t.destination||"Trip")}" loading="lazy" decoding="async"><div class="dash-card-top"><span class="dash-type">${esc(t.destinationName||t.destination||"Trip")}</span><span class="dash-status ${status==="completed"?"st-completed":status==="draft"?"st-pending":"st-confirmed"}">${esc(status)}</span></div><h3>${esc(t.title||"My Trip")}</h3><p><strong>Dates:</strong> ${date}</p><p><strong>${esc(t.days||"-")} days</strong> • ${esc(t.travelers||"-")} travelers${t.hotelTier?" • Hotel: "+esc(t.hotelTier):""}${t.transport?" • "+esc(t.transport):""}</p><p><strong>Budget:</strong> ${tripMoney(t.total)} <small>(${tripMoney(t.perPerson)} per person)</small></p><div class="trip-card-actions"><a class="btn btn-green" href="budget-planner.html?trip=${encodeURIComponent(t._id)}">Open / Edit</a><button type="button" data-trip-duplicate="${esc(t._id)}">Duplicate</button>${status!=="completed"?`<button type="button" data-trip-complete="${esc(t._id)}">Mark Completed</button>`:""}<button type="button" data-trip-delete="${esc(t._id)}">Delete</button></div></article>`;
+  }
+  async function tripAction(path,method,body){
+    const r=await fetch(`${apiUrl}${path}`,{method,headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body:body?JSON.stringify(body):undefined});
+    const j=await r.json().catch(()=>({})); if(!r.ok)throw new Error(j.message||"Something went wrong"); return j;
+  }
+  async function loadTrips(){
+    const grid=document.getElementById("dash-trips"); if(!grid)return;
+    try{
+      const r=await fetch(`${apiUrl}/trips`,{headers:{Authorization:`Bearer ${token}`}});
+      const j=await r.json(); if(!r.ok)throw new Error(j.message||"Could not load trips");
+      const list=j.data||[];
+      document.getElementById("dash-trips-msg").textContent=list.length?list.length+" saved trip(s). Open any trip to edit it in the planner.":"";
+      grid.removeAttribute("aria-busy");
+      grid.innerHTML=list.length?list.map(tripCard).join(""):emptyTrips;
+      grid.querySelectorAll("[data-trip-delete]").forEach(b=>b.addEventListener("click",async()=>{
+        if(!confirm("Delete this saved trip?"))return;
+        try{await tripAction(`/trips/${encodeURIComponent(b.dataset.tripDelete)}`,"DELETE");showToast("Trip deleted.");loadTrips();}
+        catch(e){showToast(friendlyError(e,"Could not delete trip."),"error");}
+      }));
+      grid.querySelectorAll("[data-trip-duplicate]").forEach(b=>b.addEventListener("click",async()=>{
+        try{await tripAction(`/trips/${encodeURIComponent(b.dataset.tripDuplicate)}/duplicate`,"POST",{});showToast("Trip duplicated.");loadTrips();}
+        catch(e){showToast(friendlyError(e,"Could not duplicate trip."),"error");}
+      }));
+      grid.querySelectorAll("[data-trip-complete]").forEach(b=>b.addEventListener("click",async()=>{
+        try{
+          const got=await tripAction(`/trips/${encodeURIComponent(b.dataset.tripComplete)}`,"GET");
+          await tripAction(`/trips/${encodeURIComponent(b.dataset.tripComplete)}`,"PUT",{...got.data,status:"completed"});
+          showToast("Trip marked completed.");loadTrips();
+        }catch(e){showToast(friendlyError(e,"Could not update trip."),"error");}
+      }));
+    }catch(e){
+      document.getElementById("dash-trips-msg").textContent=friendlyError(e,"Could not load your trips right now. Please refresh the page.");
+      grid.removeAttribute("aria-busy"); grid.innerHTML=emptyTrips;
+    }
+  }
+  loadMe();loadBookings();renderSaved();loadTrips();
 })();
