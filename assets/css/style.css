@@ -441,3 +441,27 @@ html[data-theme="dark"] .auth-message.success:not(:empty){background:#123527;bor
 
 .price-note,.road-updated-home,.rate-checked,.reviews-note{margin:.35rem 0 0;font-size:.78rem;line-height:1.45;color:var(--muted,#64748b)}.favourite-label{font-weight:700;color:var(--green-700,#047857)}.destination-body .price-note,.destination-body .road-updated-home,.destination-body .rate-checked{flex-basis:100%}.rate-checked:empty{display:none}html[data-theme='dark'] .price-note,html[data-theme='dark'] .road-updated-home,html[data-theme='dark'] .rate-checked,html[data-theme='dark'] .reviews-note{color:#cbd5e1}
 .destination-body{flex-wrap:wrap}.destination-body .price-note,.destination-body .road-updated-home,.destination-body .rate-checked{flex:0 0 100%}
+
+/* Budget Planner: group summary + pie chart (2027-01-01) */
+.group-summary,.expense-pie{margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--white)}
+.group-summary h3{margin:0 0 12px;font-family:var(--font-head)}
+.group-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.group-grid div{padding:12px;border-radius:12px;background:var(--green-50)}
+.group-grid small{display:block;color:var(--muted);font-weight:600}
+.group-grid strong{font-size:17px;color:var(--green-900)}
+.group-summary p{margin:12px 0 0;color:var(--muted);font-size:14px}
+.pie-wrap{display:flex;align-items:center;gap:20px}
+#expense-pie{width:190px;height:190px;flex:0 0 auto;filter:drop-shadow(0 12px 22px rgba(6,78,59,.18))}
+#expense-pie path{transition:opacity .25s ease,transform .25s ease;transform-origin:100px 100px}
+#expense-pie path:hover{opacity:.88;transform:scale(1.03)}
+.pie-legend{list-style:none;margin:0;padding:0;flex:1;display:grid;gap:10px}
+.pie-legend li{display:flex;align-items:center;gap:9px;font-weight:650}
+.pie-legend li span{flex:1}
+.pie-legend .dot,.distribution-row .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.dot.hotel{background:#047857}.dot.transport{background:#f5b301}.dot.food{background:#0f2a43}.dot.activities{background:#14b8a6}
+.pie-empty{color:var(--muted);font-size:14px;margin:10px 0 0}
+html[data-theme="dark"] .group-summary,html[data-theme="dark"] .expense-pie{background:#12241e;border-color:#234237}
+html[data-theme="dark"] .group-grid div{background:#0b1f18}
+html[data-theme="dark"] .group-grid strong{color:#a7f3d0}
+@media(max-width:640px){.group-grid{grid-template-columns:repeat(2,1fr)}.pie-wrap{flex-direction:column;align-items:stretch}#expense-pie{margin:0 auto;width:220px;height:220px}}
+@media(prefers-reduced-motion:reduce){#expense-pie path{transition:none}}

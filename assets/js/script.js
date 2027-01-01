@@ -780,6 +780,59 @@ if (budgetForm) {
     document.getElementById(`${key}-bar-cost`).textContent = money(cost);
   }
 
+
+  const pieColors = { hotel: "#047857", transport: "#f5b301", food: "#0f2a43", activities: "#14b8a6" };
+  const pieLabels = { hotel: "Hotel", transport: "Transport", food: "Food", activities: "Activities" };
+  function renderPie(costs, total) {
+    const svg = document.getElementById("expense-pie");
+    const legend = document.getElementById("pie-legend");
+    const empty = document.getElementById("pie-empty");
+    if (!svg || !legend) return;
+    const keys = ["hotel", "transport", "food", "activities"];
+    if (!total) {
+      svg.innerHTML = '<circle cx="100" cy="100" r="86" fill="#e2e8f0"></circle><circle cx="100" cy="100" r="48" fill="#ffffff"></circle><text x="100" y="97" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b">No data</text><text x="100" y="114" text-anchor="middle" font-size="11" fill="#64748b">yet</text>';
+      legend.innerHTML = keys.map((k) => `<li><i class="dot ${k}"></i><span>${pieLabels[k]}</span><strong>—</strong></li>`).join("");
+      if (empty) empty.hidden = false;
+      return;
+    }
+    if (empty) empty.hidden = true;
+    let angle = -90;
+    const cx = 100, cy = 100, r = 88, inner = 50;
+    const point = (a, rad) => [cx + rad * Math.cos(a * Math.PI / 180), cy + rad * Math.sin(a * Math.PI / 180)];
+    let paths = "";
+    keys.forEach((k) => {
+      const share = costs[k] / total;
+      if (share <= 0) return;
+      const sweep = share * 360;
+      const a0 = angle, a1 = angle + sweep;
+      const large = sweep > 180 ? 1 : 0;
+      const [x0, y0] = point(a0, r), [x1, y1] = point(a1, r), [x2, y2] = point(a1, inner), [x3, y3] = point(a0, inner);
+      paths += share >= 0.999
+        ? `<circle cx="100" cy="100" r="88" fill="${pieColors[k]}"></circle>`
+        : `<path d="M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} L ${x2.toFixed(2)} ${y2.toFixed(2)} A ${inner} ${inner} 0 ${large} 0 ${x3.toFixed(2)} ${y3.toFixed(2)} Z" fill="${pieColors[k]}"><title>${pieLabels[k]}: ${money(costs[k])} (${Math.round(share * 100)}%)</title></path>`;
+      angle = a1;
+    });
+    svg.innerHTML = paths + `<circle cx="100" cy="100" r="47" fill="#ffffff"></circle><text x="100" y="94" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">TOTAL</text><text x="100" y="113" text-anchor="middle" font-size="15" font-weight="800" fill="#065f46">${money(total).replace("PKR ", "Rs ")}</text>`;
+    legend.innerHTML = keys.map((k) => `<li><i class="dot ${k}"></i><span>${pieLabels[k]}</span><strong>${money(costs[k])} · ${Math.round(costs[k] / total * 100)}%</strong></li>`).join("");
+  }
+  function updateGroup(e) {
+    if (!e) {
+      ["group-total","group-per-person"].forEach((id)=>setText(id,"Select options"));
+      ["group-rooms","group-hotel-split","group-transport-split","group-per-day"].forEach((id)=>setText(id,"—"));
+      setText("group-note","Select your trip options — group and per-person costs calculate automatically.");
+      renderPie({},0);
+      return;
+    }
+    setText("group-total", money(e.total));
+    setText("group-per-person", money(e.perPerson));
+    setText("group-rooms", `${e.rooms} room${e.rooms>1?"s":""} (${e.nights} nights)`);
+    setText("group-hotel-split", money(e.hotelCost/e.travelers));
+    setText("group-transport-split", money(e.transportCost/e.travelers));
+    setText("group-per-day", money(e.perPerson/e.days));
+    setText("group-note", `${e.travelers} traveler${e.travelers>1?"s":""} sharing ${e.rooms} room${e.rooms>1?"s":""} — hotel and transport split equally, food and activities are per person.`);
+    renderPie({hotel:e.hotelCost,transport:e.transportCost,food:e.foodCost,activities:e.activitiesCost}, e.total);
+  }
+
   function ownCarFuel() {
     const data = budgetData[selectedDestination];
     const fuelType = document.getElementById("fuel-type")?.value || "";
@@ -821,6 +874,7 @@ if (budgetForm) {
       setText("sticky-total-cost", "Select options");
       setText("sticky-per-person-cost", "—");
       document.getElementById("per-person-detail").textContent = "Select options";
+      updateGroup(null);
       if (showMessage) message.textContent = "Please select a destination, hotel tier and transport first.";
       return;
     }
@@ -831,6 +885,7 @@ if (budgetForm) {
     const fuel = selectedTransport === "owncar" ? ownCarFuel() : null;
     if (selectedTransport === "owncar" && !fuel) {
       latestEstimate = null;
+      updateGroup(null);
       updateOwnCarNote();
       setText("sticky-total-cost", "Select fuel details");
       setText("sticky-per-person-cost", "—");
@@ -853,6 +908,8 @@ if (budgetForm) {
       rooms,
       hotelTier: selectedHotelTier,
       transport: selectedTransport,
+      transportLabel: selectedTransport === "owncar" ? `Own Car (${fuel.fuelType})` : selectedTransport === "private" ? "Private Car" : selectedTransport === "coaster" ? "Coaster / Van" : "Bus",
+      hotelRate,
       hotelCost,
       transportCost,
       foodCost,
@@ -874,6 +931,7 @@ if (budgetForm) {
     setText("sticky-total-cost", money(total));
     setText("sticky-per-person-cost", money(perPerson));
     document.getElementById("per-person-detail").textContent = `${travelers} travelers • ${days} days`;
+    updateGroup(latestEstimate);
     message.textContent = "Your budget has been calculated. Please confirm exact hotel and car availability on WhatsApp.";
   }
 
@@ -955,6 +1013,39 @@ if (budgetForm) {
       "Please share exact availability and the final quote.",
     ].join("\n");
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+  });
+
+
+  document.getElementById("download-summary")?.addEventListener("click", () => {
+    if (!latestEstimate) { message.textContent = "Please calculate your budget before downloading the summary."; return; }
+    const e = latestEstimate;
+    const date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    const pct = (v) => Math.round(v / e.total * 100) + "%";
+    const rows = [["Hotel (" + e.hotelTier + ", " + e.nights + " nights, " + e.rooms + " room(s))", e.hotelCost], ["Transport (" + e.transportLabel + ", round trip)", e.transportCost], ["Food", e.foodCost], ["Activities", e.activitiesCost]]
+      .map(([label, v]) => `<tr><td>${label}</td><td style="text-align:right">${money(v)}</td><td style="text-align:right">${pct(v)}</td></tr>`).join("");
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>SairKarLo Trip Budget Summary — ${e.destination}</title></head>
+<body style="font-family:Arial,sans-serif;color:#10231d;max-width:760px;margin:32px auto;padding:0 20px">
+<p style="font-size:34px;font-weight:900;margin:0"><span style="color:#065f46">Sair</span><span style="color:#f5b301">KarLo</span></p>
+<p style="color:#64748b;margin:4px 0 24px">Discover More. Travel Smarter.</p>
+<h1 style="color:#065f46">Trip Budget Summary — ${e.destination}</h1>
+<p>Generated: ${date} &nbsp;|&nbsp; ${e.days} days (${e.nights} nights) &nbsp;|&nbsp; ${e.travelers} traveler(s) &nbsp;|&nbsp; Hotel: ${e.hotelTier} (${money(e.hotelRate)}/night) &nbsp;|&nbsp; Transport: ${e.transportLabel}</p>
+<table style="width:100%;border-collapse:collapse;margin:20px 0" border="1" cellpadding="10">
+<tr style="background:#ecfdf5"><th align="left">Expense</th><th align="right">Cost</th><th align="right">Share</th></tr>${rows}
+<tr style="background:#065f46;color:#fff;font-weight:bold"><td>Group Total</td><td style="text-align:right">${money(e.total)}</td><td style="text-align:right">100%</td></tr>
+<tr style="font-weight:bold"><td>Per Person (${e.travelers} travelers)</td><td style="text-align:right">${money(e.perPerson)}</td><td></td></tr>
+<tr><td>Per Person / Day</td><td style="text-align:right">${money(e.perPerson / e.days)}</td><td></td></tr>
+</table>
+<p style="color:#64748b">Estimate only — sample average rates. Final costs may vary by season, availability and route. Confirm exact hotel and car availability on WhatsApp: 0340 4762507 · askpervaiz@gmail.com</p>
+<p><a href="https://pervaiz44.github.io/SairKarLo_Website/">pervaiz44.github.io/SairKarLo_Website</a></p>
+</body></html>`;
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `SairKarLo-${e.destination.replace(/\s+/g, "-")}-Budget-Summary.html`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    message.textContent = "Your trip summary has been downloaded. Open it in any browser to print or save as PDF.";
   });
 
   document.getElementById("print-estimate").addEventListener("click", () => window.print());

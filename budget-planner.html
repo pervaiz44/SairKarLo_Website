@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://sairkarlo-api.vercel.app" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270101-12">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270101-13">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -193,6 +193,33 @@
             <div class="per-person"><small>Per Person</small><strong id="per-person-cost">Select options</strong><span id="per-person-detail">Select options</span></div>
           </div>
 
+          <div class="group-summary" id="group-summary">
+            <h3>Group Travel Summary</h3>
+            <div class="group-grid">
+              <div><small>Group Total</small><strong id="group-total">Select options</strong></div>
+              <div><small>Per Person</small><strong id="group-per-person">Select options</strong></div>
+              <div><small>Rooms Needed</small><strong id="group-rooms">—</strong></div>
+              <div><small>Hotel Split / Person</small><strong id="group-hotel-split">—</strong></div>
+              <div><small>Transport Split / Person</small><strong id="group-transport-split">—</strong></div>
+              <div><small>Cost / Person / Day</small><strong id="group-per-day">—</strong></div>
+            </div>
+            <p id="group-note">Select your trip options — group and per-person costs calculate automatically.</p>
+          </div>
+
+          <div class="expense-pie">
+            <div class="distribution-head"><h3>Expenses Pie Chart</h3><span>Share of total cost</span></div>
+            <div class="pie-wrap">
+              <svg id="expense-pie" viewBox="0 0 200 200" role="img" aria-label="Expense pie chart"></svg>
+              <ul class="pie-legend" id="pie-legend">
+                <li><i class="dot hotel"></i><span>Hotel</span><strong>—</strong></li>
+                <li><i class="dot transport"></i><span>Transport</span><strong>—</strong></li>
+                <li><i class="dot food"></i><span>Food</span><strong>—</strong></li>
+                <li><i class="dot activities"></i><span>Activities</span><strong>—</strong></li>
+              </ul>
+            </div>
+            <p class="pie-empty" id="pie-empty">Select destination, hotel tier and transport to see your expense pie chart.</p>
+          </div>
+
           <div class="expense-distribution">
             <div class="distribution-head"><h3>Expense Distribution</h3><span>Share of total cost</span></div>
             <div class="distribution-row"><span><i class="dot hotel"></i>Hotel</span><div class="distribution-bar"><i id="hotel-bar" class="hotel"></i></div><strong id="hotel-bar-cost">—</strong></div>
@@ -204,6 +231,7 @@
           <div class="budget-actions">
             <button type="button" id="save-estimate">Save Estimate</button>
             <button type="button" id="share-estimate">Share on WhatsApp</button>
+            <button type="button" id="download-summary">Download Summary</button>
             <button type="button" id="print-estimate">Print</button>
           </div>
           <p class="budget-disclaimer">Prices are sample average rates. Final costs may vary by season, availability and route.</p>
@@ -277,6 +305,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270101-12"></script>
+  <script defer src="assets/js/script.js?v=20270101-13"></script>
 </body>
 </html>
