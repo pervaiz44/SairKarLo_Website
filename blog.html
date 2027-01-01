@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://sairkarlo-api.vercel.app" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270101-21">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270101-22">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -101,7 +101,7 @@
           </div>
         </div>
         <div class="blog-hero-stats">
-          <div><strong>9</strong><span>Travel Articles</span></div>
+          <div><strong id="blog-count">9</strong><span>Travel Articles</span></div>
           <div><strong>3</strong><span>Destinations</span></div>
           <div><strong>100%</strong><span>English Guides</span></div>
         </div>
@@ -132,10 +132,18 @@
             <button type="button" data-blog-filter="road">Road Updates</button>
             <button type="button" data-blog-filter="budget">Budget Tips</button>
           </div>
-          <label class="blog-search">
-            <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-search"></use></svg>
-            <input id="blog-search" type="search" placeholder="Search articles...">
-          </label>
+          <div class="blog-tool-actions">
+            <label class="blog-search">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-search"></use></svg>
+              <input id="blog-search" type="search" placeholder="Search articles...">
+            </label>
+            <label class="blog-sort"><span>Sort</span>
+              <select id="blog-sort" aria-label="Sort articles">
+                <option value="latest">Latest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+            </label>
+          </div>
         </div>
 
         <div class="blog-layout">
@@ -178,8 +186,10 @@
             <div id="reader-content"></div>
             <div class="reader-actions">
               <a class="btn btn-yellow" href="https://wa.me/923404762507?text=Hello%20SairKarLo%2C%20I%20need%20help%20planning%20my%20trip." target="_blank" rel="noopener">Plan This Trip on WhatsApp</a>
+              <button type="button" id="save-article">Save Article</button>
               <button type="button" id="share-article">Share Article</button>
             </div>
+            <section class="related-articles" id="related-articles" aria-label="Related articles"></section>
           </div>
         </article>
 
@@ -246,6 +256,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270101-21"></script>
+  <script defer src="assets/js/script.js?v=20270101-22"></script>
 </body>
 </html>

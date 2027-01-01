@@ -118,7 +118,8 @@ function savedItemFromButton(button) {
   const name = (card.querySelector("h3, h1, h2")?.textContent || button.getAttribute("aria-label")?.replace(/^Save /, "") || "").trim();
   if (!name) return null;
   let type = "Hotel", url = `hotel-detail.html?hotel=${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
-  if (card.classList.contains("car-card")) { type = "Car"; url = "rent-a-car.html"; }
+  if (card.classList.contains("article-card")) { type = "Article"; url = `blog.html?article=${card.dataset.articleSlug || ""}`; }
+  else if (card.classList.contains("car-card")) { type = "Car"; url = "rent-a-car.html"; }
   else if (card.classList.contains("destination-card") || card.classList.contains("destination-choice")) {
     type = "Destination";
     const key = name.toLowerCase().includes("skardu") ? "skardu" : name.toLowerCase().includes("naran") ? "naran" : "hunza";
@@ -758,25 +759,70 @@ const carGrid = document.getElementById("car-grid");
 if (carGrid) {
   const carCards = Array.from(document.querySelectorAll("[data-car-card]"));
   const pickupCity = document.getElementById("pickup-city");
+  const rentDestination = document.getElementById("rent-destination");
   const pickupDate = document.getElementById("pickup-date");
+  const returnDate = document.getElementById("return-date");
   const passengers = document.getElementById("passengers");
   const tripType = document.getElementById("trip-type");
+  const carSort = document.getElementById("car-sort");
   const rentNote = document.getElementById("rent-search-note");
   const noCars = document.getElementById("no-cars");
   let activeCategory = "all";
+  const compareCars = new Set();
 
-  if (pickupDate) {
-    const today = new Date();
-    pickupDate.min = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().split("T")[0];
+  const todayValue = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split("T")[0];
+  if (pickupDate) pickupDate.min = todayValue;
+  if (returnDate) returnDate.min = todayValue;
+
+  function tripDays() {
+    if (!pickupDate.value || !returnDate.value) return 1;
+    const start = new Date(`${pickupDate.value}T00:00:00`);
+    const end = new Date(`${returnDate.value}T00:00:00`);
+    const diff = Math.round((end - start) / 86400000);
+    return diff >= 0 ? diff + 1 : 0;
   }
-
+  function formatDate(value) {
+    return value ? new Date(`${value}T00:00:00`).toLocaleDateString("en-PK", { day: "numeric", month: "long", year: "numeric" }) : "Flexible date";
+  }
+  function carDailyPrice(card) {
+    const fromData = Number(card.dataset.price || 0);
+    if (fromData) return fromData;
+    const match = (card.querySelector(".car-price")?.textContent || "").replace(/,/g, "").match(/(\d+)/);
+    return match ? Number(match[1]) : 0;
+  }
+  function updateCarTotals() {
+    const days = tripDays();
+    carCards.forEach((card) => {
+      const totalEl = card.querySelector("[data-car-total]");
+      if (!totalEl) return;
+      if (days > 1) {
+        totalEl.hidden = false;
+        totalEl.textContent = `Estimated total for ${days} days: PKR ${(carDailyPrice(card) * days).toLocaleString("en-PK")} (driver included)`;
+      } else {
+        totalEl.hidden = true;
+        totalEl.textContent = "";
+      }
+    });
+  }
   function updateCarBookingLinks() {
     const city = pickupCity.value || "your city";
+    const days = Math.max(tripDays(), 1);
     carCards.forEach((card) => {
       const link = card.querySelector(".car-book");
-      const message = `Hello SairKarLo, I want to book ${card.dataset.carName} with driver from ${city}. Please share availability and final rate.`;
-      link.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      if (!link) return;
+      const lines = [
+        `Hello SairKarLo, I want to book ${card.dataset.carName} with driver from ${city}.`,
+      ];
+      if (rentDestination.value) lines.push(`Destination: ${rentDestination.value}`);
+      lines.push(`Pickup Date: ${formatDate(pickupDate.value)}`);
+      if (returnDate.value) lines.push(`Return Date: ${formatDate(returnDate.value)} (${days} day${days > 1 ? "s" : ""})`);
+      lines.push(`Passengers: ${passengers.value}`);
+      lines.push(`Trip Type: ${tripType.value}`);
+      if (days > 1) lines.push(`Estimated total: PKR ${(carDailyPrice(card) * days).toLocaleString("en-PK")} (driver included)`);
+      lines.push("Please confirm availability, final rate, and whether fuel, tolls, parking and driver food/stay are included.");
+      link.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
     });
+    updateCarTotals();
   }
 
   function filterCars() {
@@ -790,6 +836,17 @@ if (carGrid) {
       if (isVisible) visibleCount += 1;
     });
     noCars.hidden = visibleCount !== 0;
+    return visibleCount;
+  }
+  function sortCars() {
+    const mode = carSort ? carSort.value : "recommended";
+    const sorted = [...carCards].sort((a, b) => {
+      if (mode === "price-low") return carDailyPrice(a) - carDailyPrice(b);
+      if (mode === "price-high") return carDailyPrice(b) - carDailyPrice(a);
+      if (mode === "seats") return Number(b.dataset.seats) - Number(a.dataset.seats);
+      return carCards.indexOf(a) - carCards.indexOf(b);
+    });
+    sorted.forEach((card) => carGrid.appendChild(card));
   }
 
   document.querySelectorAll("[data-car-filter]").forEach((button) => {
@@ -819,25 +876,96 @@ if (carGrid) {
     });
     updateCarBookingLinks();
   });
-  passengers.addEventListener("change", filterCars);
+  [rentDestination, pickupDate, returnDate, passengers, tripType].forEach((el) => {
+    el.addEventListener("change", () => { updateCarBookingLinks(); filterCars(); });
+  });
+  if (carSort) carSort.addEventListener("change", sortCars);
 
   document.getElementById("rent-search").addEventListener("submit", (event) => {
     event.preventDefault();
-    filterCars();
-    const formattedDate = pickupDate.value
-      ? new Date(`${pickupDate.value}T00:00:00`).toLocaleDateString("en-PK", { day: "numeric", month: "long", year: "numeric" })
-      : "Flexible date";
-    const message = [
-      "Hello SairKarLo,",
-      `I need a rent a car with driver from ${pickupCity.value}.`,
-      `Pickup Date: ${formattedDate}`,
-      `Passengers: ${passengers.value}`,
-      `Trip Type: ${tripType.value}`,
-      "Please share available cars and final rates.",
-    ].join("\n");
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+    const days = tripDays();
+    if (days === 0) {
+      rentNote.textContent = "Return date must be on or after the pickup date. Please check your dates.";
+      showToast("Return date must be on or after the pickup date.", "error");
+      returnDate.focus();
+      return;
+    }
+    updateCarBookingLinks();
+    const visible = filterCars();
+    const route = [pickupCity.value, rentDestination.value].filter(Boolean).join(" to ");
+    rentNote.textContent = `${visible} car${visible === 1 ? "" : "s"} found${route ? ` for ${route}` : ""}, ${days} day${days > 1 ? "s" : ""}, ${passengers.value} passengers. Estimated totals are on each card — press Book on the car you like.`;
+    document.querySelector(".rent-cars-section").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
+  /* Compare cars (max 3) — bar/modal appear only when selected */
+  const compareBar = document.createElement("div");
+  compareBar.className = "compare-bar";
+  compareBar.hidden = true;
+  compareBar.innerHTML = `<span class="compare-bar-text"></span><button class="btn btn-yellow compare-open" type="button">Compare Now</button><button class="compare-clear" type="button">Clear</button>`;
+  document.body.appendChild(compareBar);
+  const compareModal = document.createElement("div");
+  compareModal.className = "compare-modal";
+  compareModal.hidden = true;
+  compareModal.innerHTML = `<div class="compare-card" role="dialog" aria-modal="true" aria-label="Compare cars"><button class="compare-close" type="button" aria-label="Close compare">×</button><h2>Compare Cars</h2><div class="compare-table-wrap"></div><p class="compare-note">Driver included in daily rate. Please confirm fuel, tolls, parking and driver food/stay on WhatsApp before booking.</p></div>`;
+  document.body.appendChild(compareModal);
+
+  function refreshCompareBar() {
+    const names = [...compareCars].map((card) => card.dataset.carName);
+    compareBar.hidden = names.length === 0;
+    compareBar.querySelector(".compare-bar-text").textContent = names.length ? `Compare: ${names.join(", ")}` : "";
+  }
+  carCards.forEach((card) => {
+    const btn = card.querySelector("[data-car-compare]");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      if (compareCars.has(card)) {
+        compareCars.delete(card);
+        btn.textContent = "+ Compare";
+        btn.setAttribute("aria-pressed", "false");
+        btn.classList.remove("active");
+      } else {
+        if (compareCars.size >= 3) { showToast("You can compare up to 3 cars.", "error"); return; }
+        compareCars.add(card);
+        btn.textContent = "✓ In Compare";
+        btn.setAttribute("aria-pressed", "true");
+        btn.classList.add("active");
+      }
+      refreshCompareBar();
+    });
+  });
+  compareBar.querySelector(".compare-clear").addEventListener("click", () => {
+    compareCars.clear();
+    carCards.forEach((card) => {
+      const btn = card.querySelector("[data-car-compare]");
+      if (btn) { btn.textContent = "+ Compare"; btn.setAttribute("aria-pressed", "false"); btn.classList.remove("active"); }
+    });
+    refreshCompareBar();
+  });
+  compareBar.querySelector(".compare-open").addEventListener("click", () => {
+    const selected = [...compareCars];
+    if (selected.length < 2) { showToast("Select at least 2 cars to compare.", "error"); return; }
+    const days = Math.max(tripDays(), 1);
+    const spec = (card, i) => card.querySelectorAll(".car-specs li strong")[i]?.textContent || "—";
+    const row = (label, fn) => `<tr><th>${label}</th>${selected.map((c) => `<td>${fn(c)}</td>`).join("")}</tr>`;
+    compareModal.querySelector(".compare-table-wrap").innerHTML =
+      `<table class="compare-table"><tr><th></th>${selected.map((c) => `<th><img src="${c.querySelector("img")?.src || ""}" alt="${c.dataset.carName}">${c.dataset.carName}</th>`).join("")}</tr>` +
+      row("Price / day", (c) => `PKR ${carDailyPrice(c).toLocaleString("en-PK")}`) +
+      (days > 1 ? row(`Estimated total (${days} days)`, (c) => `PKR ${(carDailyPrice(c) * days).toLocaleString("en-PK")}`) : "") +
+      row("Seats", (c) => spec(c, 0)) +
+      row("Bags", (c) => spec(c, 1)) +
+      row("AC", (c) => spec(c, 2)) +
+      row("Transmission", (c) => spec(c, 3)) +
+      row("Best for", (c) => c.querySelector(".car-ideal")?.textContent.replace(/^Ideal for:\s*/, "") || "—") +
+      `</table>`;
+    compareModal.hidden = false;
+    document.body.style.overflow = "hidden";
+  });
+  function closeCarCompare() { compareModal.hidden = true; document.body.style.overflow = ""; }
+  compareModal.querySelector(".compare-close").addEventListener("click", closeCarCompare);
+  compareModal.addEventListener("click", (e) => { if (e.target === compareModal) closeCarCompare(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !compareModal.hidden) closeCarCompare(); });
+
+  document.addEventListener("sairkarlo:cars-synced", updateCarBookingLinks);
   updateCarBookingLinks();
   filterCars();
 }
@@ -1902,7 +2030,7 @@ ${itineraryText() ? `<h2 style="color:#065f46">Daily Itinerary</h2><pre style="w
 const blogGrid = document.getElementById("blog-grid");
 
 if (blogGrid) {
-  const articles = [
+  let articles = [
     {
       id: "hunza-itinerary", category: "hunza", categoryName: "Hunza", date: "29 December 2026", readTime: "6 min read",
       title: "The Complete 5-Day Hunza Valley Itinerary",
@@ -2012,28 +2140,69 @@ if (blogGrid) {
   ];
 
   let activeFilter = "all";
+  let activeSort = "latest";
   const searchInput = document.getElementById("blog-search");
+  const sortSelect = document.getElementById("blog-sort");
   const noArticles = document.getElementById("no-articles");
   const reader = document.getElementById("article-reader");
   let currentArticle = null;
+  const defaultMeta = {
+    title: document.title,
+    description: document.querySelector('meta[name="description"]')?.content || "",
+  };
 
-  blogGrid.innerHTML = articles.map((article) => `
-    <article class="article-card" data-article-card data-category="${article.category}" data-search="${`${article.title} ${article.excerpt} ${article.categoryName}`.toLowerCase()}">
+  function esc(value) {
+    return String(value || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function slugify(value) {
+    return String(value || "article").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "article";
+  }
+  function articleUrl(article) {
+    return `${window.location.origin}${window.location.pathname}?article=${encodeURIComponent(article.id)}`;
+  }
+  function articleDateValue(article) {
+    const parsed = Date.parse(article.createdAt || article.date || "");
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+  function lastUpdatedLabel(article) {
+    const raw = article.updatedAt || article.date;
+    const parsed = Date.parse(raw || "");
+    if (Number.isNaN(parsed)) return raw || "";
+    return new Date(parsed).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  }
+
+  function renderArticles() {
+    const sorted = [...articles].sort((a, b) =>
+      activeSort === "oldest" ? articleDateValue(a) - articleDateValue(b) : articleDateValue(b) - articleDateValue(a));
+    blogGrid.innerHTML = sorted.map((article) => `
+    <article class="article-card" data-article-card data-article-slug="${esc(article.id)}" data-category="${esc(article.category)}" data-search="${esc(`${article.title} ${article.excerpt} ${article.categoryName}`.toLowerCase())}">
       <div class="article-media">
-        <img src="${article.image}" alt="${article.title}" loading="lazy">
-        <span class="article-category">${article.categoryName}</span>
+        <img src="${esc(article.image)}" alt="${esc(article.title)}" loading="lazy">
+        <span class="article-category">${esc(article.categoryName)}</span>
+        <button class="favorite" type="button" aria-label="Save ${esc(article.title)}"><svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg></button>
       </div>
       <div class="article-body">
-        <p class="article-meta"><span>${article.date}</span><span>${article.readTime}</span></p>
-        <h3>${article.title}</h3>
-        <p>${article.excerpt}</p>
+        <p class="article-meta"><span>${article.category === "road" ? `Last updated: ${esc(lastUpdatedLabel(article))}` : esc(article.date)}</span><span>${esc(article.readTime)}</span></p>
+        <h3>${esc(article.title)}</h3>
+        <p>${esc(article.excerpt)}</p>
         <div class="article-footer">
           <span class="article-author"><i>S</i> SairKarLo Team</span>
-          <button class="article-read-link" type="button" data-read-article="${article.id}">Read More →</button>
+          <a class="article-read-link" href="blog.html?article=${encodeURIComponent(article.id)}" data-read-article="${esc(article.id)}">Read More →</a>
         </div>
       </div>
     </article>
   `).join("");
+    const countEl = document.getElementById("blog-count");
+    if (countEl) countEl.textContent = articles.length;
+    blogGrid.querySelectorAll("[data-read-article]").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        openArticle(link.dataset.readArticle, true);
+      });
+    });
+    if (typeof bindFavoriteButtons === "function") bindFavoriteButtons();
+    filterArticles();
+  }
 
   function filterArticles() {
     const searchText = searchInput.value.trim().toLowerCase();
@@ -2048,19 +2217,77 @@ if (blogGrid) {
     noArticles.hidden = visibleCount !== 0;
   }
 
-  function openArticle(id) {
+  function setMeta(title, description, url) {
+    document.title = title;
+    const set = (selector, value) => { const el = document.querySelector(selector); if (el) el.setAttribute("content", value); };
+    set('meta[name="description"]', description);
+    set('meta[property="og:title"]', title);
+    set('meta[property="og:description"]', description);
+    set('meta[property="og:url"]', url);
+    set('meta[name="twitter:title"]', title);
+    set('meta[name="twitter:description"]', description);
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute("href", url);
+  }
+
+  function renderRelated(article) {
+    const box = document.getElementById("related-articles");
+    if (!box) return;
+    const related = articles
+      .filter((item) => item.id !== article.id)
+      .sort((a, b) => (b.category === article.category) - (a.category === article.category))
+      .slice(0, 3);
+    box.innerHTML = related.length
+      ? `<h3>Related Articles</h3><div class="related-grid">${related.map((item) => `
+          <a class="related-article-card" href="blog.html?article=${encodeURIComponent(item.id)}" data-related-article="${esc(item.id)}">
+            <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy">
+            <span>${esc(item.categoryName)}</span><strong>${esc(item.title)}</strong>
+          </a>`).join("")}</div>`
+      : "";
+    box.querySelectorAll("[data-related-article]").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        openArticle(link.dataset.relatedArticle, true);
+      });
+    });
+  }
+
+  function refreshSaveButton() {
+    const btn = document.getElementById("save-article");
+    if (!btn || !currentArticle) return;
+    const saved = typeof getSavedItems === "function" && getSavedItems().some((s) => s.id === `Article:${currentArticle.title}`);
+    btn.textContent = saved ? "✓ Saved in Dashboard" : "Save Article";
+    btn.setAttribute("aria-pressed", String(Boolean(saved)));
+  }
+
+  function openArticle(id, pushUrl = false) {
     const article = articles.find((item) => item.id === id);
-    if (!article) return;
+    if (!article) return false;
     currentArticle = article;
     document.getElementById("reader-image").src = article.image;
     document.getElementById("reader-image").alt = article.title;
-    document.getElementById("reader-meta").innerHTML = `<span>${article.categoryName}</span><span>${article.date}</span><span>${article.readTime}</span><span>By SairKarLo Team</span>`;
+    const dateLabel = article.category === "road"
+      ? `<span>Last updated: ${esc(lastUpdatedLabel(article))}</span>`
+      : `<span>${esc(article.date)}</span>`;
+    document.getElementById("reader-meta").innerHTML = `<span>${esc(article.categoryName)}</span>${dateLabel}<span>${esc(article.readTime)}</span><span>By SairKarLo Team</span>`;
     document.getElementById("reader-title").textContent = article.title;
     document.getElementById("reader-content").innerHTML =
-      `<p>${article.excerpt}</p>` +
-      article.content.map(([heading, text]) => `<h3>${heading}</h3><p>${text}</p>`).join("");
+      `<p>${esc(article.excerpt)}</p>` +
+      article.content.map(([heading, text]) => `${heading ? `<h3>${esc(heading)}</h3>` : ""}<p>${esc(text)}</p>`).join("");
+    renderRelated(article);
+    refreshSaveButton();
     reader.hidden = false;
+    setMeta(`${article.title} — SairKarLo Blog`, article.excerpt, articleUrl(article));
+    if (pushUrl) history.pushState({ article: article.id }, "", `blog.html?article=${encodeURIComponent(article.id)}`);
     reader.scrollIntoView({ behavior: "smooth", block: "start" });
+    return true;
+  }
+
+  function closeArticle(pushUrl = false) {
+    reader.hidden = true;
+    currentArticle = null;
+    setMeta(defaultMeta.title, defaultMeta.description, `${window.location.origin}${window.location.pathname}`);
+    if (pushUrl) history.pushState({}, "", "blog.html");
   }
 
   document.querySelectorAll("[data-blog-filter]").forEach((button) => {
@@ -2073,30 +2300,121 @@ if (blogGrid) {
   });
 
   searchInput.addEventListener("input", filterArticles);
+  if (sortSelect) sortSelect.addEventListener("change", () => { activeSort = sortSelect.value; renderArticles(); });
   document.getElementById("clear-blog-search")?.addEventListener("click", () => {
     searchInput.value = ""; activeFilter = "all";
     document.querySelectorAll("[data-blog-filter]").forEach((b) => b.classList.toggle("active", b.dataset.blogFilter === "all"));
     filterArticles();
   });
   document.querySelectorAll("[data-read-article]").forEach((button) => {
-    button.addEventListener("click", () => openArticle(button.dataset.readArticle));
+    if (button.closest("#blog-grid")) return;
+    button.addEventListener("click", () => openArticle(button.dataset.readArticle, true));
   });
   document.getElementById("close-reader").addEventListener("click", () => {
-    reader.hidden = true;
+    closeArticle(true);
     document.getElementById("latest-articles").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  document.getElementById("save-article")?.addEventListener("click", () => {
+    if (!currentArticle || typeof getSavedItems !== "function") return;
+    const id = `Article:${currentArticle.title}`;
+    let items = getSavedItems();
+    const exists = items.some((s) => s.id === id);
+    items = exists ? items.filter((s) => s.id !== id)
+      : [{ id, type: "Article", name: currentArticle.title, url: `blog.html?article=${currentArticle.id}`, img: currentArticle.image, detail: currentArticle.excerpt.slice(0, 90) }, ...items];
+    setSavedItems(items);
+    refreshSaveButton();
+    showToast(exists ? "Article removed from My Saved." : "Article saved. See it in Dashboard > My Saved.");
   });
   document.getElementById("share-article").addEventListener("click", async () => {
     if (!currentArticle) return;
-    const shareData = { title: currentArticle.title, text: currentArticle.excerpt, url: window.location.href };
-    if (navigator.share) {
-      await navigator.share(shareData);
-    } else {
-      window.open(`https://wa.me/?text=${encodeURIComponent(`${currentArticle.title} - ${window.location.href}`)}`, "_blank", "noopener,noreferrer");
+    const url = articleUrl(currentArticle);
+    const shareData = { title: currentArticle.title, text: currentArticle.excerpt, url };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        showToast("Article link copied. You can paste it anywhere to share.");
+      } else {
+        window.open(`https://wa.me/?text=${encodeURIComponent(`${currentArticle.title} - ${url}`)}`, "_blank", "noopener,noreferrer");
+      }
+    } catch (error) {
+      if (error?.name !== "AbortError") showToast("Could not share right now. Please copy the link from the address bar.", "error");
     }
   });
 
+  window.addEventListener("popstate", () => {
+    const slug = new URLSearchParams(window.location.search).get("article");
+    if (slug) openArticle(slug, false);
+    else closeArticle(false);
+  });
+
+  /* Admin Panel articles merge (called by syncBlogFromApi below) */
+  window.SairKarLoBlog = {
+    mergeApiArticles(posts) {
+      if (!Array.isArray(posts) || !posts.length) return;
+      const categoryNames = { hunza: "Hunza", skardu: "Skardu", naran: "Naran Kaghan", road: "Road Updates", budget: "Budget Tips" };
+      const fallbackImage = articles[0]?.image || "";
+      const toContent = (post) => {
+        const raw = String(post.content || "").trim();
+        if (!raw) return [[ "", post.excerpt || "" ]];
+        return raw.split(/\n\s*\n/).map((para) => {
+          const match = para.match(/^([^:\n]{3,70}):\s+([\s\S]+)$/);
+          return match ? [match[1].trim(), match[2].trim()] : ["", para.trim()];
+        });
+      };
+      let changed = false;
+      const newArticles = [];
+      posts.filter((p) => p && p.title && p.isPublished !== false).forEach((post) => {
+        const slug = slugify(post.slug || post.title);
+        const category = String(post.category || "budget").toLowerCase();
+        const words = String(post.content || post.excerpt || "").split(/\s+/).filter(Boolean).length;
+        const mapped = {
+          id: slug,
+          category,
+          categoryName: post.categoryName || categoryNames[category] || "Travel Guide",
+          date: post.createdAt ? new Date(post.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "SairKarLo Guide",
+          createdAt: post.createdAt || "",
+          updatedAt: post.updatedAt || post.createdAt || "",
+          readTime: `${Math.max(1, Math.round(words / 180))} min read`,
+          title: post.title,
+          excerpt: post.excerpt || String(post.content || "").slice(0, 140),
+          image: post.imageUrl || fallbackImage,
+          content: toContent(post),
+        };
+        const existing = articles.find((a) => a.id === slug || a.title.toLowerCase() === post.title.toLowerCase());
+        if (existing) {
+          const editedInAdmin = post.updatedAt && post.createdAt &&
+            (new Date(post.updatedAt) - new Date(post.createdAt)) > 60000;
+          existing.title = mapped.title;
+          existing.category = mapped.category;
+          existing.categoryName = mapped.categoryName;
+          existing.excerpt = mapped.excerpt;
+          if (post.imageUrl) existing.image = mapped.image;
+          existing.updatedAt = mapped.updatedAt;
+          if (editedInAdmin) existing.content = mapped.content;
+          changed = true;
+        } else {
+          newArticles.push(mapped);
+        }
+      });
+      if (newArticles.length) {
+        articles = [...newArticles, ...articles];
+        changed = true;
+      }
+      if (changed) {
+        renderArticles();
+        const slug = new URLSearchParams(window.location.search).get("article");
+        if (slug && (!currentArticle || currentArticle.id === slug)) openArticle(slug, false);
+        else if (currentArticle) renderRelated(currentArticle);
+      }
+    },
+  };
+
   blogGrid.removeAttribute("aria-busy");
-  filterArticles();
+  renderArticles();
+  const initialSlug = new URLSearchParams(window.location.search).get("article");
+  if (initialSlug) openArticle(initialSlug, false);
 }
 
 const contactForm = document.getElementById("contact-form");
@@ -2197,6 +2515,7 @@ async function syncCarsFromApi() {
     if (!card) return;
     card.dataset.category = car.category;
     card.dataset.seats = car.seats;
+    card.dataset.price = car.pricePerDay;
     const price = card.querySelector(".car-price");
     if (price) {
       price.innerHTML = `${formatPKR(car.pricePerDay)} <span>/ day</span><small>Driver included</small>`;
@@ -2213,6 +2532,7 @@ async function syncCarsFromApi() {
     if (specs[3] && car.transmission) specs[3].textContent = car.transmission;
   });
   document.documentElement.dataset.apiCars = "connected";
+  document.dispatchEvent(new CustomEvent("sairkarlo:cars-synced"));
 }
 
 async function syncRoadStatusFromApi() {
@@ -2258,20 +2578,15 @@ async function syncRoadStatusFromApi() {
 syncHotelsFromApi();
 syncCarsFromApi();
 syncRoadStatusFromApi();
-syncBlogImagesFromApi();
+syncBlogFromApi();
 
-async function syncBlogImagesFromApi() {
-  const cards = document.querySelectorAll("[data-article-card]");
-  if (!cards.length) return;
-  markApiLoading(document.getElementById("blog-grid"));
+async function syncBlogFromApi() {
+  const grid = document.getElementById("blog-grid");
+  if (!grid) return;
+  markApiLoading(grid);
   const posts = await fetchFromApi("/blog");
   if (!posts || !posts.length) return;
-  cards.forEach((card) => {
-    const title = card.querySelector("h3")?.textContent.trim().toLowerCase();
-    const post = posts.find((p) => String(p.title || "").toLowerCase() === title);
-    const img = card.querySelector("img");
-    if (post && post.imageUrl && img) img.src = post.imageUrl;
-  });
+  if (window.SairKarLoBlog?.mergeApiArticles) window.SairKarLoBlog.mergeApiArticles(posts);
   document.documentElement.dataset.apiBlog = "connected";
 }
 

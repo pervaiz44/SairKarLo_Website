@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://sairkarlo-api.vercel.app" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270101-21">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270101-22">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -97,7 +97,7 @@
         <div class="rent-trust">
           <span><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-shield"></use></svg> Verified Drivers</span>
           <span><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-check"></use></svg> Clean & Well-Maintained Cars</span>
-          <span><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-tag"></use></svg> No Hidden Charges</span>
+          <span><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-tag"></use></svg> Transparent Pricing</span>
         </div>
         <div class="pickup-cities" aria-label="Pickup cities">
           <strong>Cars available from:</strong>
@@ -117,7 +117,14 @@
             <option>Islamabad</option><option>Rawalpindi</option><option>Gilgit</option><option>Mansehra</option>
           </select>
         </label>
-        <label><span>Pickup Date</span><input id="pickup-date" type="date" required></label>
+        <label><span>Destination</span>
+          <select id="rent-destination">
+            <option value="">Select destination</option>
+            <option>Hunza</option><option>Skardu</option><option>Naran Kaghan</option>
+          </select>
+        </label>
+        <label><span>Pickup Date</span><input id="pickup-date" type="date"></label>
+        <label><span>Return Date</span><input id="return-date" type="date"></label>
         <label><span>Passengers</span>
           <select id="passengers">
             <option value="2">2 Passengers</option><option value="4">4 Passengers</option>
@@ -133,7 +140,8 @@
         </label>
         <button class="btn btn-yellow rent-search-button" type="submit"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-search"></use></svg> Search Cars</button>
       </form>
-      <p class="rent-search-note" id="rent-search-note">Pickup available from Islamabad, Rawalpindi, Gilgit and Mansehra.</p>
+      <p class="rent-search-note" id="rent-search-note">Pickup available from Islamabad, Rawalpindi, Gilgit and Mansehra. Search filters the cars below — then press Book on the car you like.</p>
+      <p class="rent-inclusions-note"><strong>Price includes:</strong> car with driver. <strong>Please confirm on WhatsApp before booking:</strong> fuel, tolls, parking and driver food/stay, as these can change by route and days.</p>
     </section>
 
     <section class="section rent-cars-section">
@@ -143,6 +151,14 @@
             <h2>Choose Your <span>Car</span></h2>
             <p>All cars include an experienced local driver. Perfect for family trips and northern tours.</p>
           </div>
+          <label class="car-sort"><span>Sort</span>
+            <select id="car-sort" aria-label="Sort cars">
+              <option value="recommended">Recommended</option>
+              <option value="price-low">Price: low to high</option>
+              <option value="price-high">Price: high to low</option>
+              <option value="seats">Seats: most first</option>
+            </select>
+          </label>
           <div class="car-filter-chips" aria-label="Filter cars">
             <button class="active" type="button" data-car-filter="all">All Cars</button>
             <button type="button" data-car-filter="sedan">Sedan</button>
@@ -153,7 +169,7 @@
         </div>
 
         <div class="car-grid" id="car-grid">
-            <article class="car-card" data-car-card data-category="sedan" data-seats="4" data-car-name="Toyota Corolla">
+            <article class="car-card" data-car-card data-category="sedan" data-seats="4" data-car-name="Toyota Corolla" data-price="7000">
               <div class="car-media">
                 <img decoding="async" src="https://imagecdnsa.zigwheels.ae/large/gallery/color/40/417/toyota-corolla-color-213380.jpg" alt="Toyota Corolla rent a car with driver" loading="lazy">
                 <span class="driver-badge">Driver Included</span>
@@ -172,11 +188,14 @@
                 <div class="car-footer">
                   <p class="car-price">PKR 7,000 <span>/ day</span><small>Driver included</small></p>
                   <p class="rate-checked" data-rate-checked-car></p>
+                  <p class="car-total" data-car-total hidden></p>
+                  <p class="car-inclusions">Driver included. Fuel, tolls, parking &amp; driver food/stay: confirm on WhatsApp.</p>
+                  <button class="compare-toggle car-compare-toggle" type="button" data-car-compare aria-pressed="false">+ Compare</button>
                   <a class="whatsapp-button car-book" href="https://wa.me/923404762507?text=Hello%2C%20I%20want%20to%20book%20Toyota%20Corolla." target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book on WhatsApp</a>
                 </div>
               </div>
             </article>
-            <article class="car-card" data-car-card data-category="van" data-seats="7" data-car-name="Suzuki Bolan">
+            <article class="car-card" data-car-card data-category="van" data-seats="7" data-car-name="Suzuki Bolan" data-price="6000">
               <div class="car-media">
                 <img decoding="async" src="https://cache3.pakwheels.com/ad_pictures/1093/suzuki-bolan-vx-3-2009-109345398.webp" alt="Suzuki Bolan rent a car with driver" loading="lazy">
                 <span class="driver-badge">Driver Included</span>
@@ -195,11 +214,14 @@
                 <div class="car-footer">
                   <p class="car-price">PKR 6,000 <span>/ day</span><small>Driver included</small></p>
                   <p class="rate-checked" data-rate-checked-car></p>
+                  <p class="car-total" data-car-total hidden></p>
+                  <p class="car-inclusions">Driver included. Fuel, tolls, parking &amp; driver food/stay: confirm on WhatsApp.</p>
+                  <button class="compare-toggle car-compare-toggle" type="button" data-car-compare aria-pressed="false">+ Compare</button>
                   <a class="whatsapp-button car-book" href="https://wa.me/923404762507?text=Hello%2C%20I%20want%20to%20book%20Suzuki%20Bolan." target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book on WhatsApp</a>
                 </div>
               </div>
             </article>
-            <article class="car-card" data-car-card data-category="suv" data-seats="5" data-car-name="Toyota Land Cruiser Prado">
+            <article class="car-card" data-car-card data-category="suv" data-seats="5" data-car-name="Toyota Land Cruiser Prado" data-price="18000">
               <div class="car-media">
                 <img decoding="async" src="https://www.yuga.ru/media/c5/d1/toyota(1)__2z7isdu.webp" alt="Toyota Land Cruiser Prado rent a car with driver" loading="lazy">
                 <span class="driver-badge">Driver Included</span>
@@ -218,11 +240,14 @@
                 <div class="car-footer">
                   <p class="car-price">PKR 18,000 <span>/ day</span><small>Driver included</small></p>
                   <p class="rate-checked" data-rate-checked-car></p>
+                  <p class="car-total" data-car-total hidden></p>
+                  <p class="car-inclusions">Driver included. Fuel, tolls, parking &amp; driver food/stay: confirm on WhatsApp.</p>
+                  <button class="compare-toggle car-compare-toggle" type="button" data-car-compare aria-pressed="false">+ Compare</button>
                   <a class="whatsapp-button car-book" href="https://wa.me/923404762507?text=Hello%2C%20I%20want%20to%20book%20Toyota%20Land%20Cruiser%20Prado." target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book on WhatsApp</a>
                 </div>
               </div>
             </article>
-            <article class="car-card" data-car-card data-category="hiace" data-seats="12" data-car-name="Toyota Hiace Van">
+            <article class="car-card" data-car-card data-category="hiace" data-seats="12" data-car-name="Toyota Hiace Van" data-price="15000">
               <div class="car-media">
                 <img decoding="async" src="https://www.toyota.co.nz/globalassets/car-images/hiace-hsga-nm1-1e7-11.png" alt="Toyota Hiace Van rent a car with driver" loading="lazy">
                 <span class="driver-badge">Driver Included</span>
@@ -241,11 +266,14 @@
                 <div class="car-footer">
                   <p class="car-price">PKR 15,000 <span>/ day</span><small>Driver included</small></p>
                   <p class="rate-checked" data-rate-checked-car></p>
+                  <p class="car-total" data-car-total hidden></p>
+                  <p class="car-inclusions">Driver included. Fuel, tolls, parking &amp; driver food/stay: confirm on WhatsApp.</p>
+                  <button class="compare-toggle car-compare-toggle" type="button" data-car-compare aria-pressed="false">+ Compare</button>
                   <a class="whatsapp-button car-book" href="https://wa.me/923404762507?text=Hello%2C%20I%20want%20to%20book%20Toyota%20Hiace%20Van." target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book on WhatsApp</a>
                 </div>
               </div>
             </article>
-            <article class="car-card" data-car-card data-category="suv" data-seats="6" data-car-name="Toyota Fortuner">
+            <article class="car-card" data-car-card data-category="suv" data-seats="6" data-car-name="Toyota Fortuner" data-price="20000">
               <div class="car-media">
                 <img decoding="async" src="https://pakdrive.com.pk/api/cms/media/7fbe3cbe-900a-4d72-a0e8-694e4356f8ed.jpg" alt="Toyota Fortuner rent a car with driver" loading="lazy">
                 <span class="driver-badge">Driver Included</span>
@@ -264,11 +292,14 @@
                 <div class="car-footer">
                   <p class="car-price">PKR 20,000 <span>/ day</span><small>Driver included</small></p>
                   <p class="rate-checked" data-rate-checked-car></p>
+                  <p class="car-total" data-car-total hidden></p>
+                  <p class="car-inclusions">Driver included. Fuel, tolls, parking &amp; driver food/stay: confirm on WhatsApp.</p>
+                  <button class="compare-toggle car-compare-toggle" type="button" data-car-compare aria-pressed="false">+ Compare</button>
                   <a class="whatsapp-button car-book" href="https://wa.me/923404762507?text=Hello%2C%20I%20want%20to%20book%20Toyota%20Fortuner." target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book on WhatsApp</a>
                 </div>
               </div>
             </article>
-            <article class="car-card" data-car-card data-category="hiace" data-seats="22" data-car-name="Toyota Coaster">
+            <article class="car-card" data-car-card data-category="hiace" data-seats="22" data-car-name="Toyota Coaster" data-price="28000">
               <div class="car-media">
                 <img decoding="async" src="https://gujjartravel.com.pk/wp-content/uploads/2026/10/gt-coaster.jpg" alt="Toyota Coaster rent a car with driver" loading="lazy">
                 <span class="driver-badge">Driver Included</span>
@@ -287,6 +318,9 @@
                 <div class="car-footer">
                   <p class="car-price">PKR 28,000 <span>/ day</span><small>Driver included</small></p>
                   <p class="rate-checked" data-rate-checked-car></p>
+                  <p class="car-total" data-car-total hidden></p>
+                  <p class="car-inclusions">Driver included. Fuel, tolls, parking &amp; driver food/stay: confirm on WhatsApp.</p>
+                  <button class="compare-toggle car-compare-toggle" type="button" data-car-compare aria-pressed="false">+ Compare</button>
                   <a class="whatsapp-button car-book" href="https://wa.me/923404762507?text=Hello%2C%20I%20want%20to%20book%20Toyota%20Coaster." target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book on WhatsApp</a>
                 </div>
               </div>
@@ -300,10 +334,18 @@
         <div class="rent-benefits">
           <div><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-shield"></use></svg><span><strong>Experienced Local Drivers</strong><small>Licensed, polite & route experts</small></span></div>
           <div><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-check"></use></svg><span><strong>Clean & Sanitized Cars</strong><small>Well-maintained fleet</small></span></div>
-          <div><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-tag"></use></svg><span><strong>Transparent Pricing</strong><small>No hidden charges</small></span></div>
+          <div><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-tag"></use></svg><span><strong>Transparent Pricing</strong><small>Driver included — confirm fuel &amp; tolls on WhatsApp</small></span></div>
           <div><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-whatsapp"></use></svg><span><strong>24/7 Support</strong><small>On WhatsApp & Call</small></span></div>
         </div>
-        <p class="driver-only-note">All vehicles are with driver only — self-drive is not available.</p>
+        <p class="driver-only-note">All vehicles are with driver only — self-drive is not available. Daily rate includes the driver; please confirm fuel, tolls, parking and driver food/stay on WhatsApp before booking so your final rate is clear.</p>
+
+        <section class="rent-faq" aria-label="Rent a car questions">
+          <h2>Rent a Car — Quick Questions</h2>
+          <details><summary>How much advance is needed?</summary><p>Advance depends on the car, route and season. We will confirm the exact advance on WhatsApp before your booking is final.</p></details>
+          <details><summary>What is included in the daily rate?</summary><p>The car and driver are included. Fuel, tolls, parking and driver food/stay can change by route, so please confirm them on WhatsApp before booking.</p></details>
+          <details><summary>Can I cancel or change my dates?</summary><p>Message us on WhatsApp as early as possible. We will confirm what change or cancellation is possible for your booking.</p></details>
+          <details><summary>Is self-drive available?</summary><p>No. All SairKarLo cars are provided with an experienced driver only.</p></details>
+        </section>
 
         <section class="pickup-section">
           <div class="section-head"><p class="eyebrow">Pickup Cities</p><h2>Cars Available From These Cities</h2><p>Select your pickup city and book directly on WhatsApp.</p></div>
@@ -393,6 +435,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270101-21"></script>
+  <script defer src="assets/js/script.js?v=20270101-22"></script>
 </body>
 </html>
