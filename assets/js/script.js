@@ -2134,7 +2134,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   }
   const statusClass=s=>({pending:"st-pending",confirmed:"st-confirmed",cancelled:"st-cancelled",completed:"st-completed"}[String(s||"pending").toLowerCase()]||"st-pending");
   function bookingCard(b){
-    return `<article class="dash-card reveal"><div class="dash-card-top"><span class="dash-type">${esc(b.bookingType||"booking")}</span><span class="dash-status ${statusClass(b.status)}">${esc(b.status||"pending")}</span></div><h3>${esc(b.itemName||"SairKarLo Booking")}</h3><p><strong>Code:</strong> ${esc(b.bookingCode||"-")}</p>${b.destination?`<p><strong>Destination:</strong> ${esc(b.destination)}</p>`:""}${b.travelDate?`<p><strong>Travel Date:</strong> ${esc(String(b.travelDate).slice(0,10))}</p>`:""}<p><strong>Guests:</strong> ${esc(b.guests||1)}</p>${b.message?`<p>${esc(b.message)}</p>`:""}</article>`;
+    return `<article class="dash-card"><div class="dash-card-top"><span class="dash-type">${esc(b.bookingType||"booking")}</span><span class="dash-status ${statusClass(b.status)}">${esc(b.status||"pending")}</span></div><h3>${esc(b.itemName||"SairKarLo Booking")}</h3><p><strong>Code:</strong> ${esc(b.bookingCode||"-")}</p>${b.destination?`<p><strong>Destination:</strong> ${esc(b.destination)}</p>`:""}${b.travelDate?`<p><strong>Travel Date:</strong> ${esc(String(b.travelDate).slice(0,10))}</p>`:""}<p><strong>Guests:</strong> ${esc(b.guests||1)}</p>${b.message?`<p>${esc(b.message)}</p>`:""}</article>`;
   }
   const emptyBookings=`<div class="dash-empty"><h3>No bookings yet</h3><p>Explore hotels and cars to make your first booking.</p><a class="btn btn-green" href="hotels.html">Explore Hotels</a></div>`;
   async function loadBookings(){
@@ -2158,7 +2158,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
     countUp(document.getElementById("stat-saved"),items.length);
     const grid=document.getElementById("dash-saved"),empty=document.getElementById("dash-saved-empty");
     empty.hidden=items.length>0; grid.hidden=!items.length;
-    grid.innerHTML=items.map(it=>`<article class="dash-card reveal">${it.img?`<img class="dash-card-img" src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" decoding="async">`:""}<span class="dash-type">${esc(it.type)}</span><h3>${esc(it.name)}</h3><p>${esc(it.detail)}</p><p class="saved-actions"><a class="btn btn-green" href="${esc(it.url)}">View / Book</a><button class="btn btn-outline" type="button" data-dash-remove="${esc(it.id)}">Remove</button></p></article>`).join("");
+    grid.innerHTML=items.map(it=>`<article class="dash-card">${it.img?`<img class="dash-card-img" src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" decoding="async">`:""}<span class="dash-type">${esc(it.type)}</span><h3>${esc(it.name)}</h3><p>${esc(it.detail)}</p><p class="saved-actions"><a class="btn btn-green" href="${esc(it.url)}">View / Book</a><button class="btn btn-outline" type="button" data-dash-remove="${esc(it.id)}">Remove</button></p></article>`).join("");
     grid.querySelectorAll("[data-dash-remove]").forEach(b=>b.addEventListener("click",()=>{
       if(typeof setSavedItems==="function")setSavedItems(getSavedItems().filter(s=>s.id!==b.dataset.dashRemove));
       renderSaved();
