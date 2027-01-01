@@ -754,11 +754,257 @@ if (budgetForm) {
   let selectedHotelTier = "";
   let selectedTransport = "";
   let latestEstimate = null;
+  let wizardStep = 1;
+  let selectedGroupType = "";
+  let selectedTripStyle = "";
+  const selectedInterests = new Set();
+  let itinerarySignature = "";
 
   const daysInput = document.getElementById("budget-days");
   const travelersInput = document.getElementById("budget-travelers");
   const message = document.getElementById("budget-message");
   const money = (value) => `PKR ${Math.round(value).toLocaleString("en-PK")}`;
+
+
+  const plannerValue = (id) => document.getElementById(id)?.value?.trim() || "";
+  const categoryIncluded = (key) => document.querySelector(`[data-category-toggle="${key}"]`)?.checked !== false;
+  const roadWords = { open: "Road Open", closed: "Road Closed", seasonal: "Seasonal — Check Before Travel", unknown: "Road Status" };
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  }
+  function plannerState(days, travelers) {
+    return {
+      startingCity: plannerValue("starting-city"),
+      departureDate: plannerValue("departure-date"),
+      returnDate: plannerValue("return-date"),
+      flexibleDates: document.getElementById("flexible-dates")?.checked || false,
+      adults: Math.max(1, Number(document.getElementById("adults-count")?.value || travelers)),
+      children: Math.max(0, Number(document.getElementById("children-count")?.value || 0)),
+      roomsInput: Number(document.getElementById("rooms-count")?.value || 0),
+      groupType: selectedGroupType,
+      specialRequirements: plannerValue("special-requirements"),
+      tripStyle: selectedTripStyle,
+      interests: [...selectedInterests],
+      totalBudget: Number(document.getElementById("total-budget-input")?.value || 0),
+      perPersonBudget: Number(document.getElementById("per-person-budget-input")?.value || 0),
+      days, travelers,
+    };
+  }
+  function renderTripSummary(state) {
+    const list = document.getElementById("trip-summary-list");
+    if (!list) return;
+    const data = budgetData[selectedDestination];
+    if (!data) {
+      list.innerHTML = "<li>Select a destination to start your plan.</li>";
+    } else {
+      const rows = [
+        state.startingCity ? `From ${state.startingCity} to ${data.name}` : data.name,
+        `${state.days} days • ${state.travelers} travelers${state.groupType ? ` • ${state.groupType}` : ""}`,
+        state.departureDate ? `${state.departureDate}${state.returnDate ? ` → ${state.returnDate}` : ""}${state.flexibleDates ? " (flexible)" : ""}` : (state.flexibleDates ? "Flexible dates" : ""),
+        selectedHotelTier ? `Hotel: ${selectedHotelTier}` : "",
+        selectedTransport ? `Transport: ${selectedTransport === "owncar" ? "Own Car" : selectedTransport}` : "",
+        state.interests.length ? `Interests: ${state.interests.join(", ")}` : "",
+      ].filter(Boolean);
+      list.innerHTML = rows.map((row) => `<li>${escapeHtml(row)}</li>`).join("");
+    }
+    const dest = destinationData[selectedDestination];
+    const icon = document.getElementById("planner-road-icon");
+    if (icon) icon.innerHTML = trafficLightMarkup(dest?.roadStatus || "unknown");
+    setText("planner-road-title", dest ? `${dest.roadTitle}: ${roadWords[dest.roadStatus] || "Road Status"}` : "Road status");
+    const updated = dest ? formatUpdatedDate(dest.roadUpdatedAt) : "";
+    setText("planner-road-updated", dest
+      ? (updated ? `Road updated: ${updated} • Confirm on WhatsApp before travel` : "Confirm on WhatsApp before travel — mountain weather can change roads quickly.")
+      : "Select a destination to see its road status with your budget.");
+  }
+  function scenarioEstimate(tier, transport, days, travelers, rooms) {
+    const data = budgetData[selectedDestination];
+    if (!data) return null;
+    const nights = Math.max(1, days - 1);
+    const hotelCost = categoryIncluded("hotel") ? data.hotel[tier] * nights * rooms : 0;
+    const transportCost = categoryIncluded("transport") ? (transport === "bus" ? data.transport.bus * travelers : data.transport[transport]) : 0;
+    const foodCost = categoryIncluded("food") ? data.foodPerPersonDay * travelers * days : 0;
+    const activitiesCost = categoryIncluded("activities") ? data.activitiesPerPersonDay * travelers * days : 0;
+    const total = hotelCost + transportCost + foodCost + activitiesCost;
+    return { tier, transport, hotelCost, transportCost, foodCost, activitiesCost, total, perPerson: total / travelers };
+  }
+  function renderScenarios(days, travelers, rooms) {
+    const grid = document.getElementById("scenario-grid");
+    if (!grid) return;
+    const data = budgetData[selectedDestination];
+    if (!data) {
+      grid.innerHTML = '<p class="planner-empty">Select a destination first — Budget, Standard and Premium plans will appear here.</p>';
+      return;
+    }
+    const scenarios = [
+      { key: "budget", title: "Budget", tier: "budget", transport: "bus", includes: "Budget hotel, bus travel, simple food and main sightseeing. Best for saving money." },
+      { key: "standard", title: "Standard", tier: "standard", transport: "coaster", includes: "Comfortable hotel, coaster / van, regular food and popular activities. Best balance." },
+      { key: "premium", title: "Premium", tier: "luxury", transport: "private", includes: "Luxury stay, private car with driver, relaxed food and activities. Best comfort." },
+    ];
+    grid.innerHTML = scenarios.map((sc) => {
+      const e = scenarioEstimate(sc.tier, sc.transport, days, travelers, rooms);
+      const active = selectedHotelTier === sc.tier && selectedTransport === sc.transport;
+      return `<article class="scenario-card${active ? " active" : ""}">
+        <span class="scenario-tag">${sc.title}${sc.key === "standard" ? " • Recommended" : ""}</span>
+        <strong class="scenario-total">${money(e.total)}</strong>
+        <small>${money(e.perPerson)} per person • ${days} days • ${travelers} travelers</small>
+        <ul>
+          <li><span>Hotel (${sc.tier})</span><strong>${money(e.hotelCost)}</strong></li>
+          <li><span>Transport (${sc.transport === "bus" ? "Bus" : sc.transport === "coaster" ? "Coaster / Van" : "Private Car"})</span><strong>${money(e.transportCost)}</strong></li>
+          <li><span>Food</span><strong>${money(e.foodCost)}</strong></li>
+          <li><span>Activities</span><strong>${money(e.activitiesCost)}</strong></li>
+        </ul>
+        <p>${sc.includes}</p>
+        <p class="scenario-estimated">Estimated rates — confirm final price on WhatsApp.</p>
+        <button type="button" data-apply-scenario="${sc.key}" data-scenario-tier="${sc.tier}" data-scenario-transport="${sc.transport}">${active ? "Selected Plan" : `Select ${sc.title} Plan`}</button>
+      </article>`;
+    }).join("");
+    grid.querySelectorAll("[data-apply-scenario]").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedHotelTier = button.dataset.scenarioTier;
+        selectedTransport = button.dataset.scenarioTransport;
+        selectedTripStyle = button.dataset.applyScenario === "premium" ? "premium" : button.dataset.applyScenario;
+        document.querySelectorAll("[data-hotel-tier]").forEach((item) => item.classList.toggle("active", item.dataset.hotelTier === selectedHotelTier));
+        document.querySelectorAll("[data-transport]").forEach((item) => item.classList.toggle("active", item.dataset.transport === selectedTransport));
+        document.querySelectorAll("[data-trip-style]").forEach((item) => item.classList.toggle("active", item.dataset.tripStyle === selectedTripStyle));
+        const panel = document.getElementById("own-car-panel");
+        if (panel) panel.hidden = selectedTransport !== "owncar";
+        calculateBudget();
+        document.querySelector(".budget-result-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  }
+  function itineraryPlan(days) {
+    const dest = destinationData[selectedDestination];
+    const data = budgetData[selectedDestination];
+    if (!dest || !data) return [];
+    const places = dest.places.map((place) => place[0]);
+    const plan = [];
+    for (let day = 1; day <= days; day += 1) {
+      const a = places[(day - 1) % places.length];
+      const b = places[day % places.length];
+      const c = places[(day + 1) % places.length];
+      let title, slots;
+      if (day === 1) {
+        title = `Arrive in ${dest.shortName}`;
+        slots = [`Travel to ${dest.shortName} and check in to your hotel`, `Easy walk and rest near your stay`, `Dinner and early sleep — mountain roads need a fresh start`];
+      } else if (day === days && days > 1) {
+        title = `Return journey`;
+        slots = [`Breakfast and check the road status before leaving`, `Last views and souvenir stop in ${dest.shortName}`, `Drive back — avoid mountain roads after dark`];
+      } else {
+        title = `Explore ${a}`;
+        slots = [`Visit ${a} in the morning light`, `Continue to ${b} and enjoy local food`, `Sunset views near ${c}, then dinner`];
+      }
+      plan.push({ day, title, slots });
+    }
+    return plan;
+  }
+  function renderItinerary(days, force = false) {
+    const list = document.getElementById("itinerary-list");
+    if (!list) return;
+    const signature = `${selectedDestination}:${days}`;
+    if (!selectedDestination) {
+      itinerarySignature = "";
+      list.innerHTML = '<p class="planner-empty">Select a destination and days — your day-by-day itinerary will appear here.</p>';
+      return;
+    }
+    if (!force && signature === itinerarySignature && list.querySelector(".itinerary-day")) {
+      updateItineraryCosts(days);
+      return;
+    }
+    itinerarySignature = signature;
+    const labels = ["Morning", "Afternoon", "Evening"];
+    list.innerHTML = itineraryPlan(days).map((item) => `
+      <article class="itinerary-day" data-itinerary-day="${item.day}">
+        <div class="itinerary-day-head"><span class="itinerary-day-num">Day ${item.day}</span><h3>${escapeHtml(item.title)}</h3><strong data-day-cost></strong></div>
+        <div class="itinerary-slots">
+          ${item.slots.map((slot, i) => `<div class="itinerary-slot"><span>${labels[i]}</span><input type="text" value="${escapeHtml(slot)}" aria-label="Day ${item.day} ${labels[i]} activity"><button type="button" data-delete-activity aria-label="Delete this activity">×</button></div>`).join("")}
+        </div>
+        <button type="button" class="itinerary-add" data-add-activity>+ Add activity</button>
+      </article>`).join("");
+    bindItineraryButtons();
+    updateItineraryCosts(days);
+  }
+  function updateItineraryCosts(days) {
+    const daily = latestEstimate ? latestEstimate.total / Math.max(1, days) : 0;
+    document.querySelectorAll("[data-day-cost]").forEach((el) => {
+      el.textContent = daily ? `Est. ${money(daily)} / day` : "Est. cost after options";
+    });
+  }
+  function bindItineraryButtons() {
+    document.querySelectorAll("[data-delete-activity]").forEach((button) => {
+      button.onclick = () => button.closest(".itinerary-slot")?.remove();
+    });
+    document.querySelectorAll("[data-add-activity]").forEach((button) => {
+      button.onclick = () => {
+        const slots = button.closest(".itinerary-day")?.querySelector(".itinerary-slots");
+        if (!slots) return;
+        const row = document.createElement("div");
+        row.className = "itinerary-slot";
+        row.innerHTML = '<span>Extra</span><input type="text" placeholder="Write your activity" aria-label="Extra activity"><button type="button" data-delete-activity aria-label="Delete this activity">×</button>';
+        slots.appendChild(row);
+        bindItineraryButtons();
+        row.querySelector("input")?.focus();
+      };
+    });
+  }
+  function itineraryText() {
+    return [...document.querySelectorAll(".itinerary-day")].map((dayEl) => {
+      const title = dayEl.querySelector("h3")?.textContent || "";
+      const acts = [...dayEl.querySelectorAll(".itinerary-slot")].map((slot) =>
+        `${slot.querySelector("span")?.textContent}: ${slot.querySelector("input")?.value || ""}`).filter((line) => line.split(": ")[1]);
+      return `${title}\n${acts.join("\n")}`;
+    }).join("\n\n");
+  }
+  function renderBudgetFit(state) {
+    const el = document.getElementById("budget-fit");
+    if (!el) return;
+    if (!latestEstimate) {
+      el.textContent = (state.totalBudget || state.perPersonBudget)
+        ? "Select destination, hotel tier and transport to see how your plan fits your budget."
+        : "Add a total or per-person budget to see how your plan fits.";
+      return;
+    }
+    const parts = [];
+    if (state.totalBudget) {
+      const diff = state.totalBudget - latestEstimate.total;
+      parts.push(diff >= 0
+        ? `Within your total budget — ${money(diff)} remaining (${Math.round(latestEstimate.total / state.totalBudget * 100)}% used).`
+        : `Over your total budget by ${money(-diff)} (${Math.round(latestEstimate.total / state.totalBudget * 100)}% used). Try the Budget plan below.`);
+    }
+    if (state.perPersonBudget) {
+      const diff = state.perPersonBudget - latestEstimate.perPerson;
+      parts.push(diff >= 0 ? `Per person is ${money(diff)} under your limit.` : `Per person is ${money(-diff)} over your limit.`);
+    }
+    el.textContent = parts.length ? parts.join(" ") : "Add a total or per-person budget to see how your plan fits.";
+  }
+  function showWizardStep(step) {
+    wizardStep = Math.min(5, Math.max(1, step));
+    document.querySelectorAll("[data-wizard-step]").forEach((panel) => {
+      const isCurrent = Number(panel.dataset.wizardStep) === wizardStep;
+      panel.hidden = !isCurrent;
+      panel.classList.toggle("active", isCurrent);
+    });
+    document.querySelectorAll("[data-wizard-go]").forEach((button) => {
+      const n = Number(button.dataset.wizardGo);
+      button.classList.toggle("active", n === wizardStep);
+      button.classList.toggle("done", n < wizardStep);
+      button.setAttribute("aria-current", n === wizardStep ? "step" : "false");
+    });
+    const fill = document.getElementById("wizard-bar-fill");
+    if (fill) fill.style.width = `${wizardStep * 20}%`;
+    const back = document.getElementById("wizard-back");
+    const next = document.getElementById("wizard-next");
+    const calc = document.getElementById("wizard-calculate");
+    if (back) back.disabled = wizardStep === 1;
+    if (next) next.hidden = wizardStep === 5;
+    if (calc) calc.hidden = wizardStep !== 5;
+  }
+  function wizardStepValid(step) {
+    if (step === 1 && !selectedDestination) return "Please select a destination first — Hunza, Skardu or Naran Kaghan.";
+    if (step === 3 && !selectedHotelTier) return "Please choose a trip style or hotel tier to continue.";
+    if (step === 5 && !selectedTransport) return "Please select transport to finish your plan.";
+    return "";
+  }
 
   function updateRateLabels() {
     const data = budgetData[selectedDestination];
@@ -875,17 +1121,27 @@ if (budgetForm) {
       setText("sticky-per-person-cost", "—");
       document.getElementById("per-person-detail").textContent = "Select options";
       updateGroup(null);
+      const partialState = plannerState(days, travelers);
+      renderTripSummary(partialState);
+      renderScenarios(days, travelers, partialState.roomsInput > 0 ? partialState.roomsInput : Math.ceil(travelers / 2));
+      renderItinerary(days);
+      renderBudgetFit(partialState);
       if (showMessage) message.textContent = "Please select a destination, hotel tier and transport first.";
       return;
     }
 
     const nights = Math.max(1, days - 1);
-    const rooms = Math.ceil(travelers / 2);
+    const state = plannerState(days, travelers);
+    const rooms = state.roomsInput > 0 ? Math.min(25, state.roomsInput) : Math.ceil(travelers / 2);
     const hotelRate = data.hotel[selectedHotelTier];
     const fuel = selectedTransport === "owncar" ? ownCarFuel() : null;
     if (selectedTransport === "owncar" && !fuel) {
       latestEstimate = null;
       updateGroup(null);
+      renderTripSummary(state);
+      renderScenarios(days, travelers, rooms);
+      renderItinerary(days);
+      renderBudgetFit(state);
       updateOwnCarNote();
       setText("sticky-total-cost", "Select fuel details");
       setText("sticky-per-person-cost", "—");
@@ -893,10 +1149,10 @@ if (budgetForm) {
       return;
     }
     const transportRate = data.transport[selectedTransport];
-    const hotelCost = hotelRate * nights * rooms;
-    const transportCost = selectedTransport === "owncar" ? fuel.cost : selectedTransport === "bus" ? transportRate * travelers : transportRate;
-    const foodCost = data.foodPerPersonDay * travelers * days;
-    const activitiesCost = data.activitiesPerPersonDay * travelers * days;
+    const hotelCost = categoryIncluded("hotel") ? hotelRate * nights * rooms : 0;
+    const transportCost = categoryIncluded("transport") ? (selectedTransport === "owncar" ? fuel.cost : selectedTransport === "bus" ? transportRate * travelers : transportRate) : 0;
+    const foodCost = categoryIncluded("food") ? data.foodPerPersonDay * travelers * days : 0;
+    const activitiesCost = categoryIncluded("activities") ? data.activitiesPerPersonDay * travelers * days : 0;
     const total = hotelCost + transportCost + foodCost + activitiesCost;
     const perPerson = total / travelers;
 
@@ -916,6 +1172,16 @@ if (budgetForm) {
       activitiesCost,
       total,
       perPerson,
+      startingCity: state.startingCity,
+      departureDate: state.departureDate,
+      returnDate: state.returnDate,
+      flexibleDates: state.flexibleDates,
+      adults: state.adults,
+      children: state.children,
+      groupType: state.groupType,
+      tripStyle: state.tripStyle,
+      interests: state.interests,
+      specialRequirements: state.specialRequirements,
     };
 
     document.getElementById("destination-pill").textContent = data.name;
@@ -932,6 +1198,10 @@ if (budgetForm) {
     setText("sticky-per-person-cost", money(perPerson));
     document.getElementById("per-person-detail").textContent = `${travelers} travelers • ${days} days`;
     updateGroup(latestEstimate);
+    renderTripSummary(state);
+    renderScenarios(days, travelers, rooms);
+    renderItinerary(days);
+    renderBudgetFit(state);
     message.textContent = "Your budget has been calculated. Please confirm exact hotel and car availability on WhatsApp.";
   }
 
@@ -979,6 +1249,97 @@ if (budgetForm) {
     if (field) field.addEventListener("input", () => { updateOwnCarNote(); calculateBudget(); });
     if (field) field.addEventListener("change", () => { updateOwnCarNote(); calculateBudget(); });
   });
+
+  document.querySelectorAll("[data-wizard-go]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const target = Number(button.dataset.wizardGo);
+      if (target > wizardStep) {
+        for (let step = wizardStep; step < target; step += 1) {
+          const problem = wizardStepValid(step);
+          if (problem) { message.textContent = problem; showWizardStep(step); return; }
+        }
+      }
+      showWizardStep(target);
+    });
+  });
+  document.getElementById("wizard-next")?.addEventListener("click", () => {
+    const problem = wizardStepValid(wizardStep);
+    if (problem) { message.textContent = problem; return; }
+    showWizardStep(wizardStep + 1);
+  });
+  document.getElementById("wizard-back")?.addEventListener("click", () => showWizardStep(wizardStep - 1));
+  document.querySelectorAll("[data-group-type]").forEach((button) => {
+    button.addEventListener("click", () => {
+      selectedGroupType = selectedGroupType === button.dataset.groupType ? "" : button.dataset.groupType;
+      document.querySelectorAll("[data-group-type]").forEach((item) => item.classList.toggle("active", item.dataset.groupType === selectedGroupType));
+      if (selectedGroupType === "Solo") {
+        travelersInput.value = 1;
+        const adults = document.getElementById("adults-count"); if (adults) adults.value = 1;
+        const children = document.getElementById("children-count"); if (children) children.value = 0;
+      }
+      calculateBudget();
+    });
+  });
+  document.querySelectorAll("[data-trip-style]").forEach((button) => {
+    button.addEventListener("click", () => {
+      selectedTripStyle = button.dataset.tripStyle;
+      document.querySelectorAll("[data-trip-style]").forEach((item) => item.classList.toggle("active", item === button));
+      selectedHotelTier = selectedTripStyle === "premium" || selectedTripStyle === "luxury" ? "luxury" : selectedTripStyle;
+      document.querySelectorAll("[data-hotel-tier]").forEach((item) => item.classList.toggle("active", item.dataset.hotelTier === selectedHotelTier));
+      calculateBudget();
+    });
+  });
+  document.querySelectorAll("[data-interest]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const value = button.dataset.interest;
+      if (selectedInterests.has(value)) selectedInterests.delete(value); else selectedInterests.add(value);
+      button.classList.toggle("active", selectedInterests.has(value));
+      calculateBudget();
+    });
+  });
+  ["starting-city", "departure-date", "return-date", "flexible-dates", "special-requirements",
+   "total-budget-input", "per-person-budget-input", "rooms-count"].forEach((id) => {
+    const field = document.getElementById(id);
+    if (!field) return;
+    field.addEventListener("input", () => {
+      if (id === "departure-date" || id === "return-date") {
+        const dep = plannerValue("departure-date");
+        const ret = plannerValue("return-date");
+        if (dep && ret) {
+          const diff = Math.round((new Date(ret) - new Date(dep)) / 86400000) + 1;
+          if (diff >= 1 && diff <= 30) daysInput.value = diff;
+          else message.textContent = "Please check your dates — return should be after departure (maximum 30 days).";
+        }
+      }
+      calculateBudget();
+    });
+    field.addEventListener("change", () => calculateBudget());
+  });
+  ["adults-count", "children-count"].forEach((id) => {
+    const field = document.getElementById(id);
+    field?.addEventListener("input", () => {
+      const adults = Math.max(1, Number(document.getElementById("adults-count")?.value || 1));
+      const children = Math.max(0, Number(document.getElementById("children-count")?.value || 0));
+      travelersInput.value = Math.min(50, adults + children);
+      calculateBudget();
+    });
+  });
+  travelersInput.addEventListener("input", () => {
+    const children = Math.max(0, Number(document.getElementById("children-count")?.value || 0));
+    const adults = document.getElementById("adults-count");
+    if (adults) adults.value = Math.max(1, Number(travelersInput.value || 1) - children);
+  });
+  document.querySelectorAll("[data-category-toggle]").forEach((toggle) => {
+    toggle.addEventListener("change", () => calculateBudget());
+  });
+  document.getElementById("itinerary-regenerate")?.addEventListener("click", () => {
+    renderItinerary(Math.max(1, Number(daysInput.value || 1)), true);
+  });
+  document.addEventListener("sairkarlo:road-status", () => {
+    renderTripSummary(plannerState(Math.max(1, Number(daysInput.value || 1)), Math.max(1, Number(travelersInput.value || 1))));
+  });
+  showWizardStep(1);
+
   budgetForm.addEventListener("submit", (event) => {
     event.preventDefault();
     calculateBudget(true);
@@ -1028,13 +1389,14 @@ if (budgetForm) {
 <p style="font-size:34px;font-weight:900;margin:0"><span style="color:#065f46">Sair</span><span style="color:#f5b301">KarLo</span></p>
 <p style="color:#64748b;margin:4px 0 24px">Discover More. Travel Smarter.</p>
 <h1 style="color:#065f46">Trip Budget Summary — ${e.destination}</h1>
-<p>Generated: ${date} &nbsp;|&nbsp; ${e.days} days (${e.nights} nights) &nbsp;|&nbsp; ${e.travelers} traveler(s) &nbsp;|&nbsp; Hotel: ${e.hotelTier} (${money(e.hotelRate)}/night) &nbsp;|&nbsp; Transport: ${e.transportLabel}</p>
+<p>Generated: ${date} &nbsp;|&nbsp; ${e.startingCity ? `From ${escapeHtml(e.startingCity)} &nbsp;|&nbsp; ` : ""}${e.days} days (${e.nights} nights) &nbsp;|&nbsp; ${e.travelers} traveler(s)${e.groupType ? ` (${escapeHtml(e.groupType)})` : ""} &nbsp;|&nbsp; Hotel: ${e.hotelTier} (${money(e.hotelRate)}/night) &nbsp;|&nbsp; Transport: ${e.transportLabel}${e.departureDate ? ` &nbsp;|&nbsp; ${e.departureDate}${e.returnDate ? ` to ${e.returnDate}` : ""}` : ""}</p>
 <table style="width:100%;border-collapse:collapse;margin:20px 0" border="1" cellpadding="10">
 <tr style="background:#ecfdf5"><th align="left">Expense</th><th align="right">Cost</th><th align="right">Share</th></tr>${rows}
 <tr style="background:#065f46;color:#fff;font-weight:bold"><td>Group Total</td><td style="text-align:right">${money(e.total)}</td><td style="text-align:right">100%</td></tr>
 <tr style="font-weight:bold"><td>Per Person (${e.travelers} travelers)</td><td style="text-align:right">${money(e.perPerson)}</td><td></td></tr>
 <tr><td>Per Person / Day</td><td style="text-align:right">${money(e.perPerson / e.days)}</td><td></td></tr>
 </table>
+${itineraryText() ? `<h2 style="color:#065f46">Daily Itinerary</h2><pre style="white-space:pre-wrap;font-family:Arial,sans-serif">${escapeHtml(itineraryText())}</pre>` : ""}
 <p style="color:#64748b">Estimate only — sample average rates. Final costs may vary by season, availability and route. Confirm exact hotel and car availability on WhatsApp: 0340 4762507 · askpervaiz@gmail.com</p>
 <p><a href="https://pervaiz44.github.io/SairKarLo_Website/">pervaiz44.github.io/SairKarLo_Website</a></p>
 </body></html>`;
@@ -1406,6 +1768,7 @@ async function syncRoadStatusFromApi() {
     renderDestination(currentDestinationKey);
   }
   document.documentElement.dataset.apiRoadStatus = "connected";
+  document.dispatchEvent(new CustomEvent("sairkarlo:road-status"));
 }
 
 syncHotelsFromApi();

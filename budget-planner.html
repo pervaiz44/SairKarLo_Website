@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Plan your Hunza, Skardu or Naran Kaghan trip budget with SairKarLo hotel, transport, food and activities cost calculator.">
-  <title>Trip Budget Planner — SairKarLo</title>
+  <meta name="description" content="Plan a complete Hunza, Skardu or Naran Kaghan trip with SairKarLo Smart Trip Planner: wizard, budget comparison, road status and daily itinerary.">
+  <title>Smart Trip Planner & Budget Studio — SairKarLo</title>
   <link rel="canonical" href="https://pervaiz44.github.io/SairKarLo_Website/budget-planner.html">
   <meta name="theme-color" content="#043b2d">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SairKarLo">
-  <meta property="og:title" content="Trip Budget Planner — SairKarLo">
-  <meta property="og:description" content="Plan your Hunza, Skardu or Naran Kaghan trip budget with SairKarLo hotel, transport, food and activities cost calculator.">
+  <meta property="og:title" content="Smart Trip Planner & Budget Studio — SairKarLo">
+  <meta property="og:description" content="Plan a complete Hunza, Skardu or Naran Kaghan trip with SairKarLo Smart Trip Planner: wizard, budget comparison, road status and daily itinerary.">
   <meta property="og:url" content="https://pervaiz44.github.io/SairKarLo_Website/budget-planner.html">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Trip Budget Planner — SairKarLo">
-  <meta name="twitter:description" content="Plan your Hunza, Skardu or Naran Kaghan trip budget with SairKarLo hotel, transport, food and activities cost calculator.">
+  <meta name="twitter:title" content="Smart Trip Planner & Budget Studio — SairKarLo">
+  <meta name="twitter:description" content="Plan a complete Hunza, Skardu or Naran Kaghan trip with SairKarLo Smart Trip Planner: wizard, budget comparison, road status and daily itinerary.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://sairkarlo-api.vercel.app" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270101-13">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270101-14">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -92,9 +92,9 @@
     <section class="budget-hero">
       <div class="container budget-hero-inner">
         <div>
-          <p class="breadcrumb dark"><a href="index.html">Home</a><span>/</span><span>Tools</span><span>/</span><strong>Budget Planner</strong></p>
-          <h1>Trip Budget <span>Planner</span></h1>
-          <p>Estimate your complete trip cost for Hunza, Skardu or Naran Kaghan — no hidden charges, just transparent PKR pricing.</p>
+          <p class="breadcrumb dark"><a href="index.html">Home</a><span>/</span><span>Tools</span><span>/</span><strong>Smart Trip Planner</strong></p>
+          <h1>Smart Trip Planner <span>& Budget Studio</span></h1>
+          <p>Discover More. Travel Smarter. Plan your Hunza, Skardu or Naran Kaghan journey step by step — budget, road status and daily itinerary together, with transparent estimated PKR pricing.</p>
         </div>
         <div class="budget-trust">
           <span><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-shield"></use></svg> Transparent Pricing</span>
@@ -106,79 +106,179 @@
 
     <section class="section budget-section">
       <div class="container budget-layout">
-        <form class="budget-form-card" id="budget-form">
+        <form class="budget-form-card smart-planner" id="budget-form" novalidate>
           <div class="budget-card-head">
-            <span class="budget-head-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-tag"></use></svg></span>
-            <div><h2>Your Trip Details</h2><p>Tell us about your trip</p></div>
+            <span class="budget-head-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-compass"></use></svg></span>
+            <div><h2>Create Your Trip</h2><p>Five easy steps — your budget updates live</p></div>
             <span class="destination-pill" id="destination-pill">Select destination</span>
           </div>
 
-          <fieldset class="budget-fieldset">
-            <legend>Destination</legend>
-            <div class="destination-options">
-              <button type="button" data-budget-destination="hunza"><img loading="lazy" decoding="async" src="https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp" alt="Hunza Valley"><span><strong>Hunza</strong><small>Gilgit-Baltistan, Pakistan</small></span></button>
-              <button type="button" data-budget-destination="skardu"><img loading="lazy" decoding="async" src="https://www.soultrips.co/media/1553/shangrila-lower-kachura-lake.jpg" alt="Skardu"><span><strong>Skardu</strong><small>Baltistan, Pakistan</small></span></button>
-              <button type="button" data-budget-destination="naran"><img loading="lazy" decoding="async" src="https://marveloustourism.com/wp-content/uploads/2024/05/Lake-Saiful-Malok-Naran-by-Marvelous-Tourism-International-1.jpg" alt="Naran Kaghan"><span><strong>Naran Kaghan</strong><small>Khyber Pakhtunkhwa, Pakistan</small></span></button>
-            </div>
-          </fieldset>
+          <ol class="wizard-progress" aria-label="Trip planner progress">
+            <li><button type="button" data-wizard-go="1" class="active"><span>1</span><small>Destination</small></button></li>
+            <li><button type="button" data-wizard-go="2"><span>2</span><small>Travelers</small></button></li>
+            <li><button type="button" data-wizard-go="3"><span>3</span><small>Preferences</small></button></li>
+            <li><button type="button" data-wizard-go="4"><span>4</span><small>Budget</small></button></li>
+            <li><button type="button" data-wizard-go="5"><span>5</span><small>Transport</small></button></li>
+          </ol>
+          <div class="wizard-bar" aria-hidden="true"><i id="wizard-bar-fill"></i></div>
 
-          <div class="budget-stepper-grid">
-            <div class="budget-stepper">
-              <label for="budget-days">Number of Days</label>
-              <small>Total trip days</small>
-              <div><button type="button" data-stepper="days" data-change="-1" aria-label="Decrease days">−</button><input id="budget-days" type="number" min="1" max="30" value="3"><button type="button" data-stepper="days" data-change="1" aria-label="Increase days">+</button><span>days</span></div>
-            </div>
-            <div class="budget-stepper">
-              <label for="budget-travelers">Travelers</label>
-              <small>Adults & children (5+)</small>
-              <div><button type="button" data-stepper="travelers" data-change="-1" aria-label="Decrease travelers">−</button><input id="budget-travelers" type="number" min="1" max="50" value="2"><button type="button" data-stepper="travelers" data-change="1" aria-label="Increase travelers">+</button><span>travelers</span></div>
-            </div>
-          </div>
-
-          <fieldset class="budget-fieldset">
-            <legend>Hotel Tier <small>Per night, per room</small></legend>
-            <div class="option-grid three">
-              <button type="button" data-hotel-tier="budget"><strong>Budget</strong><span>Clean & comfy</span><small data-rate-label="budget">Select destination first</small></button>
-              <button type="button" data-hotel-tier="standard"><strong>Standard</strong><span>Comfortable stay</span><small data-rate-label="standard">Select destination first</small></button>
-              <button type="button" data-hotel-tier="luxury"><strong>Luxury</strong><span>Premium stays</span><small data-rate-label="luxury">Select destination first</small></button>
-            </div>
-          </fieldset>
-
-          <fieldset class="budget-fieldset">
-            <legend>Transport <small>Round trip estimate</small></legend>
-            <div class="option-grid four">
-              <button type="button" data-transport="private"><strong>Private Car</strong><span>With driver</span><small data-transport-label="private">Select destination first</small></button>
-              <button type="button" data-transport="coaster"><strong>Coaster / Van</strong><span>Shared, comfy</span><small data-transport-label="coaster">Select destination first</small></button>
-              <button type="button" data-transport="bus"><strong>Bus</strong><span>Public transport</span><small data-transport-label="bus">Select destination first</small></button>
-              <button type="button" data-transport="owncar"><strong>Own Car</strong><span>Your own vehicle</span><small>Fuel cost calculator</small></button>
-            </div>
-            <div class="own-car-panel" id="own-car-panel" hidden>
-              <label>Fuel Type
-                <select id="fuel-type">
-                  <option value="">Select fuel type</option>
-                  <option value="Petrol">Petrol</option>
-                  <option value="Diesel">Diesel</option>
+          <section class="wizard-step active" data-wizard-step="1" aria-label="Step 1 Destination and dates">
+            <h3 class="wizard-title">Step 1 — Destination & Dates</h3>
+            <div class="planner-field-grid">
+              <label class="planner-field">Starting City
+                <select id="starting-city">
+                  <option value="">Select starting city</option>
+                  <option>Islamabad</option><option>Rawalpindi</option><option>Gilgit</option><option>Mansehra</option><option>Other</option>
                 </select>
               </label>
-              <label>Fuel Price (PKR per litre)
-                <input id="fuel-price" type="number" min="1" step="0.01" placeholder="Write fuel price">
+              <label class="planner-check"><input type="checkbox" id="flexible-dates"> My dates are flexible</label>
+              <label class="planner-field">Departure Date <small>Optional</small>
+                <input id="departure-date" type="date">
               </label>
-              <label>Car Average (km per litre)
-                <input id="car-average" type="number" min="1" step="0.1" placeholder="Write car average">
+              <label class="planner-field">Return Date <small>Optional</small>
+                <input id="return-date" type="date">
               </label>
-              <p class="own-car-note" id="own-car-note">Select destination, fuel type, and write fuel price and car average. Fuel cost will calculate automatically.</p>
             </div>
-          </fieldset>
+            <fieldset class="budget-fieldset">
+              <legend>Destination</legend>
+              <div class="destination-options">
+                <button type="button" data-budget-destination="hunza"><img loading="lazy" decoding="async" src="https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp" alt="Hunza Valley"><span><strong>Hunza</strong><small>Gilgit-Baltistan, Pakistan</small></span></button>
+                <button type="button" data-budget-destination="skardu"><img loading="lazy" decoding="async" src="https://www.soultrips.co/media/1553/shangrila-lower-kachura-lake.jpg" alt="Skardu"><span><strong>Skardu</strong><small>Baltistan, Pakistan</small></span></button>
+                <button type="button" data-budget-destination="naran"><img loading="lazy" decoding="async" src="https://marveloustourism.com/wp-content/uploads/2024/05/Lake-Saiful-Malok-Naran-by-Marvelous-Tourism-International-1.jpg" alt="Naran Kaghan"><span><strong>Naran Kaghan</strong><small>Khyber Pakhtunkhwa, Pakistan</small></span></button>
+              </div>
+            </fieldset>
+            <div class="budget-stepper">
+              <label for="budget-days">Number of Days</label>
+              <small>Total trip days — dates above can set this automatically</small>
+              <div><button type="button" data-stepper="days" data-change="-1" aria-label="Decrease days">−</button><input id="budget-days" type="number" min="1" max="30" value="3"><button type="button" data-stepper="days" data-change="1" aria-label="Increase days">+</button><span>days</span></div>
+            </div>
+          </section>
 
-          <button class="calculate-button" type="submit">Calculate Budget <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+          <section class="wizard-step" data-wizard-step="2" aria-label="Step 2 Travelers" hidden>
+            <h3 class="wizard-title">Step 2 — Travelers</h3>
+            <div class="budget-stepper">
+              <label for="budget-travelers">Travelers</label>
+              <small>Total people on this trip</small>
+              <div><button type="button" data-stepper="travelers" data-change="-1" aria-label="Decrease travelers">−</button><input id="budget-travelers" type="number" min="1" max="50" value="2"><button type="button" data-stepper="travelers" data-change="1" aria-label="Increase travelers">+</button><span>travelers</span></div>
+            </div>
+            <div class="planner-field-grid">
+              <label class="planner-field">Adults <input id="adults-count" type="number" min="1" max="50" value="2"></label>
+              <label class="planner-field">Children <input id="children-count" type="number" min="0" max="50" value="0"></label>
+              <label class="planner-field">Rooms <small>Leave empty for auto</small><input id="rooms-count" type="number" min="1" max="25" placeholder="Auto"></label>
+              <label class="planner-field">Special Requirements <small>Optional</small><input id="special-requirements" type="text" placeholder="e.g. ground floor room"></label>
+            </div>
+            <fieldset class="budget-fieldset">
+              <legend>Group Type</legend>
+              <div class="planner-chips" id="group-type-chips">
+                <button type="button" data-group-type="Family">Family</button>
+                <button type="button" data-group-type="Friends">Friends</button>
+                <button type="button" data-group-type="Solo">Solo</button>
+                <button type="button" data-group-type="Group">Group</button>
+              </div>
+            </fieldset>
+          </section>
+
+          <section class="wizard-step" data-wizard-step="3" aria-label="Step 3 Travel preferences" hidden>
+            <h3 class="wizard-title">Step 3 — Travel Preferences</h3>
+            <fieldset class="budget-fieldset">
+              <legend>Trip Style</legend>
+              <div class="planner-chips" id="trip-style-chips">
+                <button type="button" data-trip-style="budget">Budget</button>
+                <button type="button" data-trip-style="standard">Standard</button>
+                <button type="button" data-trip-style="premium">Premium</button>
+                <button type="button" data-trip-style="luxury">Luxury</button>
+              </div>
+            </fieldset>
+            <fieldset class="budget-fieldset">
+              <legend>Hotel Tier <small>Per night, per room — estimated</small></legend>
+              <div class="option-grid three">
+                <button type="button" data-hotel-tier="budget"><strong>Budget</strong><span>Clean & comfy</span><small data-rate-label="budget">Select destination first</small></button>
+                <button type="button" data-hotel-tier="standard"><strong>Standard</strong><span>Comfortable stay</span><small data-rate-label="standard">Select destination first</small></button>
+                <button type="button" data-hotel-tier="luxury"><strong>Luxury</strong><span>Premium stays</span><small data-rate-label="luxury">Select destination first</small></button>
+              </div>
+            </fieldset>
+            <fieldset class="budget-fieldset">
+              <legend>Interests <small>Choose any</small></legend>
+              <div class="planner-chips" id="interest-chips">
+                <button type="button" data-interest="Adventure">Adventure</button>
+                <button type="button" data-interest="Nature">Nature</button>
+                <button type="button" data-interest="Historical">Historical</button>
+                <button type="button" data-interest="Family-friendly">Family-friendly</button>
+              </div>
+            </fieldset>
+          </section>
+
+          <section class="wizard-step" data-wizard-step="4" aria-label="Step 4 Budget preferences" hidden>
+            <h3 class="wizard-title">Step 4 — Budget Preferences</h3>
+            <div class="planner-field-grid">
+              <label class="planner-field">Total Budget (PKR) <small>Optional</small><input id="total-budget-input" type="number" min="0" step="1000" placeholder="e.g. 150000"></label>
+              <label class="planner-field">Per-Person Budget (PKR) <small>Optional</small><input id="per-person-budget-input" type="number" min="0" step="1000" placeholder="e.g. 75000"></label>
+            </div>
+            <p class="planner-note">Currency: PKR. All prices are estimated sample rates — confirm final rates on WhatsApp.</p>
+            <fieldset class="budget-fieldset">
+              <legend>Include in Estimate</legend>
+              <div class="category-toggles">
+                <label><input type="checkbox" data-category-toggle="hotel" checked> Hotel</label>
+                <label><input type="checkbox" data-category-toggle="transport" checked> Transport</label>
+                <label><input type="checkbox" data-category-toggle="food" checked> Food</label>
+                <label><input type="checkbox" data-category-toggle="activities" checked> Activities</label>
+              </div>
+            </fieldset>
+            <p class="budget-fit" id="budget-fit">Add a total or per-person budget to see how your plan fits.</p>
+          </section>
+
+          <section class="wizard-step" data-wizard-step="5" aria-label="Step 5 Transportation" hidden>
+            <h3 class="wizard-title">Step 5 — Transportation</h3>
+            <fieldset class="budget-fieldset">
+              <legend>Transport <small>Round trip estimate</small></legend>
+              <div class="option-grid four">
+                <button type="button" data-transport="private"><strong>Private Car</strong><span>With driver</span><small data-transport-label="private">Select destination first</small></button>
+                <button type="button" data-transport="coaster"><strong>Coaster / Van</strong><span>Shared, comfy</span><small data-transport-label="coaster">Select destination first</small></button>
+                <button type="button" data-transport="bus"><strong>Bus</strong><span>Public transport</span><small data-transport-label="bus">Select destination first</small></button>
+                <button type="button" data-transport="owncar"><strong>Own Car</strong><span>Your own vehicle</span><small>Fuel cost calculator</small></button>
+              </div>
+              <div class="own-car-panel" id="own-car-panel" hidden>
+                <label>Fuel Type
+                  <select id="fuel-type">
+                    <option value="">Select fuel type</option>
+                    <option value="Petrol">Petrol</option>
+                    <option value="Diesel">Diesel</option>
+                  </select>
+                </label>
+                <label>Fuel Price (PKR per litre)
+                  <input id="fuel-price" type="number" min="1" step="0.01" placeholder="Write fuel price">
+                </label>
+                <label>Car Average (km per litre)
+                  <input id="car-average" type="number" min="1" step="0.1" placeholder="Write car average">
+                </label>
+                <p class="own-car-note" id="own-car-note">Select destination, fuel type, and write fuel price and car average. Fuel cost will calculate automatically.</p>
+              </div>
+            </fieldset>
+          </section>
+
+          <div class="wizard-nav">
+            <button type="button" class="wizard-back" id="wizard-back" disabled>← Back</button>
+            <button type="button" class="wizard-next" id="wizard-next">Next →</button>
+            <button class="calculate-button wizard-calculate" type="submit" id="wizard-calculate" hidden>Calculate Budget <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+          </div>
           <p class="budget-free-note">Free estimate • No sign-up needed</p>
-          <p class="budget-message" id="budget-message" role="status">Select a destination, hotel tier and transport — your budget will calculate live.</p>
+          <p class="budget-message" id="budget-message" role="status">Start with your destination — your budget, comparison and itinerary will build live.</p>
         </form>
 
         <aside class="budget-result-card" aria-live="polite">
           <div class="budget-card-head">
             <div><h2>Cost Breakdown</h2><p id="breakdown-subtitle">Select your trip options</p></div>
             <span class="estimated-badge">Estimated</span>
+          </div>
+
+          
+          <div class="trip-summary-live" aria-label="Live trip summary">
+            <h3>Your Trip Summary</h3>
+            <ul id="trip-summary-list"><li>Select a destination to start your plan.</li></ul>
+            <div class="planner-road" id="planner-road">
+              <span id="planner-road-icon" aria-hidden="true"></span>
+              <div><strong id="planner-road-title">Road status</strong><small id="planner-road-updated">Select a destination to see its road status with your budget.</small></div>
+            </div>
           </div>
 
           <div class="breakdown-list">
@@ -236,6 +336,29 @@
           </div>
           <p class="budget-disclaimer">Prices are sample average rates. Final costs may vary by season, availability and route.</p>
         </aside>
+      </div>
+
+      
+      <div class="container planner-extra">
+        <section class="planner-panel" aria-label="Budget comparison">
+          <div class="planner-panel-head">
+            <div><h2>Budget, Standard or Premium?</h2><p>Compare three estimated plans side by side for your selected destination, days and travelers.</p></div>
+            <span class="estimated-badge">Estimated rates</span>
+          </div>
+          <div class="scenario-grid" id="scenario-grid">
+            <p class="planner-empty">Select a destination first — Budget, Standard and Premium plans will appear here.</p>
+          </div>
+        </section>
+
+        <section class="planner-panel" aria-label="Daily itinerary builder">
+          <div class="planner-panel-head">
+            <div><h2>Daily Itinerary Builder</h2><p>Auto-generated from your destination and days. Edit any activity, delete it, or add your own.</p></div>
+            <button type="button" class="itinerary-regenerate" id="itinerary-regenerate">Regenerate</button>
+          </div>
+          <div class="itinerary-list" id="itinerary-list">
+            <p class="planner-empty">Select a destination and days — your day-by-day itinerary will appear here.</p>
+          </div>
+        </section>
       </div>
 
       <div class="container budget-tips">
@@ -305,6 +428,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270101-13"></script>
+  <script defer src="assets/js/script.js?v=20270101-14"></script>
 </body>
 </html>
