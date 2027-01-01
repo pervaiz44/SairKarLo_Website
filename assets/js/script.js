@@ -1,3 +1,59 @@
+
+/* ---- Professional small details: toast, button loading, friendly errors ---- */
+function showToast(message, type = "success") {
+  let toast = document.querySelector(".site-toast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.className = "site-toast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.className = `site-toast show ${type}`;
+  window.clearTimeout(toast._timer);
+  toast._timer = window.setTimeout(() => toast.classList.remove("show"), 3600);
+}
+function setButtonLoading(button, loading, label) {
+  if (!button) return;
+  if (loading) {
+    if (!button.dataset.originalHtml) button.dataset.originalHtml = button.innerHTML;
+    button.disabled = true;
+    button.classList.add("is-loading");
+    button.setAttribute("aria-busy", "true");
+    button.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span>${label || "Please wait..."}`;
+  } else {
+    button.disabled = false;
+    button.classList.remove("is-loading");
+    button.removeAttribute("aria-busy");
+    if (button.dataset.originalHtml) button.innerHTML = button.dataset.originalHtml;
+  }
+}
+function friendlyError(error, fallback = "Something went wrong. Please try again.") {
+  const text = String(error?.message || error || "");
+  if (/failed to fetch|network|load failed/i.test(text)) return "Could not connect. Please check your internet and try again.";
+  if (/401|unauthori[sz]ed|invalid credentials/i.test(text)) return "Email or password is incorrect. Please check and try again.";
+  if (/409|already exists|already registered/i.test(text)) return "An account with this email already exists. Please login instead.";
+  if (/429|too many/i.test(text)) return "Too many tries. Please wait a little and try again.";
+  if (/^\d{3}\b|error \d+/i.test(text) || text.length > 180) return fallback;
+  return text || fallback;
+}
+function trafficLightMarkup(state = "unknown") {
+  return `<svg class="traffic-light" data-road-state="${state}" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="1.5" width="10" height="21" rx="3"/><circle class="tl-red" cx="12" cy="6" r="2"/><circle class="tl-amber" cx="12" cy="12" r="2"/><circle class="tl-green" cx="12" cy="18" r="2"/></svg>`;
+}
+function formatUpdatedDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+function markApiLoading(element) {
+  if (!element) return;
+  element.classList.add("api-loading");
+  element.setAttribute("aria-busy", "true");
+  window.setTimeout(() => { element.classList.remove("api-loading"); element.removeAttribute("aria-busy"); }, 1600);
+}
+
 function starMarkup(rating) {
   const filled = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
   return "★".repeat(filled) + (filled < 5 ? `<span class="star-empty">${"☆".repeat(5 - filled)}</span>` : "");
@@ -133,7 +189,7 @@ const destinationData = {
     image: "https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp",
     lat: 36.3167,
     lon: 74.65,
-    roadTitle: "Karakoram Highway",
+    roadTitle: "Karakoram Highway", roadStatus: "open", roadUpdatedAt: null,
     roadText: "Confirm the latest KKH update before departure. Mountain weather can change road conditions quickly.",
     about: "Hunza Valley is a breathtaking mountain valley in Gilgit-Baltistan, surrounded by Rakaposhi, Ultar Sar and the Passu Cones. Famous for Attabad Lake, ancient forts, apricot orchards and warm local hospitality, it is a perfect blend of natural beauty, culture and adventure along the legendary Karakoram Highway.",
     tags: ["Apricot Orchards", "Scenic Views", "Karakoram Peaks", "Warm Hospitality"],
@@ -169,7 +225,7 @@ const destinationData = {
     image: "https://www.soultrips.co/media/1553/shangrila-lower-kachura-lake.jpg",
     lat: 35.2971,
     lon: 75.6333,
-    roadTitle: "Skardu Road",
+    roadTitle: "Skardu Road", roadStatus: "open", roadUpdatedAt: null,
     roadText: "Confirm the latest Skardu Road and flight status before departure, especially after rain or snowfall.",
     about: "Skardu is the gateway to some of the world's highest mountains, known for Shangrila Lake, Deosai Plains, the cold desert and dramatic Karakoram landscapes. It is ideal for travellers who want lakes, wide valleys, local culture and unforgettable mountain views in one journey.",
     tags: ["Shangrila Lake", "Deosai Plains", "Cold Desert", "Karakoram Views"],
@@ -205,7 +261,7 @@ const destinationData = {
     image: "https://marveloustourism.com/wp-content/uploads/2024/05/Lake-Saiful-Malok-Naran-by-Marvelous-Tourism-International-1.jpg",
     lat: 34.9,
     lon: 73.65,
-    roadTitle: "Naran–Babusar Road",
+    roadTitle: "Naran–Babusar Road", roadStatus: "seasonal", roadUpdatedAt: null,
     roadText: "Confirm the latest Naran and Babusar Top road update before departure. Snow can close high sections in winter.",
     about: "Naran Kaghan is a green mountain valley famous for Saiful Muluk Lake, Lulusar Lake, Babusar Top and the Kunhar River. It is one of Pakistan's most loved family destinations, offering cool weather, pine forests, waterfalls and scenic roads through the Kaghan Valley.",
     tags: ["Saiful Muluk Lake", "Babusar Top", "Kunhar River", "Pine Forests"],
@@ -301,6 +357,10 @@ function renderDestination(key) {
   setText("detail-travellers", destination.travellers);
   setText("road-title", destination.roadTitle);
   setText("road-text", destination.roadText);
+  const traffic = document.getElementById("road-traffic");
+  if (traffic) traffic.innerHTML = trafficLightMarkup(destination.roadStatus || "unknown");
+  const updatedLabel = formatUpdatedDate(destination.roadUpdatedAt);
+  setText("road-updated", updatedLabel ? `Updated: ${updatedLabel} • Confirm on WhatsApp` : "Updated: confirm on WhatsApp before travel");
   setText("about-title", `About ${destination.shortName}`);
   setText("detail-about", destination.about);
   setText("places-title", `Top Places in ${destination.shortName}`);
@@ -1071,6 +1131,11 @@ if (blogGrid) {
   });
 
   searchInput.addEventListener("input", filterArticles);
+  document.getElementById("clear-blog-search")?.addEventListener("click", () => {
+    searchInput.value = ""; activeFilter = "all";
+    document.querySelectorAll("[data-blog-filter]").forEach((b) => b.classList.toggle("active", b.dataset.blogFilter === "all"));
+    filterArticles();
+  });
   document.querySelectorAll("[data-read-article]").forEach((button) => {
     button.addEventListener("click", () => openArticle(button.dataset.readArticle));
   });
@@ -1088,6 +1153,7 @@ if (blogGrid) {
     }
   });
 
+  blogGrid.removeAttribute("aria-busy");
   filterArticles();
 }
 
@@ -1107,7 +1173,11 @@ if (contactForm) {
       `Subject: ${subject}`,
       `Message: ${message}`,
     ].join("\n");
+    const submitBtn = contactForm.querySelector('[type="submit"]');
+    setButtonLoading(submitBtn, true, "Opening WhatsApp...");
     window.open(`https://wa.me/923404762507?text=${encodeURIComponent(whatsappMessage)}`, "_blank", "noopener,noreferrer");
+    showToast("Opening WhatsApp with your message ready to send.");
+    window.setTimeout(() => setButtonLoading(submitBtn, false), 900);
   });
 }
 
@@ -1136,6 +1206,7 @@ function formatPKR(amount) {
 async function syncHotelsFromApi() {
   const grid = document.getElementById("hotel-grid");
   if (!grid) return;
+  markApiLoading(grid);
   const hotels = await fetchFromApi("/hotels");
   if (!hotels || hotels.length === 0) return;
 
@@ -1173,6 +1244,7 @@ async function syncHotelsFromApi() {
 async function syncCarsFromApi() {
   const grid = document.getElementById("car-grid");
   if (!grid) return;
+  markApiLoading(grid);
   const cars = await fetchFromApi("/cars");
   if (!cars || cars.length === 0) return;
 
@@ -1200,17 +1272,22 @@ async function syncCarsFromApi() {
 }
 
 async function syncRoadStatusFromApi() {
-  const roadTitle = document.getElementById("road-title");
-  if (!roadTitle || typeof destinationData === "undefined") return;
+  if (typeof destinationData === "undefined") return;
   const statuses = await fetchFromApi("/road-status");
   if (!statuses || statuses.length === 0) return;
 
   statuses.forEach((item) => {
     if (destinationData[item.slug]) {
       destinationData[item.slug].roadStatus = item.roadStatus;
+      if (item.updatedAt) destinationData[item.slug].roadUpdatedAt = item.updatedAt;
       if (item.imageUrl) destinationData[item.slug].image = item.imageUrl;
       if (item.roadNote) destinationData[item.slug].roadText = item.roadNote;
     }
+  });
+  document.querySelectorAll("[data-road-badge]").forEach((badge) => {
+    const item = statuses.find((entry) => entry.slug === badge.dataset.roadBadge);
+    const icon = badge.querySelector(".traffic-light");
+    if (item && icon) icon.dataset.roadState = item.roadStatus || "unknown";
   });
   if (typeof renderDestination === "function" && currentDestinationKey) {
     renderDestination(currentDestinationKey);
@@ -1226,6 +1303,7 @@ syncBlogImagesFromApi();
 async function syncBlogImagesFromApi() {
   const cards = document.querySelectorAll("[data-article-card]");
   if (!cards.length) return;
+  markApiLoading(document.getElementById("blog-grid"));
   const posts = await fetchFromApi("/blog");
   if (!posts || !posts.length) return;
   cards.forEach((card) => {
@@ -1354,6 +1432,8 @@ async function syncBlogImagesFromApi() {
       result.textContent = "Online booking will start soon. Please book on WhatsApp for now.";
       return;
     }
+    const submitBtn = event.target.querySelector('[type="submit"]');
+    setButtonLoading(submitBtn, true, "Sending booking...");
     try {
       const response = await fetch(`${apiUrl}/bookings`, {
         method: "POST",
@@ -1363,9 +1443,12 @@ async function syncBlogImagesFromApi() {
       const saved = await response.json();
       if (!response.ok) throw new Error(saved.message || "Booking failed");
       result.textContent = `Booking request received. Your booking code is ${saved.data.bookingCode}. We will confirm on WhatsApp.`;
+      showToast("Booking request sent successfully.");
       event.target.reset();
     } catch (error) {
-      result.textContent = "Could not send booking right now. Please book on WhatsApp.";
+      result.textContent = friendlyError(error, "Could not send booking right now. Please book on WhatsApp.");
+    } finally {
+      setButtonLoading(submitBtn, false);
     }
   });
 })();
@@ -1426,6 +1509,8 @@ async function syncBlogImagesFromApi() {
         return;
       }
       message.textContent = "Please wait...";
+      const submitBtn = form.querySelector('[type="submit"]');
+      setButtonLoading(submitBtn, true, path.includes("signup") ? "Creating account..." : "Logging in...");
       try {
         const response = await fetch(`${apiUrl}${path}`, {
           method: "POST",
@@ -1438,9 +1523,11 @@ async function syncBlogImagesFromApi() {
         localStorage.setItem("sairkarloUser", JSON.stringify(result.data));
         message.className = "auth-message success";
         message.textContent = "Success! Redirecting to your dashboard...";
+        showToast(path.includes("signup") ? "Account created successfully." : "Welcome back!");
         window.location.href = "dashboard.html";
       } catch (error) {
-        message.textContent = error.message || "Could not connect. Please check your internet and try again.";
+        message.textContent = friendlyError(error);
+        setButtonLoading(submitBtn, false);
       }
     });
   }
@@ -1484,7 +1571,7 @@ async function syncBlogImagesFromApi() {
           ${booking.message ? `<p>${booking.message}</p>` : ""}
         </article>`).join("");
     } catch (error) {
-      message.textContent = error.message || "Could not load your bookings right now.";
+      message.textContent = friendlyError(error, "Could not load your bookings right now. Please refresh the page.");
     }
   }
   loadMyBookings();
@@ -1537,6 +1624,8 @@ async function syncBlogImagesFromApi() {
       if (!selectedRating) { message.textContent = "Please select a star rating."; return; }
       if (text.length < 5) { message.textContent = "Please write at least 5 characters of feedback."; return; }
       message.textContent = "Sending...";
+      const submitBtn = feedbackForm.querySelector('[type="submit"]');
+      setButtonLoading(submitBtn, true, "Sending feedback...");
       try {
         const response = await fetch(`${apiUrl}/feedback`, {
           method: "POST",
@@ -1550,8 +1639,11 @@ async function syncBlogImagesFromApi() {
         feedbackForm.reset();
         selectedRating = 0;
         paintStars();
+        showToast("Thank you! Your feedback was sent for approval.");
       } catch (error) {
-        message.textContent = error.message || "Could not connect. Please check your internet and try again.";
+        message.textContent = friendlyError(error);
+      } finally {
+        setButtonLoading(submitBtn, false);
       }
     });
 
@@ -1562,8 +1654,10 @@ async function syncBlogImagesFromApi() {
         const response = await fetch(`${apiUrl}/feedback`);
         const result = await response.json();
         if (!response.ok) throw new Error(result.message || "Could not load feedback");
+        grid.removeAttribute("aria-busy");
         if (!result.data.length) {
-          listMessage.textContent = "No approved feedback yet. Be the first to share your experience above.";
+          listMessage.textContent = "";
+          grid.innerHTML = `<div class="empty-state feedback-empty"><span class="empty-icon" aria-hidden="true"><svg class="icon icon-lg"><use href="#icon-heart"></use></svg></span><h3>No feedback yet</h3><p>Be the first traveller to share your experience above.</p></div>`;
           return;
         }
         listMessage.textContent = "";
@@ -1575,6 +1669,7 @@ async function syncBlogImagesFromApi() {
             ${item.createdAt ? `<small>${new Date(item.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</small>` : ""}
           </article>`).join("");
       } catch {
+        grid.removeAttribute("aria-busy");
         listMessage.textContent = "Feedback could not be loaded right now. Please refresh the page.";
       }
     })();
@@ -1593,6 +1688,8 @@ async function syncBlogImagesFromApi() {
         message.textContent = "Please enter a valid email address."; return;
       }
       message.textContent = "Sending code...";
+      const submitBtn = forgotForm.querySelector('[type="submit"]');
+      setButtonLoading(submitBtn, true, "Sending code...");
       try {
         const response = await fetch(`${apiUrl}/auth/forgot-password`, {
           method: "POST",
@@ -1606,8 +1703,11 @@ async function syncBlogImagesFromApi() {
         forgotForm.hidden = true;
         resetForm.hidden = false;
         document.getElementById("reset-code").focus();
+        showToast("Reset code request sent.");
       } catch (error) {
-        message.textContent = error.message || "Could not connect. Please check your internet and try again.";
+        message.textContent = friendlyError(error);
+      } finally {
+        setButtonLoading(submitBtn, false);
       }
     });
 
@@ -1628,6 +1728,8 @@ async function syncBlogImagesFromApi() {
         message.textContent = "Password must be at least 8 characters with uppercase, lowercase, a number and a special character (like @ # $ %)."; return;
       }
       message.textContent = "Updating password...";
+      const submitBtn = resetForm.querySelector('[type="submit"]');
+      setButtonLoading(submitBtn, true, "Updating password...");
       try {
         const response = await fetch(`${apiUrl}/auth/reset-password`, {
           method: "POST",
@@ -1638,9 +1740,11 @@ async function syncBlogImagesFromApi() {
         if (!response.ok) throw new Error(result.message || "Could not reset password. Please try again.");
         message.className = "auth-message success";
         message.textContent = "Password updated! Redirecting to login...";
+        showToast("Password updated successfully.");
         setTimeout(() => { window.location.href = "login.html"; }, 1200);
       } catch (error) {
-        message.textContent = error.message || "Could not connect. Please check your internet and try again.";
+        message.textContent = friendlyError(error);
+        setButtonLoading(submitBtn, false);
       }
     });
   }
@@ -1961,7 +2065,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
     q=(q||"").trim(); if(!q) return;
     add(q,"user"); history.push({role:"user",text:q});
     var typing=add("","bot typing");
-    var btn=form.querySelector(".ai-send"); btn.disabled=true;
+    var btn=form.querySelector(".ai-send"); btn.disabled=true; btn.classList.add("is-loading");
     fetch(SAIRKARLO_API_URL+"/ai/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:q,history:history.slice(-7,-1)})})
       .then(function(r){return r.json();})
       .then(function(j){
@@ -1970,7 +2074,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
         add(reply,"bot",j.cards); history.push({role:"assistant",text:reply});
       })
       .catch(function(){ typing.remove(); add("I could not connect right now. Please try again, or WhatsApp us on 0340 4762507.","bot"); })
-      .finally(function(){ btn.disabled=false; input.focus(); });
+      .finally(function(){ btn.disabled=false; btn.classList.remove("is-loading"); input.focus(); });
   }
   form.addEventListener("submit",function(e){ e.preventDefault(); var q=input.value; input.value=""; ask(q); });
   document.querySelectorAll("[data-ai-q]").forEach(function(b){ b.addEventListener("click",function(){ ask(b.getAttribute("data-ai-q")); }); });
@@ -2136,7 +2240,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   function bookingCard(b){
     return `<article class="dash-card"><div class="dash-card-top"><span class="dash-type">${esc(b.bookingType||"booking")}</span><span class="dash-status ${statusClass(b.status)}">${esc(b.status||"pending")}</span></div><h3>${esc(b.itemName||"SairKarLo Booking")}</h3><p><strong>Code:</strong> ${esc(b.bookingCode||"-")}</p>${b.destination?`<p><strong>Destination:</strong> ${esc(b.destination)}</p>`:""}${b.travelDate?`<p><strong>Travel Date:</strong> ${esc(String(b.travelDate).slice(0,10))}</p>`:""}<p><strong>Guests:</strong> ${esc(b.guests||1)}</p>${b.message?`<p>${esc(b.message)}</p>`:""}</article>`;
   }
-  const emptyBookings=`<div class="dash-empty"><h3>No bookings yet</h3><p>Explore hotels and cars to make your first booking.</p><a class="btn btn-green" href="hotels.html">Explore Hotels</a></div>`;
+  const emptyBookings=`<div class="dash-empty empty-state"><span class="empty-icon" aria-hidden="true"><svg class="icon icon-lg"><use href="#icon-calendar"></use></svg></span><h3>No bookings yet</h3><p>Explore hotels and cars to make your first booking.</p><a class="btn btn-green" href="hotels.html">Explore Hotels</a></div>`;
   async function loadBookings(){
     try{
       const r=await fetch(`${apiUrl}/auth/my-bookings`,{headers:{Authorization:`Bearer ${token}`}});
@@ -2146,10 +2250,15 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
       countUp(document.getElementById("stat-pending"),list.filter(b=>["pending","confirmed"].includes(String(b.status).toLowerCase())&&String(b.travelDate||"9999")>=new Date().toISOString().slice(0,10)).length||list.filter(b=>String(b.status).toLowerCase()==="pending").length);
       countUp(document.getElementById("stat-confirmed"),list.filter(b=>String(b.status).toLowerCase()==="confirmed").length);
       document.getElementById("dash-bookings-msg").textContent=list.length?list.length+" booking(s) found.":"";
+      document.getElementById("dash-bookings").removeAttribute("aria-busy");
+      document.getElementById("dash-recent").removeAttribute("aria-busy");
       document.getElementById("dash-bookings").innerHTML=list.length?list.map(bookingCard).join(""):emptyBookings;
       document.getElementById("dash-recent").innerHTML=list.length?list.slice(0,3).map(bookingCard).join(""):emptyBookings;
     }catch(e){
-      document.getElementById("dash-bookings-msg").textContent=e.message||"Could not load bookings right now.";
+      document.getElementById("dash-bookings-msg").textContent=friendlyError(e,"Could not load bookings right now. Please refresh the page.");
+      document.getElementById("dash-bookings").removeAttribute("aria-busy");
+      document.getElementById("dash-recent").removeAttribute("aria-busy");
+      document.getElementById("dash-bookings").innerHTML=emptyBookings;
       document.getElementById("dash-recent").innerHTML=emptyBookings;
     }
   }
@@ -2170,21 +2279,21 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
     }catch{}
   }
   document.getElementById("dash-profile-form").addEventListener("submit",async e=>{
-    e.preventDefault();const msg=document.getElementById("dash-profile-msg");msg.className="auth-message";msg.textContent="Saving...";
+    e.preventDefault();const msg=document.getElementById("dash-profile-msg");msg.className="auth-message";msg.textContent="Saving...";const btn=e.target.querySelector('[type="submit"]');setButtonLoading(btn,true,"Saving profile...");
     try{const r=await fetch(`${apiUrl}/auth/profile`,{method:"PUT",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},
       body:JSON.stringify({name:document.getElementById("dash-name").value.trim(),phone:document.getElementById("dash-phone").value.trim()})});
       const j=await r.json();if(!r.ok)throw new Error(j.message||"Could not save profile");
       user=j.data;localStorage.setItem("sairkarloUser",JSON.stringify(user));paintUser();
-      msg.className="auth-message success";msg.textContent="Profile saved successfully.";
-    }catch(err){msg.textContent=err.message}
+      msg.className="auth-message success";msg.textContent="Profile saved successfully.";showToast("Profile saved successfully.");
+    }catch(err){msg.textContent=friendlyError(err,"Could not save your profile. Please try again.")}finally{setButtonLoading(btn,false)}
   });
   document.getElementById("dash-password-form").addEventListener("submit",async e=>{
-    e.preventDefault();const msg=document.getElementById("dash-password-msg");msg.className="auth-message";msg.textContent="Please wait...";
+    e.preventDefault();const msg=document.getElementById("dash-password-msg");msg.className="auth-message";msg.textContent="Please wait...";const btn=e.target.querySelector('[type="submit"]');setButtonLoading(btn,true,"Changing password...");
     try{const r=await fetch(`${apiUrl}/auth/change-password`,{method:"PUT",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},
       body:JSON.stringify({currentPassword:document.getElementById("dash-current-password").value,newPassword:document.getElementById("dash-new-password").value})});
       const j=await r.json();if(!r.ok)throw new Error(j.message||"Could not change password");
-      e.target.reset();msg.className="auth-message success";msg.textContent="Password changed successfully.";
-    }catch(err){msg.textContent=err.message}
+      e.target.reset();msg.className="auth-message success";msg.textContent="Password changed successfully.";showToast("Password changed successfully.");
+    }catch(err){msg.textContent=friendlyError(err,"Could not change your password. Please try again.")}finally{setButtonLoading(btn,false)}
   });
   loadMe();loadBookings();renderSaved();
 })();

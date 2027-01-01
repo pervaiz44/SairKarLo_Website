@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://sairkarlo-api.vercel.app" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270101-7">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270101-8">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -134,7 +134,7 @@
               <p>Attabad Lake, Baltit Fort, Passu Cones and unforgettable Karakoram views.</p>
               <div class="choice-meta"><span>Best for 3–5 days</span><strong>PKR 12,500 <small>/ person</small></strong></div>
               <div class="choice-actions">
-                <button class="choice-button road-button" type="button" data-destination="hunza" data-panel="road"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-mountain"></use></svg> Road Status</button>
+                <button class="choice-button road-button" type="button" data-destination="hunza" data-panel="road"><svg class="traffic-light" data-road-state="unknown" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="1.5" width="10" height="21" rx="3"/><circle class="tl-red" cx="12" cy="6" r="2"/><circle class="tl-amber" cx="12" cy="12" r="2"/><circle class="tl-green" cx="12" cy="18" r="2"/></svg> Road Status</button>
                 <button class="choice-button guide-button" type="button" data-destination="hunza" data-panel="guide"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-compass"></use></svg> Tour Guide</button>
               </div>
               <button class="explore-destination" type="button" data-destination="hunza">Explore Hunza <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
@@ -153,7 +153,7 @@
               <p>Shangrila Lake, Deosai Plains, cold desert views and mighty Karakoram peaks.</p>
               <div class="choice-meta"><span>Best for 4–6 days</span><strong>PKR 14,999 <small>/ person</small></strong></div>
               <div class="choice-actions">
-                <button class="choice-button road-button" type="button" data-destination="skardu" data-panel="road"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-mountain"></use></svg> Road Status</button>
+                <button class="choice-button road-button" type="button" data-destination="skardu" data-panel="road"><svg class="traffic-light" data-road-state="unknown" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="1.5" width="10" height="21" rx="3"/><circle class="tl-red" cx="12" cy="6" r="2"/><circle class="tl-amber" cx="12" cy="12" r="2"/><circle class="tl-green" cx="12" cy="18" r="2"/></svg> Road Status</button>
                 <button class="choice-button guide-button" type="button" data-destination="skardu" data-panel="guide"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-compass"></use></svg> Tour Guide</button>
               </div>
               <button class="explore-destination" type="button" data-destination="skardu">Explore Skardu <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
@@ -172,7 +172,7 @@
               <p>Saiful Muluk Lake, Babusar Top, Lulusar Lake and green Kaghan Valley roads.</p>
               <div class="choice-meta"><span>Best for 2–4 days</span><strong>PKR 9,999 <small>/ person</small></strong></div>
               <div class="choice-actions">
-                <button class="choice-button road-button" type="button" data-destination="naran" data-panel="road"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-mountain"></use></svg> Road Status</button>
+                <button class="choice-button road-button" type="button" data-destination="naran" data-panel="road"><svg class="traffic-light" data-road-state="unknown" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="1.5" width="10" height="21" rx="3"/><circle class="tl-red" cx="12" cy="6" r="2"/><circle class="tl-amber" cx="12" cy="12" r="2"/><circle class="tl-green" cx="12" cy="18" r="2"/></svg> Road Status</button>
                 <button class="choice-button guide-button" type="button" data-destination="naran" data-panel="guide"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-compass"></use></svg> Tour Guide</button>
               </div>
               <button class="explore-destination" type="button" data-destination="naran">Explore Naran <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
@@ -215,9 +215,9 @@
             <small>Live weather by Open-Meteo</small>
           </aside>
           <aside class="road-card" id="road-panel">
-            <p class="road-status-title"><span class="status-dot"></span><strong id="road-title">Road Status</strong></p>
+            <p class="road-status-title"><span id="road-traffic"><svg class="traffic-light" data-road-state="unknown" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="1.5" width="10" height="21" rx="3"/><circle class="tl-red" cx="12" cy="6" r="2"/><circle class="tl-amber" cx="12" cy="12" r="2"/><circle class="tl-green" cx="12" cy="18" r="2"/></svg></span><strong id="road-title">Road Status</strong></p>
             <p id="road-text">Confirm the latest Karakoram Highway update before departure.</p>
-            <small id="road-updated">Manual update • Confirm on WhatsApp</small>
+            <small id="road-updated">Updated: confirm on WhatsApp before travel</small>
             <div class="road-card-actions">
               <button class="save-destination" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-heart"></use></svg> Save</button>
               <a id="road-whatsapp" href="https://wa.me/923404762507?text=Hello%2C%20please%20share%20the%20latest%20Hunza%20road%20status." target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Ask Update</a>
@@ -347,6 +347,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270101-7"></script>
+  <script defer src="assets/js/script.js?v=20270101-8"></script>
 </body>
 </html>

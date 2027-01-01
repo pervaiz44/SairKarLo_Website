@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://sairkarlo-api.vercel.app" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270101-7">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270101-8">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -116,15 +116,15 @@
           <a class="dash-action" href="https://wa.me/923404762507" target="_blank" rel="noopener"><strong>WhatsApp Support</strong><span>0340 4762507</span></a>
         </div>
         <h2 class="dash-h2">Recent Bookings</h2>
-        <div id="dash-recent" class="dash-grid"></div>
+        <div id="dash-recent" class="dash-grid" aria-busy="true"><article class="skeleton-card" aria-hidden="true"><div class="skeleton-line w60"></div><div class="skeleton-line"></div><div class="skeleton-line w40"></div></article><article class="skeleton-card" aria-hidden="true"><div class="skeleton-line w60"></div><div class="skeleton-line"></div><div class="skeleton-line w40"></div></article><article class="skeleton-card" aria-hidden="true"><div class="skeleton-line w60"></div><div class="skeleton-line"></div><div class="skeleton-line w40"></div></article></div>
       </div>
       <div class="dash-panel" data-dash-panel="bookings">
         <h1 class="dash-title">My Bookings</h1><p class="dash-sub" id="dash-bookings-msg">Loading your bookings...</p>
-        <div id="dash-bookings" class="dash-grid"></div>
+        <div id="dash-bookings" class="dash-grid" aria-busy="true"><article class="skeleton-card" aria-hidden="true"><div class="skeleton-line w60"></div><div class="skeleton-line"></div><div class="skeleton-line w40"></div></article><article class="skeleton-card" aria-hidden="true"><div class="skeleton-line w60"></div><div class="skeleton-line"></div><div class="skeleton-line w40"></div></article><article class="skeleton-card" aria-hidden="true"><div class="skeleton-line w60"></div><div class="skeleton-line"></div><div class="skeleton-line w40"></div></article></div>
       </div>
       <div class="dash-panel" data-dash-panel="saved">
         <h1 class="dash-title">My Saved</h1><p class="dash-sub">Hotels, cars and places you saved with the heart button.</p>
-        <div id="dash-saved-empty" class="dash-empty" hidden><h3>Nothing saved yet</h3><p>Tap the heart on any hotel, car or destination and it will appear here.</p><a class="btn btn-green" href="hotels.html">Explore Hotels</a></div>
+        <div id="dash-saved-empty" class="dash-empty empty-state" hidden><span class="empty-icon" aria-hidden="true"><svg class="icon icon-lg"><use href="#icon-heart"></use></svg></span><h3>Nothing saved yet</h3><p>Tap the heart on any hotel, car or destination and it will appear here.</p><a class="btn btn-green" href="hotels.html">Explore Hotels</a></div>
         <div id="dash-saved" class="dash-grid"></div>
       </div>
       <div class="dash-panel" data-dash-panel="profile">
@@ -203,6 +203,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270101-7"></script>
+  <script defer src="assets/js/script.js?v=20270101-8"></script>
 </body>
 </html>

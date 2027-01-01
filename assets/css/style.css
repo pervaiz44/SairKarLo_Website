@@ -383,3 +383,58 @@ html[data-theme="dark"] .dash-form input{background:#0b1220;border-color:#374151
 html[data-theme="dark"] .dash-menu-btn.active{background:linear-gradient(135deg,var(--green-600,#059669),var(--green-800,#065f46));color:#fff}
 html[data-theme="dark"] .dash-stat strong,html[data-theme="dark"] .dash-action strong{color:#34d399}
 html[data-theme="dark"] .dash-title,html[data-theme="dark"] .dash-h2{color:#f1f5f9}
+
+/* ---- Professional small details (1 Jan 2027) ---- */
+:root{--section-pad:clamp(48px,7vw,84px);--card-gap:clamp(16px,2.4vw,28px);--head-gap:clamp(22px,3vw,34px)}
+.section{padding:var(--section-pad) 0}
+.section-head{margin-bottom:var(--head-gap)}
+.card-grid,.hotel-grid,.car-grid,.blog-grid,.feedback-grid{gap:var(--card-gap)}
+/* Traffic light road-status icon */
+.traffic-light{width:15px;height:15px;flex:0 0 auto;vertical-align:-2px}
+.traffic-light rect{fill:#123c2e;stroke:rgba(255,255,255,.65);stroke-width:1}
+.traffic-light circle{stroke:none}
+.traffic-light .tl-red{fill:#ef4444}
+.traffic-light .tl-amber{fill:#f5b301}
+.traffic-light .tl-green{fill:#22c55e}
+.traffic-light[data-road-state="open"] .tl-red,.traffic-light[data-road-state="open"] .tl-amber{opacity:.22}
+.traffic-light[data-road-state="closed"] .tl-amber,.traffic-light[data-road-state="closed"] .tl-green{opacity:.22}
+.traffic-light[data-road-state="seasonal"] .tl-red,.traffic-light[data-road-state="seasonal"] .tl-green{opacity:.22}
+.road-card .traffic-light{width:20px;height:20px;vertical-align:-4px}
+.road-status-title{display:flex;align-items:center;gap:9px}
+/* Loading skeletons */
+.skeleton-card{border:1px solid var(--line);border-radius:var(--radius);background:var(--white);padding:16px;min-height:220px}
+.skeleton-media{height:150px;border-radius:12px;margin-bottom:16px}
+.skeleton-line{height:14px;border-radius:99px;margin:10px 0}
+.skeleton-line.w60{width:60%}.skeleton-line.w40{width:40%}
+.skeleton-media,.skeleton-line{background:linear-gradient(100deg,#e8efec 40%,#f6faf8 50%,#e8efec 60%);background-size:200% 100%;animation:skeletonShimmer 1.3s ease-in-out infinite}
+@keyframes skeletonShimmer{from{background-position:180% 0}to{background-position:-20% 0}}
+.api-loading{position:relative}
+.api-loading::after{content:"";position:absolute;inset:0;border-radius:var(--radius);pointer-events:none;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);background-size:220% 100%;animation:skeletonShimmer 1.2s ease-in-out infinite}
+/* Empty states */
+.empty-state{text-align:center;padding:clamp(28px,5vw,48px) 22px}
+.empty-state .empty-icon{width:64px;height:64px;margin:0 auto 16px;display:grid;place-items:center;border-radius:50%;color:var(--green-700);background:var(--green-50);border:1px solid var(--green-100)}
+.empty-state h3{margin:0 0 8px;font-family:var(--font-head)}
+.empty-state p{margin:0 auto 18px;max-width:420px;color:var(--muted)}
+.feedback-empty{grid-column:1/-1;border:1px dashed var(--line);border-radius:var(--radius);background:var(--white)}
+/* Button loading + toast */
+.btn-spinner{width:16px;height:16px;flex:0 0 auto;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;animation:btnSpin .7s linear infinite}
+@keyframes btnSpin{to{transform:rotate(360deg)}}
+button.is-loading{opacity:.85;cursor:wait;pointer-events:none}
+button:disabled{cursor:not-allowed}
+.site-toast{position:fixed;left:50%;bottom:24px;z-index:200;max-width:min(92vw,440px);padding:14px 20px;border-radius:14px;background:var(--green-900);color:#fff;font-weight:700;text-align:center;box-shadow:var(--shadow-md);opacity:0;visibility:hidden;transform:translate(-50%,16px);transition:.3s ease}
+.site-toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.site-toast.error{background:#991b1b}
+/* Consistent form messages */
+.auth-message{border-radius:12px}
+.auth-message:not(:empty){padding:10px 14px;background:#fef2f2;border:1px solid #fecaca}
+.auth-message.success:not(:empty){background:var(--green-50);border-color:var(--green-100)}
+/* Dark mode for new details */
+html[data-theme="dark"] .skeleton-card,html[data-theme="dark"] .feedback-empty{background:#12291f;border-color:#234636}
+html[data-theme="dark"] .skeleton-media,html[data-theme="dark"] .skeleton-line{background:linear-gradient(100deg,#1b3a2c 40%,#26503c 50%,#1b3a2c 60%);background-size:200% 100%}
+html[data-theme="dark"] .empty-state .empty-icon{background:#173527;border-color:#26503c;color:#7ee2b8}
+html[data-theme="dark"] .auth-message:not(:empty){background:#3a1717;border-color:#6b2424}
+html[data-theme="dark"] .auth-message.success:not(:empty){background:#123527;border-color:#26503c}
+@media (prefers-reduced-motion:reduce){
+  .skeleton-media,.skeleton-line,.api-loading::after,.btn-spinner{animation:none}
+  .site-toast{transition:none}
+}
