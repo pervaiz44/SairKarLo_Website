@@ -812,3 +812,11 @@ html[data-theme="dark"] .ai-struct-note{color:#a9c4b4}
 html[data-theme="dark"] .ai-action-btn{background:#12241e}
 html[data-theme="dark"] .ai-action-save{background:#0a7a4e}
 @media(prefers-reduced-motion:reduce){.ai-action-btn:hover{transform:none}}
+
+/* 404 page */
+.not-found-hero{padding:72px 0 84px}
+.not-found-code{margin:18px 0 0;font-family:var(--font-head);font-size:clamp(72px,14vw,128px);font-weight:800;line-height:1;letter-spacing:-2px;color:var(--yellow)}
+.not-found-hero h1{margin-top:6px}
+.not-found-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+@media (max-width:640px){.not-found-hero{padding:48px 0 60px}.not-found-actions .btn{flex:1 1 100%}}
+.not-found-hero .breadcrumb{align-items:center}

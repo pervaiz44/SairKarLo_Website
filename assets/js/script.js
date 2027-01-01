@@ -526,6 +526,8 @@ if (hotelGrid) {
   const priceRange = document.getElementById("price-range");
   const priceOutput = document.getElementById("price-output");
   const hotelSearch = document.getElementById("hotel-search");
+  const searchParam = new URLSearchParams(location.search).get("search");
+  if (searchParam && hotelSearch) { hotelSearch.value = searchParam; }
   const hotelSort = document.getElementById("hotel-sort");
   const hotelCount = document.getElementById("hotel-count");
   const noHotels = document.getElementById("no-hotels");
