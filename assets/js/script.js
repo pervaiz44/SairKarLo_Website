@@ -627,6 +627,128 @@ if (hotelGrid) {
     }
   });
 
+
+  /* ---- Hotels: hero search, compare, inquiry details (simple) ---- */
+  const INQUIRY_KEY = "sairkarloHotelInquiry";
+  const heroForm = document.getElementById("hotel-hero-search");
+  function getInquiry() { try { return JSON.parse(localStorage.getItem(INQUIRY_KEY) || "{}"); } catch { return {}; } }
+  function inquiryLines() {
+    const q = getInquiry(); const lines = [];
+    if (q.checkin) lines.push(`Check-in: ${q.checkin}`);
+    if (q.checkout) lines.push(`Check-out: ${q.checkout}`);
+    if (q.guests) lines.push(`Guests: ${q.guests}`);
+    if (q.rooms) lines.push(`Rooms: ${q.rooms}`);
+    return lines;
+  }
+  function updateHotelBookingLinks() {
+    hotelCards.forEach((card) => {
+      const link = card.querySelector(".whatsapp-button"); if (!link) return;
+      const name = card.querySelector("h3")?.textContent.trim() || "this hotel";
+      const loc = card.querySelector(".location")?.textContent.trim() || "";
+      const lines = [`Hello SairKarLo, I want to enquire about ${name}${loc ? " (" + loc + ")" : ""}.`, ...inquiryLines(),
+        "Please confirm availability and final rate. I understand this is an inquiry, not a confirmed booking until the hotel confirms."];
+      link.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+    });
+  }
+  if (heroForm) {
+    const q = getInquiry();
+    const dest = document.getElementById("hero-destination");
+    const ci = document.getElementById("hero-checkin");
+    const co = document.getElementById("hero-checkout");
+    const guests = document.getElementById("hero-guests");
+    const rooms = document.getElementById("hero-rooms");
+    const today = new Date(); const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split("T")[0];
+    ci.min = iso(today); co.min = iso(today);
+    if (q.destination) dest.value = q.destination;
+    if (q.checkin) ci.value = q.checkin;
+    if (q.checkout) co.value = q.checkout;
+    if (q.guests) guests.value = q.guests;
+    if (q.rooms) rooms.value = q.rooms;
+    ci.addEventListener("change", () => { if (ci.value) co.min = ci.value; });
+    heroForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (ci.value && co.value && co.value <= ci.value) { showToast("Check-out date must be after check-in date.", "error"); co.focus(); return; }
+      const data = { destination: dest.value, checkin: ci.value, checkout: co.value, guests: guests.value, rooms: rooms.value };
+      localStorage.setItem(INQUIRY_KEY, JSON.stringify(data));
+      document.querySelectorAll(".destination-filter").forEach((input) => { input.checked = !!dest.value && input.value === dest.value; });
+      applyHotelFilters(); updateActiveFilterCount(); updateHotelBookingLinks();
+      document.querySelector(".hotels-layout")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      showToast(dest.value ? "Showing stays for your destination. Dates added to booking inquiry." : "Dates and guests added to your booking inquiry.");
+    });
+    document.getElementById("hero-reset")?.addEventListener("click", () => {
+      localStorage.removeItem(INQUIRY_KEY);
+      dest.value = ""; ci.value = ""; co.value = ""; guests.value = 2; rooms.value = 1;
+      document.querySelectorAll(".destination-filter").forEach((input) => { input.checked = false; });
+      applyHotelFilters(); updateActiveFilterCount(); updateHotelBookingLinks();
+      showToast("Search cleared.");
+    });
+  }
+  updateHotelBookingLinks();
+
+  /* Compare: max 3, bar/modal hidden until used */
+  const compareSet = new Set();
+  const compareBar = document.createElement("div");
+  compareBar.className = "compare-bar"; compareBar.hidden = true;
+  compareBar.innerHTML = `<span class="compare-bar-text"></span><button type="button" class="btn btn-yellow compare-open">Compare Now</button><button type="button" class="compare-clear">Clear</button>`;
+  document.body.appendChild(compareBar);
+  const compareModal = document.createElement("div");
+  compareModal.className = "compare-modal"; compareModal.hidden = true;
+  compareModal.innerHTML = `<div class="compare-card" role="dialog" aria-modal="true" aria-label="Compare hotels"><button type="button" class="compare-close" aria-label="Close comparison">×</button><h3>Compare Hotels</h3><div class="compare-table-wrap"></div><p class="compare-note">Rates are per night. Guest reviews will show here when real reviews are available.</p></div>`;
+  document.body.appendChild(compareModal);
+
+  function hotelData(card) {
+    return {
+      name: card.querySelector("h3")?.textContent.trim() || "",
+      location: card.querySelector(".location")?.textContent.trim() || "",
+      price: Number(card.dataset.price) || 0,
+      amenities: Array.from(card.querySelectorAll(".amenities li")).map((li) => li.textContent.trim()).join(", "),
+      rating: card.querySelector(".hotel-rating-row")?.textContent.trim() || "Guest reviews coming soon",
+      img: card.querySelector("img")?.src || "",
+    };
+  }
+  function refreshCompareBar() {
+    const names = Array.from(compareSet).map((c) => hotelData(c).name);
+    compareBar.hidden = compareSet.size === 0;
+    compareBar.querySelector(".compare-bar-text").textContent = compareSet.size ? `${compareSet.size} selected: ${names.join(", ")}` : "";
+    compareBar.querySelector(".compare-open").disabled = compareSet.size < 2;
+    hotelCards.forEach((card) => {
+      const btn = card.querySelector(".compare-toggle"); if (!btn) return;
+      const on = compareSet.has(card);
+      btn.classList.toggle("active", on); btn.setAttribute("aria-pressed", String(on));
+      btn.textContent = on ? "✓ Comparing" : "+ Compare";
+    });
+  }
+  hotelCards.forEach((card) => {
+    const footer = card.querySelector(".hotel-listing-footer"); if (!footer) return;
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "compare-toggle"; btn.setAttribute("aria-pressed", "false");
+    btn.textContent = "+ Compare";
+    btn.addEventListener("click", () => {
+      if (compareSet.has(card)) compareSet.delete(card);
+      else if (compareSet.size >= 3) { showToast("You can compare up to 3 hotels. Remove one first.", "error"); return; }
+      else compareSet.add(card);
+      refreshCompareBar();
+    });
+    footer.appendChild(btn);
+  });
+  compareBar.querySelector(".compare-clear").addEventListener("click", () => { compareSet.clear(); refreshCompareBar(); });
+  compareBar.querySelector(".compare-open").addEventListener("click", () => {
+    const hotels = Array.from(compareSet).map(hotelData);
+    const row = (label, fn) => `<tr><th>${label}</th>${hotels.map((h) => `<td>${fn(h)}</td>`).join("")}</tr>`;
+    compareModal.querySelector(".compare-table-wrap").innerHTML =
+      `<table class="compare-table"><tr><th></th>${hotels.map((h) => `<td><img src="${h.img}" alt="${h.name}" loading="lazy"><strong>${h.name}</strong></td>`).join("")}</tr>` +
+      row("Price / night", (h) => `PKR ${h.price.toLocaleString("en-PK")}`) +
+      row("Location", (h) => h.location) +
+      row("Facilities", (h) => h.amenities) +
+      row("Reviews", (h) => h.rating) +
+      `</table>`;
+    compareModal.hidden = false; document.body.style.overflow = "hidden";
+  });
+  function closeCompare() { compareModal.hidden = true; document.body.style.overflow = ""; }
+  compareModal.querySelector(".compare-close").addEventListener("click", closeCompare);
+  compareModal.addEventListener("click", (e) => { if (e.target === compareModal) closeCompare(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !compareModal.hidden) closeCompare(); });
+
   updateActiveFilterCount();
   applyHotelFilters();
 }
@@ -2164,6 +2286,7 @@ async function syncBlogImagesFromApi() {
       <button class="booking-modal-close" type="button" aria-label="Close">×</button>
       <h3>Request Booking</h3>
       <p id="booking-item-name"></p>
+      <p class="booking-inquiry-note">This is a booking inquiry. It is not a confirmed booking until the hotel confirms availability.</p>
       <form id="booking-form">
         <label>Your Name <input name="customerName" required placeholder="Full name"></label>
         <label>Phone / WhatsApp <input name="phone" required placeholder="03xx xxxxxxx"></label>
@@ -2193,6 +2316,14 @@ async function syncBlogImagesFromApi() {
         if (savedUser.phone) form.elements.phone.value = savedUser.phone;
         if (savedUser.email && form.elements.email) form.elements.email.value = savedUser.email;
       }
+    } catch (error) {}
+    try {
+      const q = JSON.parse(localStorage.getItem("sairkarloHotelInquiry") || "{}");
+      const form = modal.querySelector("#booking-form");
+      if (q.checkin) form.elements.travelDate.value = q.checkin;
+      if (q.guests) form.elements.guests.value = q.guests;
+      const extra = [q.checkout ? `Check-out: ${q.checkout}` : "", q.rooms ? `Rooms: ${q.rooms}` : ""].filter(Boolean).join("\n");
+      if (extra && !form.elements.message.value.includes(extra)) form.elements.message.value = extra;
     } catch (error) {}
     modal.hidden = false;
     document.body.style.overflow = "hidden";

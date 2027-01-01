@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://sairkarlo-api.vercel.app" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270101-19">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270101-20">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -101,6 +101,23 @@
           <div><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-whatsapp"></use></svg><span><strong>24/7 Support</strong><small>On WhatsApp & Call</small></span></div>
           <div><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-map-pin"></use></svg><span><strong>9 Stays</strong><small>Hunza, Skardu & Naran</small></span></div>
         </div>
+        <form class="hotel-hero-search" id="hotel-hero-search">
+          <label>Destination
+            <select id="hero-destination">
+              <option value="">All destinations</option>
+              <option value="hunza">Hunza</option>
+              <option value="skardu">Skardu</option>
+              <option value="naran">Naran Kaghan</option>
+            </select>
+          </label>
+          <label>Check-in <input id="hero-checkin" type="date"></label>
+          <label>Check-out <input id="hero-checkout" type="date"></label>
+          <label>Guests <input id="hero-guests" type="number" min="1" max="30" value="2"></label>
+          <label>Rooms <input id="hero-rooms" type="number" min="1" max="15" value="1"></label>
+          <button class="btn btn-yellow hotel-hero-search-btn" type="submit">Search Hotels</button>
+          <button class="hotel-hero-reset" id="hero-reset" type="button">Reset</button>
+          <p class="hotel-hero-note">Dates and guests are added to your booking inquiry. An inquiry is not a confirmed booking until the hotel confirms availability.</p>
+        </form>
       </div>
     </section>
 
@@ -406,6 +423,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270101-19"></script>
+  <script defer src="assets/js/script.js?v=20270101-20"></script>
 </body>
 </html>
