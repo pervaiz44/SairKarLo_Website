@@ -2029,7 +2029,6 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
 /* ---- Dark mode + saved link in navbar ---- */
 (function initThemeAndSaved(){
   const stored=localStorage.getItem("sairkarloTheme");
-  const prefersDark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
   function apply(theme){
     document.documentElement.dataset.theme=theme;
     document.querySelectorAll(".theme-toggle").forEach(b=>{
@@ -2037,7 +2036,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
       b.setAttribute("aria-pressed",String(theme==="dark"));
     });
   }
-  apply(stored||(prefersDark?"dark":"light"));
+  apply(stored==="dark"?"dark":"light");
   const actions=document.querySelector(".nav-actions");
   if(actions&&!actions.querySelector(".theme-toggle")){
     const saved=document.createElement("a");
