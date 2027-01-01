@@ -1384,7 +1384,7 @@ async function syncBlogImagesFromApi() {
     const user = getUser();
     if (user && getToken()) {
       const firstName = String(user.name || "Account").trim().split(" ")[0];
-      wrap.innerHTML = `<a href="my-bookings.html" class="nav-user-name">Hi, ${firstName}</a><button type="button" id="nav-logout">Logout</button>`;
+      wrap.innerHTML = `<a href="dashboard.html" class="nav-user-name">Hi, ${firstName}</a><button type="button" id="nav-logout">Logout</button>`;
     } else {
       wrap.innerHTML = `<a href="auth.html">Login / Sign Up</a>`;
     }
@@ -1437,8 +1437,8 @@ async function syncBlogImagesFromApi() {
         localStorage.setItem("sairkarloUserToken", result.token);
         localStorage.setItem("sairkarloUser", JSON.stringify(result.data));
         message.className = "auth-message success";
-        message.textContent = "Success! Redirecting to your bookings...";
-        window.location.href = "my-bookings.html";
+        message.textContent = "Success! Redirecting to your dashboard...";
+        window.location.href = "dashboard.html";
       } catch (error) {
         message.textContent = error.message || "Could not connect. Please check your internet and try again.";
       }
@@ -2005,9 +2005,6 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   apply(stored==="dark"?"dark":"light");
   const actions=document.querySelector(".nav-actions");
   if(actions&&!actions.querySelector(".theme-toggle")){
-    const saved=document.createElement("a");
-    saved.className="nav-saved"; saved.href="saved.html"; saved.setAttribute("aria-label","My Saved");
-    saved.innerHTML='<svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg><span class="saved-count" hidden>0</span>';
     const btn=document.createElement("button");
     btn.type="button"; btn.className="theme-toggle";
     btn.innerHTML='<svg class="icon icon-moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon icon-sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
@@ -2015,7 +2012,6 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
       const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
       localStorage.setItem("sairkarloTheme",next); apply(next);
     });
-    actions.insertBefore(saved,actions.firstChild);
     actions.insertBefore(btn,actions.firstChild);
     apply(document.documentElement.dataset.theme);
   }
@@ -2094,4 +2090,101 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
     window.location.href=hit?hit.url:`hotels.html`;
   });
   document.addEventListener("click",e=>{if(!form.contains(e.target))close();});
+})();
+
+/* ---- User Dashboard ---- */
+(function initDashboard(){
+  const root=document.querySelector(".dash-page"); if(!root)return;
+  const apiUrl=typeof SAIRKARLO_API_URL!=="undefined"?SAIRKARLO_API_URL:"";
+  const token=localStorage.getItem("sairkarloUserToken")||"";
+  if(!token){window.location.href="auth.html?tab=login";return;}
+  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let user={}; try{user=JSON.parse(localStorage.getItem("sairkarloUser")||"{}")}catch{}
+  const initials=n=>String(n||"S").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"S";
+  function paintUser(){
+    document.getElementById("dash-avatar").textContent=initials(user.name);
+    document.getElementById("dash-avatar-large").textContent=initials(user.name);
+    document.getElementById("dash-side-name").textContent=user.name||"Traveller";
+    document.getElementById("dash-side-email").textContent=user.email||"";
+    document.getElementById("dash-greeting").textContent="Assalam-o-Alaikum, "+(String(user.name||"Traveller").split(" ")[0]);
+    document.getElementById("dash-name").value=user.name||"";
+    document.getElementById("dash-email").value=user.email||"";
+    document.getElementById("dash-phone").value=user.phone||"";
+  }
+  paintUser();
+  const tabs=[...document.querySelectorAll("[data-dash-tab]")];
+  function show(tab){
+    tabs.forEach(b=>b.classList.toggle("active",b.dataset.dashTab===tab));
+    document.querySelectorAll("[data-dash-panel]").forEach(p=>p.classList.toggle("active",p.dataset.dashPanel===tab));
+    if(history.replaceState)history.replaceState(null,"",tab==="overview"?"dashboard.html":"dashboard.html#"+tab);
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  tabs.forEach(b=>b.addEventListener("click",()=>show(b.dataset.dashTab)));
+  const start=(location.hash||"").replace("#","");
+  if(["bookings","saved","profile"].includes(start))show(start);
+  document.getElementById("dash-logout").addEventListener("click",()=>{
+    localStorage.removeItem("sairkarloUserToken");localStorage.removeItem("sairkarloUser");
+    window.location.href="index.html";
+  });
+  function countUp(el,val){
+    if(!el)return; const end=Number(val)||0;
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=end;return;}
+    let cur=0; const step=Math.max(1,Math.ceil(end/24));
+    const t=setInterval(()=>{cur+=step;if(cur>=end){cur=end;clearInterval(t)}el.textContent=cur},28);
+  }
+  const statusClass=s=>({pending:"st-pending",confirmed:"st-confirmed",cancelled:"st-cancelled",completed:"st-completed"}[String(s||"pending").toLowerCase()]||"st-pending");
+  function bookingCard(b){
+    return `<article class="dash-card reveal"><div class="dash-card-top"><span class="dash-type">${esc(b.bookingType||"booking")}</span><span class="dash-status ${statusClass(b.status)}">${esc(b.status||"pending")}</span></div><h3>${esc(b.itemName||"SairKarLo Booking")}</h3><p><strong>Code:</strong> ${esc(b.bookingCode||"-")}</p>${b.destination?`<p><strong>Destination:</strong> ${esc(b.destination)}</p>`:""}${b.travelDate?`<p><strong>Travel Date:</strong> ${esc(String(b.travelDate).slice(0,10))}</p>`:""}<p><strong>Guests:</strong> ${esc(b.guests||1)}</p>${b.message?`<p>${esc(b.message)}</p>`:""}</article>`;
+  }
+  const emptyBookings=`<div class="dash-empty"><h3>No bookings yet</h3><p>Explore hotels and cars to make your first booking.</p><a class="btn btn-green" href="hotels.html">Explore Hotels</a></div>`;
+  async function loadBookings(){
+    try{
+      const r=await fetch(`${apiUrl}/auth/my-bookings`,{headers:{Authorization:`Bearer ${token}`}});
+      const j=await r.json(); if(!r.ok)throw new Error(j.message||"Could not load bookings");
+      const list=j.data||[];
+      countUp(document.getElementById("stat-bookings"),list.length);
+      countUp(document.getElementById("stat-pending"),list.filter(b=>["pending","confirmed"].includes(String(b.status).toLowerCase())&&String(b.travelDate||"9999")>=new Date().toISOString().slice(0,10)).length||list.filter(b=>String(b.status).toLowerCase()==="pending").length);
+      countUp(document.getElementById("stat-confirmed"),list.filter(b=>String(b.status).toLowerCase()==="confirmed").length);
+      document.getElementById("dash-bookings-msg").textContent=list.length?list.length+" booking(s) found.":"";
+      document.getElementById("dash-bookings").innerHTML=list.length?list.map(bookingCard).join(""):emptyBookings;
+      document.getElementById("dash-recent").innerHTML=list.length?list.slice(0,3).map(bookingCard).join(""):emptyBookings;
+    }catch(e){
+      document.getElementById("dash-bookings-msg").textContent=e.message||"Could not load bookings right now.";
+      document.getElementById("dash-recent").innerHTML=emptyBookings;
+    }
+  }
+  function renderSaved(){
+    const items=typeof getSavedItems==="function"?getSavedItems():[];
+    countUp(document.getElementById("stat-saved"),items.length);
+    const grid=document.getElementById("dash-saved"),empty=document.getElementById("dash-saved-empty");
+    empty.hidden=items.length>0; grid.hidden=!items.length;
+    grid.innerHTML=items.map(it=>`<article class="dash-card reveal">${it.img?`<img class="dash-card-img" src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" decoding="async">`:""}<span class="dash-type">${esc(it.type)}</span><h3>${esc(it.name)}</h3><p>${esc(it.detail)}</p><p class="saved-actions"><a class="btn btn-green" href="${esc(it.url)}">View / Book</a><button class="btn btn-outline" type="button" data-dash-remove="${esc(it.id)}">Remove</button></p></article>`).join("");
+    grid.querySelectorAll("[data-dash-remove]").forEach(b=>b.addEventListener("click",()=>{
+      if(typeof setSavedItems==="function")setSavedItems(getSavedItems().filter(s=>s.id!==b.dataset.dashRemove));
+      renderSaved();
+    }));
+  }
+  async function loadMe(){
+    try{const r=await fetch(`${apiUrl}/auth/me`,{headers:{Authorization:`Bearer ${token}`}});const j=await r.json();
+      if(r.ok&&j.data){user=j.data;localStorage.setItem("sairkarloUser",JSON.stringify(user));paintUser();}
+    }catch{}
+  }
+  document.getElementById("dash-profile-form").addEventListener("submit",async e=>{
+    e.preventDefault();const msg=document.getElementById("dash-profile-msg");msg.className="auth-message";msg.textContent="Saving...";
+    try{const r=await fetch(`${apiUrl}/auth/profile`,{method:"PUT",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},
+      body:JSON.stringify({name:document.getElementById("dash-name").value.trim(),phone:document.getElementById("dash-phone").value.trim()})});
+      const j=await r.json();if(!r.ok)throw new Error(j.message||"Could not save profile");
+      user=j.data;localStorage.setItem("sairkarloUser",JSON.stringify(user));paintUser();
+      msg.className="auth-message success";msg.textContent="Profile saved successfully.";
+    }catch(err){msg.textContent=err.message}
+  });
+  document.getElementById("dash-password-form").addEventListener("submit",async e=>{
+    e.preventDefault();const msg=document.getElementById("dash-password-msg");msg.className="auth-message";msg.textContent="Please wait...";
+    try{const r=await fetch(`${apiUrl}/auth/change-password`,{method:"PUT",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},
+      body:JSON.stringify({currentPassword:document.getElementById("dash-current-password").value,newPassword:document.getElementById("dash-new-password").value})});
+      const j=await r.json();if(!r.ok)throw new Error(j.message||"Could not change password");
+      e.target.reset();msg.className="auth-message success";msg.textContent="Password changed successfully.";
+    }catch(err){msg.textContent=err.message}
+  });
+  loadMe();loadBookings();renderSaved();
 })();
