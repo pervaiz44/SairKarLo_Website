@@ -792,3 +792,23 @@ html[data-theme="dark"] .rent-inclusions-note,html[data-theme="dark"] .car-inclu
 @media(max-width:760px){.related-grid{grid-template-columns:1fr}.blog-tool-actions{flex-direction:column;align-items:stretch}.blog-sort select{flex:1}}
 @media(max-width:640px){.rent-search{grid-template-columns:1fr 1fr}.car-sort{width:100%}.car-sort select{flex:1}}
 @media(max-width:420px){.rent-search{grid-template-columns:1fr}}
+
+/* AI structured cards + actions */
+.ai-struct{margin-top:11px;background:#f4faf6;border:1px solid #dcebe1;border-radius:14px;padding:13px 15px;color:#123c2e;white-space:normal}
+.ai-struct-title{display:block;font-family:"Plus Jakarta Sans",Inter,sans-serif;margin-bottom:8px}
+.ai-struct-row{display:flex;justify-content:space-between;gap:14px;padding:4px 0;font-size:.93rem}
+.ai-struct-total{border-top:1px solid #dcebe1;margin-top:5px;padding-top:8px;font-weight:700}
+.ai-struct-note{display:block;color:#52665c;font-size:.85rem;margin-top:6px;line-height:1.5}
+.ai-struct-btn{display:inline-block;margin-top:10px;font-weight:700;color:#0a7a4e}
+.ai-struct-day{margin:8px 0}.ai-struct-day ul,.ai-struct-list{margin:4px 0 0;padding-left:18px;line-height:1.55;font-size:.93rem}
+.ai-struct-temp{font-family:"Plus Jakarta Sans",Inter,sans-serif;font-size:1.7rem;font-weight:800;color:#065f46}
+.ai-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.ai-action-btn{font:inherit;font-weight:700;font-size:.88rem;border:1px solid #0a7a4e;color:#0a7a4e;background:#fff;border-radius:999px;padding:8px 15px;cursor:pointer;transition:background .2s ease,color .2s ease,transform .2s ease}
+.ai-action-btn:hover{background:#0a7a4e;color:#fff;transform:translateY(-1px)}
+.ai-action-btn:disabled{opacity:.6;cursor:wait}
+.ai-action-save{background:#0a7a4e;color:#fff}
+html[data-theme="dark"] .ai-struct{background:#0d2018;border-color:#1e3a2d;color:var(--ink)}
+html[data-theme="dark"] .ai-struct-note{color:#a9c4b4}
+html[data-theme="dark"] .ai-action-btn{background:#12241e}
+html[data-theme="dark"] .ai-action-save{background:#0a7a4e}
+@media(prefers-reduced-motion:reduce){.ai-action-btn:hover{transform:none}}

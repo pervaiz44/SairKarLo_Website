@@ -3661,6 +3661,28 @@ async function syncBlogFromApi() {
 
   renderNameInputs();
   refreshSaved();
+  /* Prefill from AI Assistant: packing-planner.html?destination=&season=&days=&travelers= */
+  (function () {
+    var q = new URLSearchParams(window.location.search);
+    var dest = q.get("destination"), season = q.get("season");
+    if (!names[dest]) return;
+    state.destination = dest;
+    if (season === "winter" || season === "summer") state.season = season;
+    var d = Number(q.get("days")), t = Number(q.get("travelers"));
+    if (d >= 1 && d <= 30) state.days = d;
+    if (t >= 1 && t <= 50) state.travelers = t;
+    document.querySelectorAll("[data-packing-destination]").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.packingDestination === dest);
+    });
+    document.querySelectorAll("[data-packing-season]").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.packingSeason === state.season);
+    });
+    document.getElementById("packing-days").value = state.days;
+    document.getElementById("packing-travelers").value = state.travelers;
+    renderNameInputs();
+    if (state.season) { generateLists(false); reveal(false); }
+  })();
+
   /* Open a saved list from the dashboard: packing-planner.html?packing=<id> */
   var openId = new URLSearchParams(window.location.search).get("packing");
   if (openId && token() && apiUrl) {
@@ -3824,38 +3846,121 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
       return !/sample\/?testing|sample rates|testing rates/i.test(line);
     }).join("\n").replace(/\n{3,}/g,"\n\n").trim();
   }
-  function add(text,who,cards){
-    var row=document.createElement("div"); row.className="ai-row "+who;
-    if(who.indexOf("bot")===0) row.innerHTML=BOT_AVATAR;
-    var d=document.createElement("div"); d.className="ai-msg "+who;
-    if(who.indexOf("typing")>-1){ d.innerHTML="<span></span><span></span><span></span>"; d.setAttribute("aria-label","Sair AI is typing"); }
-    else d.textContent=text;
-    (cards||[]).forEach(function(c){
-      var a=document.createElement("a"); a.className="ai-result"; a.href=c.url;
-      var s=document.createElement("strong"); s.textContent=c.name;
-      var sm=document.createElement("small"); sm.textContent=c.detail+" · View →";
-      a.appendChild(s); a.appendChild(sm); d.appendChild(a);
-    });
-    row.appendChild(d); box.appendChild(row); box.scrollTop=box.scrollHeight; return row;
+  function money(v){return "PKR "+Math.round(Number(v)||0).toLocaleString("en-PK");}
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  function renderCard(c){
+    if(c.type==="hotel"||c.type==="car"){
+      var a=el("a","ai-result"); a.href=c.url;
+      a.appendChild(el("strong",null,c.name));
+      a.appendChild(el("small",null,c.detail+" · View →"));
+      return a;
+    }
+    var card=el("div","ai-struct ai-struct-"+c.type);
+    card.appendChild(el("strong","ai-struct-title",c.title||""));
+    if(c.type==="budget"){
+      var rows=[["Hotel ("+c.hotelTier+", "+c.nights+" nights, "+c.rooms+" room(s))",c.breakdown.hotel],
+        ["Transport ("+c.transport+", round trip)",c.breakdown.transport],
+        ["Food ("+c.days+" days)",c.breakdown.food],["Activities",c.breakdown.activities]];
+      rows.forEach(function(r){var row=el("div","ai-struct-row");row.appendChild(el("span",null,r[0]));row.appendChild(el("b",null,money(r[1])));card.appendChild(row);});
+      var tot=el("div","ai-struct-row ai-struct-total");tot.appendChild(el("span",null,"Estimated Total"));
+      tot.appendChild(el("b",null,money(c.total)));card.appendChild(tot);
+      card.appendChild(el("small","ai-struct-note",money(c.perPerson)+" per person · "+c.travelers+" traveler(s) · "+(c.note||"Estimated.")));
+      var link=el("a","ai-struct-btn","Open Budget Planner →");link.href="budget-planner.html";card.appendChild(link);
+    }else if(c.type==="itinerary"){
+      (c.days||[]).forEach(function(d){
+        var day=el("div","ai-struct-day");day.appendChild(el("b",null,"Day "+d.day));
+        var ul=el("ul");(d.slots||[]).forEach(function(slot){ul.appendChild(el("li",null,slot));});
+        day.appendChild(ul);card.appendChild(day);
+      });
+    }else if(c.type==="packing"){
+      var ul2=el("ul","ai-struct-list");
+      (c.items||[]).forEach(function(it){ul2.appendChild(el("li",null,"☐ "+it));});
+      card.appendChild(ul2);
+      var pl=el("a","ai-struct-btn","Open Packing Planner →");pl.href=c.url;card.appendChild(pl);
+    }else if(c.type==="weather"){
+      if(c.temp!=null)card.appendChild(el("div","ai-struct-temp",c.temp+"°C"+(c.rain?", rain":"")));
+      card.appendChild(el("p","ai-struct-note",c.advice||""));
+      card.appendChild(el("small","ai-struct-note","Source: "+(c.source||"")+(c.updated?" • Updated "+String(c.updated).replace("T"," "):"")));
+    }
+    return card;
   }
-  add("Assalam-o-Alaikum! I am Sair AI, your SairKarLo trip assistant. Ask me about Hunza, Skardu and Naran Kaghan — hotels, rent a car, road status, budget or packing.","bot");
-  function ask(q){
-    q=(q||"").trim(); if(!q) return;
-    add(q,"user"); history.push({role:"user",text:q});
+  function planText(plan,reply){
+    var lines=["SairKarLo AI Trip Plan",plan.title,plan.days+" days • "+plan.travelers+" travelers"+(plan.startingCity?" • From "+plan.startingCity:""),"",
+      "Estimated Budget (Budget Planner rates):",
+      "Hotel: "+money(plan.breakdown.hotel),"Transport: "+money(plan.breakdown.transport),
+      "Food: "+money(plan.breakdown.food),"Activities: "+money(plan.breakdown.activities),
+      "Total: "+money(plan.total)+" ("+money(plan.perPerson)+" per person)",""];
+    (plan.itinerary||[]).forEach(function(d){lines.push(d.title);
+      d.slots.forEach(function(s){lines.push("- "+(s.label?s.label+": ":"")+s.text);});lines.push("");});
+    lines.push("Plan with SairKarLo: https://pervaiz44.github.io/SairKarLo_Website/");
+    return lines.join("\n");
+  }
+  function addActions(d,plan,reply){
+    if(!plan)return;
+    var bar=el("div","ai-actions");
+    var copy=el("button","ai-action-btn","Copy Plan");copy.type="button";
+    copy.addEventListener("click",function(){
+      var text=planText(plan,reply);
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){copy.textContent="Copied ✓";setTimeout(function(){copy.textContent="Copy Plan";},2000);})
+        .catch(function(){window.prompt("Copy your plan:",text);});
+      }else window.prompt("Copy your plan:",text);
+    });
+    var save=el("button","ai-action-btn ai-action-save","Save to My Trips");save.type="button";
+    save.addEventListener("click",function(){
+      var token=localStorage.getItem("sairkarloUserToken")||"";
+      if(!token){
+        try{localStorage.setItem("sairkarlo-ai-plan",JSON.stringify(plan));}catch(e){}
+        save.textContent="Saved on this device — Login to keep it";
+        setTimeout(function(){window.location.href="auth.html?tab=login";},900);return;
+      }
+      save.disabled=true;save.textContent="Saving…";
+      fetch(SAIRKARLO_API_URL+"/trips",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify(plan)})
+        .then(function(r){return r.json();})
+        .then(function(j){if(!j.success)throw new Error(j.message||"save");
+          save.textContent="Saved ✓ View in Dashboard";
+          save.addEventListener("click",function(){window.location.href="dashboard.html#trips";});})
+        .catch(function(){save.disabled=false;save.textContent="Could not save — Try again";});
+    });
+    bar.appendChild(copy);bar.appendChild(save);d.appendChild(bar);
+  }
+  function add(text,who,cards,plan){
+    var row=el("div","ai-row "+who);
+    if(who.indexOf("bot")===0)row.innerHTML=BOT_AVATAR;
+    var d=el("div","ai-msg "+who);
+    if(who.indexOf("typing")>-1){d.innerHTML="<span></span><span></span><span></span>";d.setAttribute("aria-label","Sair AI is typing");}
+    else d.appendChild(el("div","ai-msg-text",text));
+    (cards||[]).forEach(function(c){d.appendChild(renderCard(c));});
+    addActions(d,plan,text);
+    row.appendChild(d);box.appendChild(row);box.scrollTop=box.scrollHeight;return row;
+  }
+  add("Assalam-o-Alaikum! I am Sair AI, your SairKarLo trip assistant. Tell me your destination, days and group — for example: \"Plan Hunza for 5 days with 4 friends\" — and I will build your itinerary and estimated budget. I remember our conversation, so you can refine the plan step by step.","bot");
+  function ask(q,isRetry){
+    q=(q||"").trim();if(!q)return;
+    if(!isRetry){add(q,"user");history.push({role:"user",text:q});}
     var typing=add("","bot typing");
-    var btn=form.querySelector(".ai-send"); btn.disabled=true; btn.classList.add("is-loading");
-    fetch(SAIRKARLO_API_URL+"/ai/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:q,history:history.slice(-7,-1)})})
-      .then(function(r){return r.json();})
+    var btn=form.querySelector(".ai-send");btn.disabled=true;btn.classList.add("is-loading");
+    fetch(SAIRKARLO_API_URL+"/ai/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:q,history:history.slice(-11,-1)})})
+      .then(function(r){return r.json().then(function(j){if(!r.ok||j.success===false)throw new Error(j.message||"failed");return j;});})
       .then(function(j){
         typing.remove();
-        var reply=cleanReply(j.reply||j.message||"Sorry, I could not answer. Please try again.");
-        add(reply,"bot",j.cards); history.push({role:"assistant",text:reply});
+        var reply=cleanReply(j.reply||"Sorry, I could not answer. Please try again.");
+        add(reply,"bot",j.cards,j.plan);history.push({role:"assistant",text:reply});
+        if(history.length>24)history=history.slice(-24);
       })
-      .catch(function(){ typing.remove(); add("I could not connect right now. Please try again, or WhatsApp us on 0340 4762507.","bot"); })
-      .finally(function(){ btn.disabled=false; btn.classList.remove("is-loading"); input.focus(); });
+      .catch(function(err){
+        typing.remove();
+        var row=add("I could not connect right now. "+(err&&err.message&&err.message!=="failed"?err.message:"Please check your internet and try again, or WhatsApp us on 0340 4762507."),"bot");
+        var d=row.querySelector(".ai-msg");
+        var retry=el("button","ai-action-btn ai-retry","↻ Retry");retry.type="button";
+        retry.addEventListener("click",function(){row.remove();ask(q,true);});
+        var bar=el("div","ai-actions");bar.appendChild(retry);d.appendChild(bar);
+        box.scrollTop=box.scrollHeight;
+      })
+      .finally(function(){btn.disabled=false;btn.classList.remove("is-loading");input.focus();});
   }
-  form.addEventListener("submit",function(e){ e.preventDefault(); var q=input.value; input.value=""; ask(q); });
-  document.querySelectorAll("[data-ai-q]").forEach(function(b){ b.addEventListener("click",function(){ ask(b.getAttribute("data-ai-q")); }); });
+  form.addEventListener("submit",function(e){e.preventDefault();var q=input.value;input.value="";ask(q);});
+  document.querySelectorAll("[data-ai-q]").forEach(function(b){b.addEventListener("click",function(){ask(b.getAttribute("data-ai-q"));});});
 })();
 
 
