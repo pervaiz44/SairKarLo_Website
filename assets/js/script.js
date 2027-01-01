@@ -2295,7 +2295,7 @@ async function syncBlogImagesFromApi() {
         <label>Guests <input name="guests" type="number" min="1" value="2"></label>
         <label>Message <textarea name="message" rows="3" placeholder="Any special request?"></textarea></label>
         <button class="btn btn-yellow booking-submit" type="submit">Send Booking Request</button>
-        <p id="booking-result" class="booking-result"></p>
+        <div id="booking-result" class="booking-result" aria-live="polite"></div>
       </form>
     </div>`;
   document.body.appendChild(modal);
@@ -2308,6 +2308,7 @@ async function syncBlogImagesFromApi() {
     currentItem = card?.querySelector("h3, h1")?.textContent.trim() || "SairKarLo Booking";
     modal.querySelector("#booking-item-name").textContent = currentItem;
     result.textContent = "";
+    result.classList.remove("booking-result-success");
     try {
       const savedUser = JSON.parse(localStorage.getItem("sairkarloUser") || "null");
       if (savedUser) {
@@ -2411,10 +2412,47 @@ async function syncBlogImagesFromApi() {
       });
       const saved = await response.json();
       if (!response.ok) throw new Error(saved.message || "Booking failed");
-      result.textContent = `Booking request received. Your booking code is ${saved.data.bookingCode}. We will confirm on WhatsApp.`;
+      const bookingCode = saved.data.bookingCode;
+      const isLoggedIn = Boolean(localStorage.getItem("sairkarloUserToken"));
+      const whatsappText = `Assalam-o-Alaikum, I just sent a booking request for ${currentItem}. My booking code is ${bookingCode}. Please confirm availability.`;
+      result.classList.add("booking-result-success");
+      result.replaceChildren();
+
+      const received = document.createElement("p");
+      const receivedStrong = document.createElement("strong");
+      receivedStrong.textContent = "Booking request received.";
+      const codeStrong = document.createElement("strong");
+      codeStrong.textContent = bookingCode;
+      received.append(receivedStrong, " Your booking code is ", codeStrong, ".");
+
+      const confirmNote = document.createElement("p");
+      confirmNote.textContent = "We will contact you on WhatsApp within 24 hours to confirm your booking.";
+
+      const trackNote = document.createElement("p");
+      trackNote.textContent = isLoggedIn
+        ? "You can see your booking status anytime in your Dashboard > My Bookings."
+        : "Create an account or login to track future bookings in your dashboard.";
+
+      const actions = document.createElement("div");
+      actions.className = "booking-success-actions";
+      const trackLink = document.createElement("a");
+      trackLink.className = "btn btn-green booking-track-btn";
+      trackLink.href = isLoggedIn ? "dashboard.html#bookings" : "auth.html";
+      trackLink.textContent = isLoggedIn ? "View My Bookings" : "Login / Sign Up";
+      const whatsappLink = document.createElement("a");
+      whatsappLink.className = "btn booking-whatsapp-btn";
+      whatsappLink.href = `https://wa.me/923404762507?text=${encodeURIComponent(whatsappText)}`;
+      whatsappLink.target = "_blank";
+      whatsappLink.rel = "noopener";
+      whatsappLink.textContent = "Chat on WhatsApp";
+      actions.append(trackLink, whatsappLink);
+
+      result.append(received, confirmNote, trackNote, actions);
+      result.scrollIntoView({ behavior: "smooth", block: "nearest" });
       showToast("Booking request sent successfully.");
       event.target.reset();
     } catch (error) {
+      result.classList.remove("booking-result-success");
       result.textContent = friendlyError(error, "Could not send booking right now. Please book on WhatsApp.");
     } finally {
       setButtonLoading(submitBtn, false);
