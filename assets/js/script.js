@@ -4249,3 +4249,17 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   }
   loadMe();loadBookings();renderSaved();loadTrips();loadPacking();
 })();
+
+// Anonymous website activity tracking (no personal data, respects Do Not Track)
+(function(){
+  try{
+    if(navigator.doNotTrack==="1"||window.doNotTrack==="1") return;
+    var sid=sessionStorage.getItem("sairkarloSession");
+    if(!sid){sid=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem("sairkarloSession",sid);}
+    var w=window.innerWidth||1024;
+    var device=w<768?"mobile":w<1024?"tablet":"desktop";
+    var payload=JSON.stringify({page:window.location.pathname,referrer:document.referrer||"",device:device,sessionId:sid});
+    if(navigator.sendBeacon){navigator.sendBeacon(SAIRKARLO_API_URL+"/analytics/track",new Blob([payload],{type:"application/json"}));}
+    else{fetch(SAIRKARLO_API_URL+"/analytics/track",{method:"POST",headers:{"Content-Type":"application/json"},body:payload,keepalive:true}).catch(function(){});}
+  }catch(e){}
+})();
