@@ -310,7 +310,7 @@ function savedItemFromButton(button) {
   else if (card.classList.contains("car-card")) { type = "Car"; url = "rent-a-car.html"; }
   else if (card.classList.contains("destination-card") || card.classList.contains("destination-choice")) {
     type = "Destination";
-    const key = name.toLowerCase().includes("skardu") ? "skardu" : name.toLowerCase().includes("naran") ? "naran" : "hunza";
+    const key = card.dataset.homeDestination || card.dataset.destinationCard || name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     url = `destinations.html#${key}`;
   }
   const img = card.querySelector("img")?.src || "";
@@ -495,6 +495,12 @@ function setText(id, value) {
 }
 
 async function loadDestinationWeather(destination) {
+  if (!destination.lat || !destination.lon) {
+    setText("weather-symbol", "🌤"); setText("weather-temp", "—");
+    setText("weather-condition", "Weather update coming soon. Confirm on WhatsApp before travel.");
+    setText("weather-feels", "—"); setText("weather-wind", "—"); setText("weather-humidity", "—");
+    return;
+  }
   setText("weather-temp", "Loading...");
   setText("weather-condition", "Loading weather...");
   setText("weather-feels", "Loading...");
@@ -581,7 +587,7 @@ function renderDestination(key) {
     </article>`).join("");
   document.getElementById("guide-grid").innerHTML = destination.guide.map(([title, text]) => `
     <article class="guide-card"><h3>${title}</h3><p>${text}</p></article>`).join("");
-  document.getElementById("stay-grid").innerHTML = destination.hotels.map(([name, area, rating, price, image]) => `
+  document.getElementById("stay-grid").innerHTML = destination.hotels.length ? destination.hotels.map(([name, area, rating, price, image]) => `
     <article class="stay-card">
       <div class="stay-media">
         <img src="${image}" alt="${name}" loading="lazy">
@@ -598,7 +604,7 @@ function renderDestination(key) {
           <a class="whatsapp-button" href="https://wa.me/923404762507?text=${encodeURIComponent(`Hello, I want to book ${name} in ${destination.shortName}.`)}" target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-whatsapp"></use></svg> Book</a>
         </div>
       </div>
-    </article>`).join("");
+    </article>`).join("") : `<p class="planner-empty">Stays for ${destination.shortName} are being added. Ask on WhatsApp for current options and rates.</p>`;
 
   bindFavoriteButtons();
   loadDestinationWeather(destination);
@@ -663,27 +669,17 @@ if (document.getElementById("destination-detail")) {
     showAllDestinations(false);
   }
 
-  document.querySelectorAll(".filter-chip").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      const filter = chip.dataset.filter;
-      if (filter === "all") {
-        showAllDestinations();
-      } else {
-        showDestinationDetail(filter);
-      }
-    });
-  });
-
-  document.querySelectorAll("[data-destination]").forEach((button) => {
-    button.addEventListener("click", () => {
-      showDestinationDetail(button.dataset.destination, button.dataset.panel || null);
-    });
-  });
-
-  document.querySelectorAll("[data-switch-destination]").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      showDestinationDetail(chip.dataset.switchDestination);
-    });
+  document.addEventListener("click", (event) => {
+    const chip = event.target.closest(".filter-chip");
+    if (chip) {
+      if (chip.dataset.filter === "all") showAllDestinations();
+      else showDestinationDetail(chip.dataset.filter);
+      return;
+    }
+    const button = event.target.closest("[data-destination]");
+    if (button) { showDestinationDetail(button.dataset.destination, button.dataset.panel || null); return; }
+    const switchChip = event.target.closest("[data-switch-destination]");
+    if (switchChip) showDestinationDetail(switchChip.dataset.switchDestination);
   });
 
   const backButton = document.getElementById("destination-back");
@@ -766,8 +762,8 @@ if (hotelGrid) {
     applyHotelFilters();
   }
 
-  document.querySelectorAll(".destination-filter, .amenity-filter, input[name='rating-filter']").forEach((input) => {
-    input.addEventListener("change", applyHotelFilters);
+  document.addEventListener("change", (event) => {
+    if (event.target.matches(".destination-filter, .amenity-filter, input[name='rating-filter']")) applyHotelFilters();
   });
   priceRange.addEventListener("input", applyHotelFilters);
   hotelSearch.addEventListener("input", applyHotelFilters);
@@ -800,8 +796,8 @@ if (hotelGrid) {
     activeFilterCount.hidden = count === 0;
   }
 
-  document.querySelectorAll(".destination-filter, .amenity-filter, input[name='rating-filter']").forEach((input) => {
-    input.addEventListener("change", updateActiveFilterCount);
+  document.addEventListener("change", (event) => {
+    if (event.target.matches(".destination-filter, .amenity-filter, input[name='rating-filter']")) updateActiveFilterCount();
   });
   priceRange.addEventListener("input", updateActiveFilterCount);
   document.getElementById("clear-filters").addEventListener("click", updateActiveFilterCount);
@@ -1250,6 +1246,7 @@ if (budgetForm) {
     },
   };
 
+  window.__sairkarloBudgetData = budgetData;
   let selectedDestination = "";
   let selectedHotelTier = "";
   let selectedTransport = "";
@@ -1739,13 +1736,13 @@ if (budgetForm) {
     message.textContent = resultsRevealed ? "Your budget is ready — it updates automatically if you change any option. Please confirm exact hotel and car availability on WhatsApp." : "All set — press Calculate Budget to see your trip budget, comparison and itinerary.";
   }
 
-  document.querySelectorAll("[data-budget-destination]").forEach((button) => {
-    button.addEventListener("click", () => {
-      selectedDestination = button.dataset.budgetDestination;
-      document.querySelectorAll("[data-budget-destination]").forEach((item) => item.classList.toggle("active", item === button));
-      updateRateLabels();
-      calculateBudget();
-    });
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-budget-destination]");
+    if (!button || !budgetForm.contains(button)) return;
+    selectedDestination = button.dataset.budgetDestination;
+    document.querySelectorAll("[data-budget-destination]").forEach((item) => item.classList.toggle("active", item === button));
+    updateRateLabels();
+    calculateBudget();
   });
 
   document.querySelectorAll("[data-hotel-tier]").forEach((button) => {
@@ -2933,18 +2930,141 @@ function setLocationText(element, text) {
 // Destinations from Admin Panel > Destinations: photo, description, best
 // time, attractions, starting price and road data. Hardcoded destination
 // content stays as fallback until API values arrive.
+function genericDestination(item, slug) {
+  const name = item.name || slug;
+  const image = safeContentImageUrl(item.imageUrl) || "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=900&q=80";
+  const price = Number(item.startingPrice) || 10000;
+  return {
+    name, shortName: name, region: item.region || "Pakistan", rating: item.rating || "",
+    reviewsCount: item.reviewsCount || 0, altitude: item.altitude ? `Altitude: ${item.altitude}` : "Altitude: —",
+    days: item.bestDays ? `Best for ${item.bestDays}` : "Best for 3–5 Days", travellers: "Family & Nature",
+    image, lat: item.latitude || null, lon: item.longitude || null,
+    roadTitle: `${name} Road`, roadStatus: item.roadStatus || "unknown", roadUpdatedAt: item.updatedAt || null,
+    roadText: item.roadNote || "Confirm the latest road update on WhatsApp before departure.",
+    about: item.description || item.shortDescription || `${name} is a beautiful destination in Pakistan. Confirm hotels, cars and road status on WhatsApp before travel.`,
+    tags: Array.isArray(item.tags) && item.tags.length ? item.tags : ["Scenic Views", "Nature", "Local Culture"],
+    bestTime: item.bestTime ? (/^best/i.test(item.bestTime) ? item.bestTime : `Best: ${item.bestTime}`) : "Best: confirm season on WhatsApp before travel.",
+    costs: [["Transport (Shared)", "Confirm"], ["Hotel (Mid-Range)", "Confirm"], ["Food & Drinks", "Confirm"], ["Tours & Entry Fees", "Confirm"]],
+    total: price ? `From PKR ${price.toLocaleString("en-PK")} / person` : "Confirm on WhatsApp",
+    places: (Array.isArray(item.attractions) && item.attractions.length ? item.attractions : [name]).map((place) => [place, item.region || name, image]),
+    guide: [["When to Go", item.bestTime || "Confirm the best season on WhatsApp before travel."],
+      ["What to Carry", "Warm jacket, comfortable walking shoes, sunglasses, sunscreen, power bank and basic medicines."],
+      ["Local Respect", "Dress modestly in villages, ask before photographing people and keep viewpoints clean."],
+      ["Travel Tip", "Confirm road status, hotel and car availability on WhatsApp before setting out."]],
+    hotels: [],
+  };
+}
+
+function ensureDestinationUi(item, slug) {
+  const name = item.name || slug;
+  const image = safeContentImageUrl(item.imageUrl);
+  // Home card (clone an existing destination card)
+  const homeGrid = document.querySelector(".destination-grid");
+  if (homeGrid && !document.querySelector(`[data-home-destination="${slug}"]`)) {
+    const template = homeGrid.querySelector("[data-home-destination]");
+    if (template) {
+      const card = template.cloneNode(true);
+      card.id = slug; card.dataset.homeDestination = slug;
+      const badge = card.querySelector("[data-road-badge]"); if (badge) badge.dataset.roadBadge = slug;
+      card.querySelectorAll("[data-road-updated]").forEach((el) => el.dataset.roadUpdated = slug);
+      card.querySelectorAll("[data-rate-checked]").forEach((el) => el.dataset.rateChecked = slug);
+      const img = card.querySelector(".card-media img"); if (img && image) img.src = image;
+      if (img) img.alt = `${name} destination`;
+      const title = card.querySelector("h3"); if (title) title.textContent = name;
+      const fav = card.querySelector(".favorite"); if (fav) fav.setAttribute("aria-label", `Save ${name}`);
+      homeGrid.appendChild(card);
+    }
+  }
+  // Destinations picker card + filter chip + switcher chip
+  const pickerGrid = document.querySelector(".destination-picker-grid");
+  if (pickerGrid && !document.querySelector(`[data-destination-card="${slug}"]`)) {
+    const template = pickerGrid.querySelector("[data-destination-card]");
+    if (template) {
+      const card = template.cloneNode(true);
+      card.id = slug; card.dataset.destinationCard = slug;
+      card.querySelectorAll("[data-destination]").forEach((b) => b.dataset.destination = slug);
+      const img = card.querySelector(".destination-choice-media img"); if (img && image) img.src = image;
+      if (img) img.alt = `${name} destination`;
+      const title = card.querySelector("h3"); if (title) title.textContent = name;
+      const explore = card.querySelector(".explore-destination");
+      if (explore) explore.innerHTML = `Explore ${name} <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>`;
+      const fav = card.querySelector(".favorite"); if (fav) fav.setAttribute("aria-label", `Save ${name}`);
+      pickerGrid.appendChild(card);
+    }
+  }
+  const filterBar = document.querySelector(".destination-filter");
+  if (filterBar && !filterBar.querySelector(`[data-filter="${slug}"]`)) {
+    const chip = document.createElement("button");
+    chip.className = "filter-chip"; chip.type = "button"; chip.dataset.filter = slug; chip.textContent = name;
+    filterBar.appendChild(chip);
+  }
+  const switcher = document.querySelector(".destination-switcher");
+  if (switcher && !switcher.querySelector(`[data-switch-destination="${slug}"]`)) {
+    const chip = document.createElement("button");
+    chip.type = "button"; chip.dataset.switchDestination = slug; chip.textContent = name;
+    switcher.appendChild(chip);
+  }
+  // Hotels: hero select + filter checkbox (never pre-checked)
+  const heroSelect = document.getElementById("hero-destination");
+  if (heroSelect && !heroSelect.querySelector(`option[value="${slug}"]`)) {
+    const option = document.createElement("option"); option.value = slug; option.textContent = name;
+    heroSelect.appendChild(option);
+  }
+  const firstFilter = document.querySelector(".destination-filter");
+  if (firstFilter && !document.querySelector(`.destination-filter[value="${slug}"]`)) {
+    const label = firstFilter.closest("label");
+    if (label) {
+      const clone = label.cloneNode(true);
+      const input = clone.querySelector(".destination-filter");
+      input.value = slug; input.checked = false;
+      const span = clone.querySelector("span");
+      if (span) { span.childNodes.forEach((n) => { if (n.nodeType === 3) n.textContent = ` ${name}`; }); }
+      const small = clone.querySelector("small"); if (small) small.textContent = "0";
+      label.parentElement.appendChild(clone);
+    }
+  }
+  // Car Rental destination select
+  const rentSelect = document.getElementById("rent-destination");
+  if (rentSelect && ![...rentSelect.options].some((o) => o.textContent.trim().toLowerCase() === name.toLowerCase())) {
+    const option = document.createElement("option"); option.textContent = name;
+    rentSelect.appendChild(option);
+  }
+  // Budget Planner destination button + generic estimated rates
+  const budgetButton = document.querySelector("[data-budget-destination]");
+  if (budgetButton && !document.querySelector(`[data-budget-destination="${slug}"]`)) {
+    const clone = budgetButton.cloneNode(true);
+    clone.dataset.budgetDestination = slug; clone.classList.remove("active");
+    const img = clone.querySelector("img"); if (img && image) img.src = image;
+    if (img) img.alt = name;
+    const strong = clone.querySelector("strong"); if (strong) strong.textContent = name;
+    const small = clone.querySelector("small"); if (small) small.textContent = item.region || "Pakistan";
+    budgetButton.parentElement.appendChild(clone);
+  }
+  if (window.__sairkarloBudgetData && !window.__sairkarloBudgetData[slug]) {
+    const price = Number(item.startingPrice) || 10000;
+    window.__sairkarloBudgetData[slug] = {
+      name, hotel: { budget: Math.round(price * 0.35), standard: Math.round(price * 0.6), luxury: price },
+      transport: { private: 55000, coaster: 40000, bus: 10000 }, roundTripKm: 900,
+      foodPerPersonDay: 2500, activitiesPerPersonDay: 1500,
+    };
+  }
+}
+
 async function syncDestinationsFromApi() {
   const items = await fetchFromApi("/destinations");
   if (!items || !items.length) return;
   items.forEach((item) => {
     const slug = String(item.slug || "").toLowerCase();
+    if (!slug) return;
+    if (!destinationData[slug]) destinationData[slug] = genericDestination(item, slug);
     const local = destinationData[slug];
-    if (!local) return;
-    if (item.name) local.name = item.name;
+    ensureDestinationUi(item, slug);
+    if (item.name) { local.name = item.name; local.shortName = local.shortName || item.name; }
     if (item.region) local.region = /pakistan/i.test(item.region) ? item.region : `${item.region}, Pakistan`;
     const image = safeContentImageUrl(item.imageUrl);
     if (image) local.image = image;
     if (item.description) local.about = item.description;
+    else if (item.shortDescription && !local.about) local.about = item.shortDescription;
     if (item.bestTime) local.bestTime = /^best/i.test(item.bestTime) ? item.bestTime : `Best: ${item.bestTime}`;
     if (item.bestDays) local.days = `Best for ${String(item.bestDays).replace(/days/i, "Days")}`;
     if (item.altitude) local.altitude = /^altitude/i.test(item.altitude) ? item.altitude : `Altitude: ${item.altitude}`;
@@ -2970,6 +3090,14 @@ async function syncDestinationsFromApi() {
       if (item.region) setLocationText(homeCard.querySelector(".location"), item.region);
       const price = homeCard.querySelector(".price strong");
       if (price && item.startingPrice) price.textContent = formatPKR(item.startingPrice);
+      const badge = homeCard.querySelector("[data-road-badge]");
+      if (badge) {
+        const icon = badge.querySelector(".traffic-light");
+        if (icon) icon.dataset.roadState = item.roadStatus || "unknown";
+        const text = badge.querySelector("[data-road-text]");
+        if (text) text.textContent = { open: "Road Open", closed: "Road Closed", seasonal: "Seasonal — Check Before Travel" }[item.roadStatus] || "Road Status";
+        paintRoadAlert(badge.querySelector("[data-road-alert]"), item.roadStatus || "unknown");
+      }
     }
 
     const choiceCard = document.querySelector(`[data-destination-card="${slug}"]`);
@@ -2990,11 +3118,20 @@ async function syncDestinationsFromApi() {
         const strong = meta.querySelector("strong");
         if (strong) strong.innerHTML = `${formatPKR(item.startingPrice)} <small>/ person</small>`;
       }
+      const roadBtn = choiceCard.querySelector(".road-button .traffic-light");
+      if (roadBtn) roadBtn.dataset.roadState = item.roadStatus || "unknown";
     }
   });
+  // Deep link to a newly added destination: destinations.html#swat
+  const hash = window.location.hash.replace("#", "");
+  if (hash && destinationData[hash] && document.getElementById("destination-detail") && currentDestinationKey !== hash) {
+    const chip = document.querySelector(`[data-switch-destination="${hash}"]`);
+    if (chip) chip.click();
+  }
   if (typeof renderDestination === "function" && currentDestinationKey) {
     renderDestination(currentDestinationKey);
   }
+  if (typeof bindFavoriteButtons === "function") bindFavoriteButtons();
   document.documentElement.dataset.apiDestinations = "connected";
 }
 
@@ -4257,7 +4394,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   function choose(item){input.value=item.value;close();input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();}
   function render(){
     const q=input.value.trim().toLowerCase();
-    current=q?items.filter(i=>fuzzyMatches(q,i.label+" "+i.sub)).sort((a,b)=>fuzzyScore(q,a.label+" "+a.sub)-fuzzyScore(q,b.label+" "+b.sub)).slice(0,7):[];
+    current=q?allItems().filter(i=>fuzzyMatches(q,i.label+" "+i.sub)).sort((a,b)=>fuzzyScore(q,a.label+" "+a.sub)-fuzzyScore(q,b.label+" "+b.sub)).slice(0,7):[];
     if(!current.length){close();return;}
     list.innerHTML=current.map((i,idx)=>`<li role="option" id="suggest-${idx}" aria-selected="${idx===active}" class="${idx===active?"active":""}"><strong>${i.label}</strong><small>${i.sub}</small></li>`).join("");
     list.hidden=false;input.setAttribute("aria-expanded","true");
@@ -4494,13 +4631,12 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   const list=document.getElementById("global-suggestions");
   const destName={hunza:"Hunza",skardu:"Skardu",naran:"Naran Kaghan"};
   const items=[];
+  const destinationItems=()=>Object.entries(typeof destinationData!=="undefined"?destinationData:{}).map(([slug,d])=>({label:d.shortName||d.name,sub:`Destination · ${d.region||"Pakistan"}`,url:`destinations.html#${slug}`}));
+  const allItems=()=>{const seen=new Set();return [...destinationItems(),...items].filter(i=>{const k=i.label+"|"+i.url;if(seen.has(k))return false;seen.add(k);return true;});};
   (typeof FALLBACK_HOTELS!=="undefined"?FALLBACK_HOTELS:[]).forEach(h=>items.push({
     label:h.name,sub:`Hotel · ${h.location||destName[h.destination]||""}`,
     url:`hotel-detail.html?hotel=${hotelSlug(h.name)}`}));
-  [["Hunza","Destination · Gilgit-Baltistan","destinations.html#hunza"],
-   ["Skardu","Destination · Gilgit-Baltistan","destinations.html#skardu"],
-   ["Naran Kaghan","Destination · Khyber Pakhtunkhwa","destinations.html#naran"],
-   ["Toyota Corolla","Car Rental · Sedan","rent-a-car.html"],
+  [["Toyota Corolla","Car Rental · Sedan","rent-a-car.html"],
    ["Suzuki Bolan","Car Rental · Van","rent-a-car.html"],
    ["Toyota Land Cruiser Prado","Car Rental · SUV / 4x4","rent-a-car.html"],
    ["Toyota Hiace Van","Car Rental · Hiace","rent-a-car.html"],
@@ -4519,7 +4655,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   function close(){list.hidden=true;input.setAttribute("aria-expanded","false");active=-1;}
   function render(){
     const q=input.value.trim().toLowerCase();
-    current=q?items.filter(i=>fuzzyMatches(q,i.label+" "+i.sub)).sort((a,b)=>fuzzyScore(q,a.label+" "+a.sub)-fuzzyScore(q,b.label+" "+b.sub)).slice(0,8):[];
+    current=q?allItems().filter(i=>fuzzyMatches(q,i.label+" "+i.sub)).sort((a,b)=>fuzzyScore(q,a.label+" "+a.sub)-fuzzyScore(q,b.label+" "+b.sub)).slice(0,8):[];
     if(!current.length){close();return;}
     list.innerHTML=current.map((i,idx)=>`<li role="option" id="gsuggest-${idx}" aria-selected="${idx===active}" class="${idx===active?"active":""}"><strong>${i.label}</strong><small>${i.sub}</small></li>`).join("");
     list.hidden=false;input.setAttribute("aria-expanded","true");
@@ -4535,7 +4671,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
     e.preventDefault();
     if(active>=0&&current[active]){window.location.href=current[active].url;return;}
     const q=input.value.trim().toLowerCase(); if(!q)return;
-    const hit=items.filter(i=>fuzzyMatches(q,i.label+" "+i.sub)).sort((a,b)=>fuzzyScore(q,a.label+" "+a.sub)-fuzzyScore(q,b.label+" "+b.sub))[0];
+    const hit=allItems().filter(i=>fuzzyMatches(q,i.label+" "+i.sub)).sort((a,b)=>fuzzyScore(q,a.label+" "+a.sub)-fuzzyScore(q,b.label+" "+b.sub))[0];
     window.location.href=hit?hit.url:`hotels.html`;
   });
   document.addEventListener("click",e=>{if(!form.contains(e.target))close();});
