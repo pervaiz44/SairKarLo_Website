@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270102-16">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270102-17">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -230,6 +230,14 @@
               </div>
             </fieldset>
             <fieldset class="budget-fieldset">
+              <legend>Food Style <small>Per person, per day — estimated</small></legend>
+              <div class="option-grid three">
+                <button type="button" data-food-style="simple"><strong>Simple</strong><span>Dhaba style</span><small data-food-label="simple">PKR 1,500 / day</small></button>
+                <button type="button" data-food-style="standard"><strong>Standard</strong><span>Restaurant</span><small data-food-label="standard">PKR 2,500 / day</small></button>
+                <button type="button" data-food-style="premium"><strong>Premium</strong><span>Best restaurants</span><small data-food-label="premium">PKR 4,000 / day</small></button>
+              </div>
+            </fieldset>
+            <fieldset class="budget-fieldset">
               <legend>Interests <small>Choose any</small></legend>
               <div class="planner-chips" id="interest-chips">
                 <button type="button" data-interest="Adventure">Adventure</button>
@@ -329,7 +337,7 @@
           <div class="breakdown-list">
             <div class="breakdown-row"><span class="breakdown-icon hotel"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span><div><strong>Hotel</strong><small id="hotel-detail">Not selected</small></div><p id="hotel-cost">—</p><span class="breakdown-percent" id="hotel-percent">—</span></div>
             <div class="breakdown-row"><span class="breakdown-icon transport"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></span><div><strong>Transport</strong><small id="transport-detail">Not selected</small></div><p id="transport-cost">—</p><span class="breakdown-percent" id="transport-percent">—</span></div>
-            <div class="breakdown-row"><span class="breakdown-icon food"><svg class="icon" aria-hidden="true"><use href="#icon-tag"></use></svg></span><div><strong>Food</strong><small>Breakfast, lunch & dinner</small></div><p id="food-cost">—</p><span class="breakdown-percent" id="food-percent">—</span></div>
+            <div class="breakdown-row"><span class="breakdown-icon food"><svg class="icon" aria-hidden="true"><use href="#icon-tag"></use></svg></span><div><strong>Food</strong><small id="food-detail">Breakfast, lunch & dinner</small></div><p id="food-cost">—</p><span class="breakdown-percent" id="food-percent">—</span></div>
             <div class="breakdown-row"><span class="breakdown-icon activities"><svg class="icon" aria-hidden="true"><use href="#icon-map-pin"></use></svg></span><div><strong>Activities</strong><small>Tours, entry tickets & guide</small></div><p id="activities-cost">—</p><span class="breakdown-percent" id="activities-percent">—</span></div>
           </div>
 
@@ -531,6 +539,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270102-16"></script>
+  <script defer src="assets/js/script.js?v=20270102-17"></script>
 </body>
 </html>

@@ -1256,6 +1256,11 @@ if (budgetForm) {
   let selectedDestination = "";
   let selectedHotelTier = "";
   let selectedTransport = "";
+  let selectedFoodStyle = "";
+  // Food rates: Admin > Budget Rates overrides these fallbacks on load.
+  const foodRates = { simple: 1500, standard: 2500, premium: 4000 };
+  const foodStyleNames = { simple: "Simple (Dhaba)", standard: "Standard (Restaurant)", premium: "Premium" };
+  let fallbackRates = null;
   let latestEstimate = null;
   let wizardStep = 1;
   let selectedGroupType = "";
@@ -1306,6 +1311,7 @@ if (budgetForm) {
         `${state.days} days • ${state.travelers} travelers${state.groupType ? ` • ${state.groupType}` : ""}`,
         state.departureDate ? `${state.departureDate}${state.returnDate ? ` → ${state.returnDate}` : ""}${state.flexibleDates ? " (flexible)" : ""}` : (state.flexibleDates ? "Flexible dates" : ""),
         selectedHotelTier ? `Hotel: ${selectedHotelTier}` : "",
+        selectedFoodStyle ? `Food: ${foodStyleNames[selectedFoodStyle]} — ${money(foodRates[selectedFoodStyle])} / person / day` : "",
         selectedTransport ? `Transport: ${selectedTransport === "owncar" ? "Own Car" : selectedTransport}` : "",
         state.interests.length ? `Interests: ${state.interests.join(", ")}` : "",
       ].filter(Boolean);
@@ -1320,16 +1326,16 @@ if (budgetForm) {
       ? (updated ? `Road updated: ${updated} • Confirm on WhatsApp before travel` : "Confirm on WhatsApp before travel — mountain weather can change roads quickly.")
       : "Select a destination to see its road status with your budget.");
   }
-  function scenarioEstimate(tier, transport, days, travelers, rooms) {
+  function scenarioEstimate(tier, transport, days, travelers, rooms, foodStyle = "standard") {
     const data = budgetData[selectedDestination];
     if (!data) return null;
     const nights = Math.max(1, days - 1);
     const hotelCost = categoryIncluded("hotel") ? data.hotel[tier] * nights * rooms : 0;
     const transportCost = categoryIncluded("transport") ? (transport === "bus" ? data.transport.bus * travelers : data.transport[transport]) : 0;
-    const foodCost = categoryIncluded("food") ? data.foodPerPersonDay * travelers * days : 0;
+    const foodCost = categoryIncluded("food") ? foodRates[foodStyle] * travelers * days : 0;
     const activitiesCost = categoryIncluded("activities") ? data.activitiesPerPersonDay * travelers * days : 0;
     const total = hotelCost + transportCost + foodCost + activitiesCost;
-    return { tier, transport, hotelCost, transportCost, foodCost, activitiesCost, total, perPerson: total / travelers };
+    return { tier, transport, foodStyle, hotelCost, transportCost, foodCost, activitiesCost, total, perPerson: total / travelers };
   }
   function renderScenarios(days, travelers, rooms) {
     const grid = document.getElementById("scenario-grid");
@@ -1340,12 +1346,12 @@ if (budgetForm) {
       return;
     }
     const scenarios = [
-      { key: "budget", title: "Budget", tier: "budget", transport: "bus", includes: "Budget hotel, bus travel, simple food and main sightseeing. Best for saving money." },
-      { key: "standard", title: "Standard", tier: "standard", transport: "coaster", includes: "Comfortable hotel, coaster / van, regular food and popular activities. Best balance." },
-      { key: "premium", title: "Premium", tier: "luxury", transport: "private", includes: "Luxury stay, private car with driver, relaxed food and activities. Best comfort." },
+      { key: "budget", title: "Budget", tier: "budget", transport: "bus", foodStyle: "simple", includes: "Budget hotel, bus travel, simple food and main sightseeing. Best for saving money." },
+      { key: "standard", title: "Standard", tier: "standard", transport: "coaster", foodStyle: "standard", includes: "Comfortable hotel, coaster / van, regular food and popular activities. Best balance." },
+      { key: "premium", title: "Premium", tier: "luxury", transport: "private", foodStyle: "premium", includes: "Luxury stay, private car with driver, relaxed food and activities. Best comfort." },
     ];
     grid.innerHTML = scenarios.map((sc) => {
-      const e = scenarioEstimate(sc.tier, sc.transport, days, travelers, rooms);
+      const e = scenarioEstimate(sc.tier, sc.transport, days, travelers, rooms, sc.foodStyle);
       const active = selectedHotelTier === sc.tier && selectedTransport === sc.transport;
       return `<article class="scenario-card${active ? " active" : ""}">
         <span class="scenario-tag">${sc.title}${sc.key === "standard" ? " • Recommended" : ""}</span>
@@ -1354,18 +1360,20 @@ if (budgetForm) {
         <ul>
           <li><span>Hotel (${sc.tier})</span><strong>${money(e.hotelCost)}</strong></li>
           <li><span>Transport (${sc.transport === "bus" ? "Bus" : sc.transport === "coaster" ? "Coaster / Van" : "Private Car"})</span><strong>${money(e.transportCost)}</strong></li>
-          <li><span>Food</span><strong>${money(e.foodCost)}</strong></li>
+          <li><span>Food (${sc.foodStyle})</span><strong>${money(e.foodCost)}</strong></li>
           <li><span>Activities</span><strong>${money(e.activitiesCost)}</strong></li>
         </ul>
         <p>${sc.includes}</p>
         <p class="scenario-estimated">Estimated rates — confirm final price on WhatsApp.</p>
-        <button type="button" data-apply-scenario="${sc.key}" data-scenario-tier="${sc.tier}" data-scenario-transport="${sc.transport}">${active ? "Selected Plan" : `Select ${sc.title} Plan`}</button>
+        <button type="button" data-apply-scenario="${sc.key}" data-scenario-tier="${sc.tier}" data-scenario-transport="${sc.transport}" data-scenario-food="${sc.foodStyle}">${active ? "Selected Plan" : `Select ${sc.title} Plan`}</button>
       </article>`;
     }).join("");
     grid.querySelectorAll("[data-apply-scenario]").forEach((button) => {
       button.addEventListener("click", () => {
         selectedHotelTier = button.dataset.scenarioTier;
         selectedTransport = button.dataset.scenarioTransport;
+        selectedFoodStyle = button.dataset.scenarioFood || selectedFoodStyle;
+        document.querySelectorAll("[data-food-style]").forEach((item) => item.classList.toggle("active", item.dataset.foodStyle === selectedFoodStyle));
         selectedTripStyle = button.dataset.applyScenario === "premium" ? "premium" : button.dataset.applyScenario;
         document.querySelectorAll("[data-hotel-tier]").forEach((item) => item.classList.toggle("active", item.dataset.hotelTier === selectedHotelTier));
         document.querySelectorAll("[data-transport]").forEach((item) => item.classList.toggle("active", item.dataset.transport === selectedTransport));
@@ -1506,6 +1514,7 @@ if (budgetForm) {
   function wizardStepValid(step) {
     if (step === 1 && !selectedDestination) return "Please select a destination first — Hunza, Skardu or Naran Kaghan.";
     if (step === 3 && !selectedHotelTier) return "Please choose a trip style or hotel tier to continue.";
+    if (step === 3 && !selectedFoodStyle) return "Please choose a food style — Simple, Standard or Premium.";
     if (step === 5 && !selectedTransport) return "Please select transport to finish your plan.";
     return "";
   }
@@ -1518,6 +1527,9 @@ if (budgetForm) {
     document.querySelectorAll("[data-transport-label]").forEach((label) => {
       const rate = data?.transport[label.dataset.transportLabel];
       label.textContent = !data ? "Select destination first" : rate ? money(rate) : "Not available";
+    });
+    document.querySelectorAll("[data-food-label]").forEach((label) => {
+      label.textContent = `${money(foodRates[label.dataset.foodLabel])} / person / day`;
     });
     updateOwnCarNote();
   }
@@ -1632,6 +1644,7 @@ if (budgetForm) {
   function missingBudgetStep() {
     if (!selectedDestination) return { step: 1, text: "Please select a destination first — Hunza, Skardu or Naran Kaghan." };
     if (!selectedHotelTier) return { step: 3, text: "Please choose a trip style or hotel tier, then press Calculate." };
+    if (!selectedFoodStyle) return { step: 3, text: "Please choose a food style — Simple, Standard or Premium — then press Calculate." };
     if (!selectedTransport) return { step: 5, text: "Please select transport, then press Calculate." };
     if (selectedTransport === "owncar" && !ownCarFuel()) return { step: 5, text: "Please select fuel type and write fuel price and car average for Own Car." };
     return null;
@@ -1647,7 +1660,7 @@ if (budgetForm) {
     const travelers = Math.max(1, Number(travelersInput.value || 1));
     const data = budgetData[selectedDestination];
 
-    if (!data || !selectedHotelTier || !selectedTransport) {
+    if (!data || !selectedHotelTier || !selectedTransport || !selectedFoodStyle) {
       latestEstimate = null;
       document.getElementById("breakdown-subtitle").textContent = "Select destination, hotel tier and transport";
       document.getElementById("destination-pill").textContent = data ? data.name : "Select destination";
@@ -1692,7 +1705,8 @@ if (budgetForm) {
     const transportRate = data.transport[selectedTransport];
     const hotelCost = categoryIncluded("hotel") ? hotelRate * nights * rooms : 0;
     const transportCost = categoryIncluded("transport") ? (selectedTransport === "owncar" ? fuel.cost : selectedTransport === "bus" ? transportRate * travelers : transportRate) : 0;
-    const foodCost = categoryIncluded("food") ? data.foodPerPersonDay * travelers * days : 0;
+    const foodRate = foodRates[selectedFoodStyle];
+    const foodCost = categoryIncluded("food") ? foodRate * travelers * days : 0;
     const activitiesCost = categoryIncluded("activities") ? data.activitiesPerPersonDay * travelers * days : 0;
     const total = hotelCost + transportCost + foodCost + activitiesCost;
     const perPerson = total / travelers;
@@ -1707,6 +1721,8 @@ if (budgetForm) {
       transport: selectedTransport,
       transportLabel: selectedTransport === "owncar" ? `Own Car (${fuel.fuelType})` : selectedTransport === "private" ? "Private Car" : selectedTransport === "coaster" ? "Coaster / Van" : "Bus",
       hotelRate,
+      foodStyle: selectedFoodStyle,
+      foodRatePerPersonDay: foodRate,
       hotelCost,
       transportCost,
       foodCost,
@@ -1729,6 +1745,8 @@ if (budgetForm) {
     document.getElementById("breakdown-subtitle").textContent = `For ${days} days • ${travelers} travelers • ${data.name}`;
     document.getElementById("hotel-detail").textContent = `${nights} nights × ${money(hotelRate)} • ${rooms} room${rooms > 1 ? "s" : ""} • ${selectedHotelTier}`;
     document.getElementById("transport-detail").textContent = selectedTransport === "owncar" ? `Own Car • ${fuel.fuelType} • ${fuel.litres.toFixed(1)} litres • ${fuel.km} km round trip` : `${selectedTransport === "private" ? "Private Car" : selectedTransport === "coaster" ? "Coaster / Van" : "Bus per person"} • Round trip`;
+    const foodDetail = document.getElementById("food-detail");
+    if (foodDetail) foodDetail.textContent = `${foodStyleNames[selectedFoodStyle]} • ${money(foodRate)} × ${travelers} travelers × ${days} days`;
     setBreakdown("hotel", hotelCost, total);
     setBreakdown("transport", transportCost, total);
     setBreakdown("food", foodCost, total);
@@ -1759,6 +1777,14 @@ if (budgetForm) {
     button.addEventListener("click", () => {
       selectedHotelTier = button.dataset.hotelTier;
       document.querySelectorAll("[data-hotel-tier]").forEach((item) => item.classList.toggle("active", item === button));
+      calculateBudget();
+    });
+  });
+
+  document.querySelectorAll("[data-food-style]").forEach((button) => {
+    button.addEventListener("click", () => {
+      selectedFoodStyle = button.dataset.foodStyle;
+      document.querySelectorAll("[data-food-style]").forEach((item) => item.classList.toggle("active", item === button));
       calculateBudget();
     });
   });
@@ -1897,6 +1923,34 @@ if (budgetForm) {
     }
   })();
 
+  // Admin > Budget Rates: food + fallback estimate rates. Hardcoded
+  // values above stay as fallback if the API is unreachable.
+  window.setTimeout(async () => {
+    try {
+      const rates = typeof fetchFromApi === "function" ? await fetchFromApi("/content/budget-rates") : null;
+      if (!rates) return;
+      const pick = (v, fallback) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : fallback);
+      foodRates.simple = pick(rates.foodSimple, foodRates.simple);
+      foodRates.standard = pick(rates.foodStandard, foodRates.standard);
+      foodRates.premium = pick(rates.foodPremium, foodRates.premium);
+      fallbackRates = {
+        hotel: { budget: pick(rates.hotelBudget, 3500), standard: pick(rates.hotelStandard, 6000), luxury: pick(rates.hotelLuxury, 10000) },
+        transport: { private: pick(rates.transportPrivate, 55000), coaster: pick(rates.transportCoaster, 40000), bus: pick(rates.transportBus, 10000) },
+        activitiesPerPersonDay: pick(rates.activitiesPerPersonDay, 1500),
+      };
+      window.__sairkarloFallbackRates = fallbackRates;
+      // Apply fallback to Admin-added destinations already registered.
+      Object.entries(budgetData).forEach(([slug, entry]) => {
+        if (["hunza", "skardu", "naran"].includes(slug)) return;
+        entry.hotel = { ...fallbackRates.hotel };
+        entry.transport = { ...fallbackRates.transport };
+        entry.activitiesPerPersonDay = fallbackRates.activitiesPerPersonDay;
+      });
+      updateRateLabels();
+      calculateBudget();
+    } catch {}
+  }, 0);
+
   budgetForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const missing = missingBudgetStep();
@@ -1946,7 +2000,7 @@ if (budgetForm) {
       `Days: ${e.days}, Travelers: ${e.travelers}`,
       `Hotel: ${money(e.hotelCost)}`,
       `Transport: ${money(e.transportCost)}`,
-      `Food: ${money(e.foodCost)}`,
+      `Food (${e.foodStyle || "standard"}): ${money(e.foodCost)}`,
       `Activities: ${money(e.activitiesCost)}`,
       `Total: ${money(e.total)}`,
       `Per Person: ${money(e.perPerson)}`,
@@ -1961,7 +2015,7 @@ if (budgetForm) {
     const e = latestEstimate;
     const date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
     const pct = (v) => Math.round(v / e.total * 100) + "%";
-    const rows = [["Hotel (" + e.hotelTier + ", " + e.nights + " nights, " + e.rooms + " room(s))", e.hotelCost], ["Transport (" + e.transportLabel + ", round trip)", e.transportCost], ["Food", e.foodCost], ["Activities", e.activitiesCost]]
+    const rows = [["Hotel (" + e.hotelTier + ", " + e.nights + " nights, " + e.rooms + " room(s))", e.hotelCost], ["Transport (" + e.transportLabel + ", round trip)", e.transportCost], ["Food (" + (e.foodStyle || "standard") + ", " + money(e.foodRatePerPersonDay || foodRates.standard) + " / person / day)", e.foodCost], ["Activities", e.activitiesCost]]
       .map(([label, v]) => `<tr><td>${label}</td><td style="text-align:right">${money(v)}</td><td style="text-align:right">${pct(v)}</td></tr>`).join("");
     const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>SairKarLo Trip Budget Summary — ${e.destination}</title></head>
 <body style="font-family:Arial,sans-serif;color:#10231d;max-width:760px;margin:32px auto;padding:0 20px">
@@ -3103,10 +3157,14 @@ function ensureDestinationUi(item, slug) {
   if (window.__sairkarloBudgetData && !window.__sairkarloBudgetData[slug]) {
     // Generic estimated rates for Admin-added destinations until real
     // hotel/car rates are entered; Budget Planner labels them estimated.
+    const fb = window.__sairkarloFallbackRates;
     window.__sairkarloBudgetData[slug] = {
-      name, hotel: { budget: 3500, standard: 6000, luxury: 10000 },
-      transport: { private: 55000, coaster: 40000, bus: 10000 }, roundTripKm: 900,
-      foodPerPersonDay: 2500, activitiesPerPersonDay: 1500,
+      name,
+      hotel: fb ? { ...fb.hotel } : { budget: 3500, standard: 6000, luxury: 10000 },
+      transport: fb ? { ...fb.transport } : { private: 55000, coaster: 40000, bus: 10000 },
+      roundTripKm: 900,
+      foodPerPersonDay: 2500,
+      activitiesPerPersonDay: fb ? fb.activitiesPerPersonDay : 1500,
     };
   }
   // Packing Planner destination button (registered by packing module)
