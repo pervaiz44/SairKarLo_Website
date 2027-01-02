@@ -95,7 +95,7 @@ window.addEventListener("scroll", () => {
 /* Premium navbar: accessible right slide-in menu on tablet/mobile. */
 (function initPremiumNavbar() {
   if (!header || !menuToggle || !mainNav) return;
-  const mobileQuery = window.matchMedia("(max-width: 1100px)");
+  const mobileQuery = window.matchMedia("(max-width: 900px)");
   const currentPage = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
 
   mainNav.querySelectorAll(".nav-link.active, .dropdown-menu a").forEach((link) => {
