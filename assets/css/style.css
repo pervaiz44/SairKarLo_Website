@@ -820,3 +820,7 @@ html[data-theme="dark"] .ai-action-save{background:#0a7a4e}
 .not-found-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
 @media (max-width:640px){.not-found-hero{padding:48px 0 60px}.not-found-actions .btn{flex:1 1 100%}}
 .not-found-hero .breadcrumb{align-items:center}
+
+/* Home hero background can be changed from Admin Panel > Home Content.
+   JS sets --sairkarlo-hero-image; default picture stays if API is down. */
+.home-premium .hero::before{background-image:var(--sairkarlo-hero-image,url("https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp"))}

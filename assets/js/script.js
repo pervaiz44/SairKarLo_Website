@@ -2577,10 +2577,137 @@ async function syncRoadStatusFromApi() {
   document.dispatchEvent(new CustomEvent("sairkarlo:road-status"));
 }
 
+
+function safeContentImageUrl(value) {
+  const url = String(value || "").trim();
+  if (!url || /[\s"'\\]/.test(url)) return "";
+  if (/^(https?:\/\/|data:image\/(jpeg|png|webp);base64,)/.test(url)) return url;
+  return "";
+}
+
+function applyHeroTitle(element, title) {
+  const clean = String(title || "").trim();
+  if (!clean) return;
+  const splitAt = clean.indexOf(". ");
+  if (splitAt > 0 && splitAt < clean.length - 2) {
+    element.textContent = "";
+    element.append(document.createTextNode(clean.slice(0, splitAt + 1)));
+    element.append(document.createElement("br"));
+    const span = document.createElement("span");
+    span.className = "hero-underline";
+    span.textContent = clean.slice(splitAt + 2);
+    element.append(span);
+  } else {
+    element.textContent = clean;
+  }
+}
+
+// Home page text and pictures from Admin Panel > Home Content. The built-in
+// copy/pictures are already on the page, so if the API is slow or down the
+// visitor still sees the complete home page; API values replace them after.
+async function syncHomeContentFromApi() {
+  if (!document.querySelector("[data-home], [data-home-img]")) return;
+  const content = await fetchFromApi("/content/home");
+  if (!content) return;
+  document.querySelectorAll("[data-home]").forEach((element) => {
+    const value = content[element.dataset.home];
+    if (typeof value !== "string" || !value.trim()) return;
+    if (element.dataset.home === "heroTitle") applyHeroTitle(element, value);
+    else element.textContent = value.trim();
+  });
+  document.querySelectorAll("[data-home-img]").forEach((img) => {
+    const url = safeContentImageUrl(content[img.dataset.homeImg]);
+    if (url) img.src = url;
+  });
+  const heroImage = safeContentImageUrl(content.heroImageUrl);
+  if (heroImage) {
+    document.documentElement.style.setProperty("--sairkarlo-hero-image", `url("${heroImage}")`);
+  }
+  document.documentElement.dataset.apiHomeContent = "connected";
+}
+
+function setLocationText(element, text) {
+  if (!element || !text) return;
+  const icon = element.querySelector("svg");
+  element.textContent = "";
+  if (icon) element.append(icon, document.createTextNode(" " + text));
+  else element.textContent = text;
+}
+
+// Destinations from Admin Panel > Destinations: photo, description, best
+// time, attractions, starting price and road data. Hardcoded destination
+// content stays as fallback until API values arrive.
+async function syncDestinationsFromApi() {
+  const items = await fetchFromApi("/destinations");
+  if (!items || !items.length) return;
+  items.forEach((item) => {
+    const slug = String(item.slug || "").toLowerCase();
+    const local = destinationData[slug];
+    if (!local) return;
+    if (item.name) local.name = item.name;
+    if (item.region) local.region = /pakistan/i.test(item.region) ? item.region : `${item.region}, Pakistan`;
+    const image = safeContentImageUrl(item.imageUrl);
+    if (image) local.image = image;
+    if (item.description) local.about = item.description;
+    if (item.bestTime) local.bestTime = /^best/i.test(item.bestTime) ? item.bestTime : `Best: ${item.bestTime}`;
+    if (item.bestDays) local.days = `Best for ${String(item.bestDays).replace(/days/i, "Days")}`;
+    if (item.altitude) local.altitude = /^altitude/i.test(item.altitude) ? item.altitude : `Altitude: ${item.altitude}`;
+    if (Array.isArray(item.tags) && item.tags.length) local.tags = item.tags;
+    if (Array.isArray(item.attractions) && item.attractions.length) {
+      local.places = item.attractions.map((name, index) => {
+        const previous = local.places[index] || [];
+        return [name, previous[1] || local.region.replace(", Pakistan", ""), previous[2] || local.image];
+      });
+    }
+    if (item.roadStatus) local.roadStatus = item.roadStatus;
+    if (item.roadNote) local.roadText = item.roadNote;
+    if (item.updatedAt) local.roadUpdatedAt = item.updatedAt;
+    if (item.rating) local.rating = item.rating;
+    local.reviewsCount = item.reviewsCount || 0;
+
+    const homeCard = document.querySelector(`[data-home-destination="${slug}"]`);
+    if (homeCard) {
+      const img = homeCard.querySelector(".card-media img");
+      if (img && image) img.src = image;
+      const title = homeCard.querySelector("h3");
+      if (title && item.name) title.textContent = item.name;
+      if (item.region) setLocationText(homeCard.querySelector(".location"), item.region);
+      const price = homeCard.querySelector(".price strong");
+      if (price && item.startingPrice) price.textContent = formatPKR(item.startingPrice);
+    }
+
+    const choiceCard = document.querySelector(`[data-destination-card="${slug}"]`);
+    if (choiceCard) {
+      const img = choiceCard.querySelector(".destination-choice-media img");
+      if (img && image) img.src = image;
+      const title = choiceCard.querySelector("h3");
+      if (title && item.name) title.textContent = item.name;
+      if (item.region) setLocationText(choiceCard.querySelector(".location"), item.region);
+      const desc = choiceCard.querySelector(".destination-choice-body > p:not(.location):not(.price-note)");
+      if (desc && item.shortDescription) desc.textContent = item.shortDescription;
+      const meta = choiceCard.querySelector(".choice-meta");
+      if (meta && item.bestDays) {
+        const span = meta.querySelector("span");
+        if (span) span.textContent = `Best for ${String(item.bestDays).toLowerCase()}`;
+      }
+      if (meta && item.startingPrice) {
+        const strong = meta.querySelector("strong");
+        if (strong) strong.innerHTML = `${formatPKR(item.startingPrice)} <small>/ person</small>`;
+      }
+    }
+  });
+  if (typeof renderDestination === "function" && currentDestinationKey) {
+    renderDestination(currentDestinationKey);
+  }
+  document.documentElement.dataset.apiDestinations = "connected";
+}
+
 syncHotelsFromApi();
 syncCarsFromApi();
 syncRoadStatusFromApi();
 syncBlogFromApi();
+syncHomeContentFromApi();
+syncDestinationsFromApi();
 
 async function syncBlogFromApi() {
   const grid = document.getElementById("blog-grid");

@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270102-3">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270102-4">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -189,8 +189,8 @@
       <div class="container hero-inner">
         <div class="hero-copy">
           <p class="hero-badge"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-map-pin"></use></svg> Pakistan's Northern Areas</p>
-          <h1>Discover More.<br><span class="hero-underline">Travel Smarter.</span></h1>
-          <p class="hero-text">Plan trips to Hunza, Skardu and Naran Kaghan with real rates, road updates, and trusted local stays — all in one place.</p>
+          <h1 data-home="heroTitle">Discover More.<br><span class="hero-underline">Travel Smarter.</span></h1>
+          <p class="hero-text" data-home="heroSubtitle">Plan trips to Hunza, Skardu and Naran Kaghan with real rates, road updates, and trusted local stays — all in one place.</p>
           <div class="hero-buttons">
             <a class="btn btn-yellow" href="destinations.html">Explore Destinations <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
             <a class="btn btn-ghost" href="https://www.youtube.com/results?search_query=Hunza+Valley+Pakistan" target="_blank" rel="noopener"><span class="play-icon" aria-hidden="true"><svg class="icon icon-sm icon-fill" aria-hidden="true"><use href="#icon-play"></use></svg></span> Watch Hunza Film</a>
@@ -198,10 +198,10 @@
         </div>
 
         <aside class="hero-card" aria-label="Hunza Valley highlight">
-          <img loading="eager" fetchpriority="high" decoding="async" src="https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp" alt="Hunza Valley and Attabad Lake">
+          <img loading="eager" fetchpriority="high" decoding="async" data-home-img="heroCardImageUrl" src="https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp" alt="Hunza Valley and Attabad Lake">
           <div>
-            <h2>Hunza Valley</h2>
-            <p>Attabad Lake • Gilgit-Baltistan</p>
+            <h2 data-home="heroCardTitle">Hunza Valley</h2>
+            <p data-home="heroCardSubtitle">Attabad Lake • Gilgit-Baltistan</p>
             <p class="stars favourite-label">Traveller favourite</p>
           </div>
         </aside>
@@ -233,14 +233,14 @@
         <div class="section-head">
           <div>
             <p class="eyebrow">Top Picks</p>
-            <h2>Popular Destinations</h2>
-            <p>Handpicked places loved by travelers across northern Pakistan.</p>
+            <h2 data-home="destinationsHeading">Popular Destinations</h2>
+            <p data-home="destinationsText">Handpicked places loved by travelers across northern Pakistan.</p>
           </div>
           <a class="view-link" href="destinations.html">View All Destinations <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
         </div>
 
         <div class="card-grid destination-grid">
-          <article class="destination-card" id="hunza">
+          <article class="destination-card" id="hunza" data-home-destination="hunza">
             <div class="card-media">
               <img src="https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp" alt="Hunza Valley with lake and mountains" loading="lazy" decoding="async">
               <span class="road-badge" data-road-badge="hunza"><svg class="traffic-light" data-road-state="open" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="1.5" width="10" height="21" rx="3"/><circle class="tl-red" cx="12" cy="6" r="2"/><circle class="tl-amber" cx="12" cy="12" r="2"/><circle class="tl-green" cx="12" cy="18" r="2"/></svg> <span data-road-text>Road Status</span></span>
@@ -259,7 +259,7 @@
             </div>
           </article>
 
-          <article class="destination-card" id="skardu">
+          <article class="destination-card" id="skardu" data-home-destination="skardu">
             <div class="card-media">
               <img src="https://www.imusafir.pk/blog/wp-content/uploads/2024/03/Shangrila_Lower_Kachura_Lake-1-2048x1356.jpg" alt="Skardu lake surrounded by mountains" loading="lazy" decoding="async">
               <span class="road-badge" data-road-badge="skardu"><svg class="traffic-light" data-road-state="open" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="1.5" width="10" height="21" rx="3"/><circle class="tl-red" cx="12" cy="6" r="2"/><circle class="tl-amber" cx="12" cy="12" r="2"/><circle class="tl-green" cx="12" cy="18" r="2"/></svg> <span data-road-text>Road Status</span></span>
@@ -278,7 +278,7 @@
             </div>
           </article>
 
-          <article class="destination-card" id="naran-kaghan">
+          <article class="destination-card" id="naran-kaghan" data-home-destination="naran">
             <div class="card-media">
               <img src="https://marveloustourism.com/wp-content/uploads/2024/05/Lake-Saiful-Malok-Naran-by-Marvelous-Tourism-International-1.jpg" alt="Naran Kaghan valley and lake" loading="lazy" decoding="async">
               <span class="road-badge" data-road-badge="naran"><svg class="traffic-light" data-road-state="seasonal" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="1.5" width="10" height="21" rx="3"/><circle class="tl-red" cx="12" cy="6" r="2"/><circle class="tl-amber" cx="12" cy="12" r="2"/><circle class="tl-green" cx="12" cy="18" r="2"/></svg> <span data-road-text>Road Status</span></span>
@@ -304,52 +304,52 @@
       <div class="container">
         <div class="center-head">
           <p class="eyebrow pill">Why Travel With Us</p>
-          <h2>Why SairKarLo?</h2>
-          <p>We make northern Pakistan travel simple, transparent and stress-free.</p>
+          <h2 data-home="whyHeading">Why SairKarLo?</h2>
+          <p data-home="whyText">We make northern Pakistan travel simple, transparent and stress-free.</p>
         </div>
 
         <div class="feature-grid">
           <article class="feature-card">
             <div class="feature-media">
-              <img decoding="async" src="https://primelinedrive.com/wp-content/uploads/2026/07/Karimabad-Hunza-pakistan.webp" alt="Mountain hotel terrace overlooking Hunza Valley" loading="lazy">
+              <img decoding="async" data-home-img="feature1ImageUrl" src="https://primelinedrive.com/wp-content/uploads/2026/07/Karimabad-Hunza-pakistan.webp" alt="Mountain hotel terrace overlooking Hunza Valley" loading="lazy">
               <span class="feature-label">Transparent Pricing</span>
             </div>
             <div class="feature-body">
-              <h3>Real Rates</h3>
-              <p>No hidden charges. Transparent PKR pricing for hotels, cars and tours.</p>
+              <h3 data-home="feature1Title">Real Rates</h3>
+              <p data-home="feature1Text">No hidden charges. Transparent PKR pricing for hotels, cars and tours.</p>
               <a class="feature-link" href="hotels.html">Check Hotel Rates <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
             </div>
           </article>
           <article class="feature-card">
             <div class="feature-media">
-              <img decoding="async" src="https://pohcdn.com/sites/default/files/styles/paragraph__text_with_image___twi_image/public/2021-11/Karakoram-Highway.jpeg" alt="Karakoram Highway passing through northern Pakistan mountains" loading="lazy">
+              <img decoding="async" data-home-img="feature2ImageUrl" src="https://pohcdn.com/sites/default/files/styles/paragraph__text_with_image___twi_image/public/2021-11/Karakoram-Highway.jpeg" alt="Karakoram Highway passing through northern Pakistan mountains" loading="lazy">
               <span class="feature-label">Road Updates</span>
             </div>
             <div class="feature-body">
-              <h3>Road Status</h3>
-              <p>Road updates for KKH, Skardu and Naran routes so you travel with confidence.</p>
+              <h3 data-home="feature2Title">Road Status</h3>
+              <p data-home="feature2Text">Road updates for KKH, Skardu and Naran routes so you travel with confidence.</p>
               <a class="feature-link" href="destinations.html">View Road Status <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
             </div>
           </article>
           <article class="feature-card">
             <div class="feature-media">
-              <img decoding="async" src="https://wanderingsmileys.com/wp-content/uploads/2026/11/smiley-club-travel-budgets.jpg" alt="Travel budget planning with a map, calculator and notebook" loading="lazy">
+              <img decoding="async" data-home-img="feature3ImageUrl" src="https://wanderingsmileys.com/wp-content/uploads/2026/11/smiley-club-travel-budgets.jpg" alt="Travel budget planning with a map, calculator and notebook" loading="lazy">
               <span class="feature-label">Smart Trip Costing</span>
             </div>
             <div class="feature-body">
-              <h3>Budget Planner</h3>
-              <p>Plan your complete trip cost in minutes — hotels, fuel, food and activities.</p>
+              <h3 data-home="feature3Title">Budget Planner</h3>
+              <p data-home="feature3Text">Plan your complete trip cost in minutes — hotels, fuel, food and activities.</p>
               <a class="feature-link" href="budget-planner.html">Plan My Budget <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
             </div>
           </article>
           <article class="feature-card">
             <div class="feature-media">
-              <img decoding="async" src="https://www.youngpioneertours.com/wp-content/uploads/2022/06/Pakistan-Karakoram-Highway-group.jpg" alt="Travellers with a local guide in northern Pakistan" loading="lazy">
+              <img decoding="async" data-home-img="feature4ImageUrl" src="https://www.youngpioneertours.com/wp-content/uploads/2022/06/Pakistan-Karakoram-Highway-group.jpg" alt="Travellers with a local guide in northern Pakistan" loading="lazy">
               <span class="feature-label">Local Travel Guidance</span>
             </div>
             <div class="feature-body">
-              <h3>Tour Guide</h3>
-              <p>Destination guidelines, best places, packing tips and local travel advice.</p>
+              <h3 data-home="feature4Title">Tour Guide</h3>
+              <p data-home="feature4Text">Destination guidelines, best places, packing tips and local travel advice.</p>
               <a class="feature-link" href="destinations.html#tour-guide">Explore Tour Guide <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
             </div>
           </article>
@@ -360,8 +360,8 @@
       <div class="container">
         <div class="section-head compact-head">
           <div>
-            <h2>Featured Hotels</h2>
-            <p>Comfortable stays with great views and warm hospitality.</p>
+            <h2 data-home="hotelsHeading">Featured Hotels</h2>
+            <p data-home="hotelsText">Comfortable stays with great views and warm hospitality.</p>
           </div>
           <a class="view-link" href="hotels.html">View All Hotels <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
         </div>
@@ -509,8 +509,8 @@
     <section class="cta-band" aria-label="Start planning your trip">
       <div class="container cta-band-inner">
         <div>
-          <h2>Your Next Adventure Starts Here</h2>
-          <p>Hunza, Skardu or Naran Kaghan — tell us your dates and we will help you plan the rest.</p>
+          <h2 data-home="ctaHeading">Your Next Adventure Starts Here</h2>
+          <p data-home="ctaText">Hunza, Skardu or Naran Kaghan — tell us your dates and we will help you plan the rest.</p>
         </div>
         <div class="cta-band-actions">
           <a class="btn btn-yellow" href="budget-planner.html">Plan My Trip <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
@@ -576,6 +576,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270102-3"></script>
+  <script defer src="assets/js/script.js?v=20270102-4"></script>
 </body>
 </html>
