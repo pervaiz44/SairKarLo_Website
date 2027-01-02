@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270102-8">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270102-9">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -176,12 +176,12 @@
             </article>
           </div>
 
-          <form class="contact-form" id="contact-form">
+          <form class="contact-form" id="contact-form" novalidate>
             <h2>Send Us a Message</h2>
             <p>Fill this form and it will open in WhatsApp with your message ready to send.</p>
             <div class="form-row">
-              <label>Your Name<input id="contact-name" type="text" placeholder="Enter your name" required></label>
-              <label>Phone Number<input id="contact-phone" type="tel" placeholder="03XX XXXXXXX" required></label>
+              <label>Your Name<input id="contact-name" type="text" placeholder="Enter your name" autocomplete="name" required><small class="field-error" id="contact-name-error" role="alert"></small></label>
+              <label>Phone Number<input id="contact-phone" type="tel" inputmode="tel" placeholder="03XX XXXXXXX" autocomplete="tel" required><small class="field-error" id="contact-phone-error" role="alert"></small></label>
             </div>
             <label>Subject
               <select id="contact-subject">
@@ -193,7 +193,7 @@
                 <option>Other</option>
               </select>
             </label>
-            <label>Message<textarea id="contact-message" rows="6" placeholder="Write your message..." required></textarea></label>
+            <label>Message<textarea id="contact-message" rows="6" placeholder="Write your message..." required></textarea><small class="field-error" id="contact-message-error" role="alert"></small></label>
             <button class="btn btn-yellow" type="submit">Send on WhatsApp</button>
           </form>
         </div>
@@ -262,6 +262,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270102-8"></script>
+  <script defer src="assets/js/script.js?v=20270102-9"></script>
 </body>
 </html>

@@ -1010,3 +1010,32 @@ html[data-theme="dark"] .home-faq{background:#0a1b15}
 
 .car-routes{display:inline-block;margin:6px 0 2px;padding:4px 10px;border-radius:999px;background:#e7f4ec;color:#14532d;font-size:.8rem;font-weight:600;line-height:1.35}
 .car-routes.all-routes{background:#fff3c4;color:#7a5b00}
+
+/* 2 Jan 2027 laptop-test fixes */
+.logo{letter-spacing:-.04em}
+.logo-i{position:relative;display:inline-block}
+.logo-pin{position:absolute;left:50%;top:-.05em;width:.38em;height:.38em;transform:translateX(-50%);fill:var(--yellow);pointer-events:none}
+.road-alert{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:.78rem;font-weight:900;letter-spacing:.08em;line-height:1;vertical-align:middle;white-space:nowrap}
+.road-alert::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.road-alert[data-road-state="closed"]{background:#dc2626;color:#fff;box-shadow:0 8px 20px rgba(220,38,38,.4)}
+.road-alert[data-road-state="open"]{background:#059669;color:#fff;box-shadow:0 8px 20px rgba(5,150,105,.35)}
+.road-alert[data-road-state="seasonal"],.road-alert[data-road-state="unknown"]{background:#f59e0b;color:#231a00;box-shadow:0 8px 20px rgba(245,158,11,.35)}
+.road-status-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.road-badge{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap}
+.hotel-hero-search{grid-column:1/-1;width:100%;max-width:1120px;grid-template-columns:minmax(150px,1.35fr) minmax(140px,1fr) minmax(140px,1fr) minmax(76px,.55fr) minmax(76px,.55fr) auto auto}
+.hotel-hero-search label{min-width:0}
+.hotel-hero-search select,.hotel-hero-search input{min-width:0}
+.hotel-hero-search-btn{min-width:152px;min-height:46px;padding:0 22px;border-radius:999px;font-size:14px;white-space:nowrap}
+.hotel-hero-reset{min-height:46px;padding:0 16px;border-radius:999px;white-space:nowrap}
+@media(max-width:1180px){.hotel-hero-search{grid-template-columns:repeat(3,minmax(0,1fr))}.hotel-hero-search-btn,.hotel-hero-reset{width:100%}}
+@media(max-width:640px){.hotel-hero-search{grid-template-columns:1fr 1fr}.hotel-hero-search-btn{grid-column:1/-1}}
+.rent-search{grid-template-columns:minmax(150px,1.1fr) minmax(160px,1.1fr) minmax(100px,.65fr) minmax(120px,.85fr) minmax(130px,.95fr) auto;gap:12px;align-items:end}
+.rent-search label{min-width:0}
+.rent-search select{min-width:0;width:100%}
+.rent-search-button{min-width:148px;min-height:46px;height:46px;padding:0 22px;border-radius:999px;font-size:14px;white-space:nowrap;align-self:end}
+@media(max-width:1100px){.rent-search{grid-template-columns:repeat(3,minmax(0,1fr))}.rent-search-button{grid-column:auto;width:100%}}
+@media(max-width:640px){.rent-search{grid-template-columns:1fr 1fr}.rent-search-button{grid-column:1/-1}}
+@media(max-width:420px){.rent-search{grid-template-columns:1fr}}
+.field-error{display:block;min-height:0;margin-top:5px;color:#dc2626;font-size:.82rem;font-weight:650;line-height:1.35}
+.field-error:empty{display:none}
+.input-invalid{border-color:#dc2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.14)!important}

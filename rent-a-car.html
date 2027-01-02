@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270102-8">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270102-9">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -179,8 +179,13 @@
             <option>Hunza</option><option>Skardu</option><option>Naran Kaghan</option><option>Gilgit</option>
           </select>
         </label>
-        <label><span>Pickup Date</span><input id="pickup-date" type="date"></label>
-        <label><span>Return Date</span><input id="return-date" type="date"></label>
+        <label><span>Total Days</span>
+          <select id="rent-days">
+            <option value="1">1 Day</option><option value="2">2 Days</option><option value="3">3 Days</option>
+            <option value="4">4 Days</option><option value="5">5 Days</option><option value="6">6 Days</option>
+            <option value="7">7 Days</option><option value="10">10 Days</option><option value="15">15 Days</option>
+          </select>
+        </label>
         <label><span>Passengers</span>
           <select id="passengers">
             <option value="2">2 Passengers</option><option value="4">4 Passengers</option>
@@ -492,6 +497,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270102-8"></script>
+  <script defer src="assets/js/script.js?v=20270102-9"></script>
 </body>
 </html>

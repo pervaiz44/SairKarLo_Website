@@ -41,6 +41,47 @@ function friendlyError(error, fallback = "Something went wrong. Please try again
 function trafficLightMarkup(state = "unknown") {
   return `<svg class="traffic-light" data-road-state="${state}" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="1.5" width="10" height="21" rx="3"/><circle class="tl-red" cx="12" cy="6" r="2"/><circle class="tl-amber" cx="12" cy="12" r="2"/><circle class="tl-green" cx="12" cy="18" r="2"/></svg>`;
 }
+function roadAlertLabel(state) {
+  return { open: "OPEN", closed: "CLOSED", seasonal: "CHECK" }[state] || "CHECK";
+}
+function paintRoadAlert(el, state) {
+  if (!el) return;
+  const normalized = ["open", "closed", "seasonal"].includes(state) ? state : "unknown";
+  el.dataset.roadState = normalized;
+  el.textContent = roadAlertLabel(normalized);
+  el.setAttribute("aria-label", `Road status: ${roadAlertLabel(normalized)}`);
+}
+const NAME_RE = /^[A-Za-z][A-Za-z .'-]*$/;
+function validPersonName(value) {
+  const name = String(value || "").trim();
+  return NAME_RE.test(name) && name.replace(/[^A-Za-z]/g, "").length >= 3;
+}
+function normalizePkPhone(value) {
+  let digits = String(value || "").replace(/[\s-]/g, "");
+  if (digits.startsWith("+92")) digits = "0" + digits.slice(3);
+  else if (digits.startsWith("92") && digits.length === 12) digits = "0" + digits.slice(2);
+  return digits;
+}
+function validPkPhone(value) {
+  return /^03\d{9}$/.test(normalizePkPhone(value));
+}
+function setFieldError(input, errorId, message) {
+  const error = document.getElementById(errorId);
+  if (error) error.textContent = message || "";
+  if (input) {
+    input.classList.toggle("input-invalid", Boolean(message));
+    input.setAttribute("aria-invalid", message ? "true" : "false");
+  }
+  return !message;
+}
+function guardNamePhoneInputs(nameInput, phoneInput) {
+  nameInput?.addEventListener("input", () => {
+    nameInput.value = nameInput.value.replace(/[^A-Za-z .'-]/g, "");
+  });
+  phoneInput?.addEventListener("input", () => {
+    phoneInput.value = phoneInput.value.replace(/[^0-9+\s-]/g, "").slice(0, 15);
+  });
+}
 function formatUpdatedDate(value) {
   if (!value) return "";
   const date = new Date(value);
@@ -480,6 +521,7 @@ function renderDestination(key) {
   setText("road-text", destination.roadText);
   const traffic = document.getElementById("road-traffic");
   if (traffic) traffic.innerHTML = trafficLightMarkup(destination.roadStatus || "unknown");
+  paintRoadAlert(document.getElementById("road-alert"), destination.roadStatus || "unknown");
   const updatedLabel = formatUpdatedDate(destination.roadUpdatedAt);
   setText("road-updated", updatedLabel ? `Updated: ${updatedLabel} • Confirm on WhatsApp` : "Updated: confirm on WhatsApp before travel");
   setText("about-title", `About ${destination.shortName}`);
@@ -877,8 +919,7 @@ if (carGrid) {
   const carCards = Array.from(document.querySelectorAll("[data-car-card]"));
   const pickupCity = document.getElementById("pickup-city");
   const rentDestination = document.getElementById("rent-destination");
-  const pickupDate = document.getElementById("pickup-date");
-  const returnDate = document.getElementById("return-date");
+  const rentDays = document.getElementById("rent-days");
   const passengers = document.getElementById("passengers");
   const tripType = document.getElementById("trip-type");
   const carSort = document.getElementById("car-sort");
@@ -905,19 +946,8 @@ if (carGrid) {
   }
   carCards.forEach(ensureRouteBadge);
 
-  const todayValue = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split("T")[0];
-  if (pickupDate) pickupDate.min = todayValue;
-  if (returnDate) returnDate.min = todayValue;
-
   function tripDays() {
-    if (!pickupDate.value || !returnDate.value) return 1;
-    const start = new Date(`${pickupDate.value}T00:00:00`);
-    const end = new Date(`${returnDate.value}T00:00:00`);
-    const diff = Math.round((end - start) / 86400000);
-    return diff >= 0 ? diff + 1 : 0;
-  }
-  function formatDate(value) {
-    return value ? new Date(`${value}T00:00:00`).toLocaleDateString("en-PK", { day: "numeric", month: "long", year: "numeric" }) : "Flexible date";
+    return Math.max(1, Number(rentDays?.value || 1));
   }
   function carDailyPrice(card) {
     const fromData = Number(card.dataset.price || 0);
@@ -950,8 +980,7 @@ if (carGrid) {
       ];
       if (rentDestination.value) lines.push(`Destination: ${rentDestination.value}`);
       if (pickupCity.value && rentDestination.value) lines.push(`Route: ${pickupCity.value} \u2192 ${rentDestination.value}`);
-      lines.push(`Pickup Date: ${formatDate(pickupDate.value)}`);
-      if (returnDate.value) lines.push(`Return Date: ${formatDate(returnDate.value)} (${days} day${days > 1 ? "s" : ""})`);
+      lines.push(`Total Days: ${days} day${days > 1 ? "s" : ""}`);
       lines.push(`Passengers: ${passengers.value}`);
       lines.push(`Trip Type: ${tripType.value}`);
       if (days > 1) lines.push(`Estimated total: PKR ${(carDailyPrice(card) * days).toLocaleString("en-PK")} (driver included)`);
@@ -1015,7 +1044,7 @@ if (carGrid) {
     updateCarBookingLinks();
     filterCars();
   });
-  [rentDestination, pickupDate, returnDate, passengers, tripType].forEach((el) => {
+  [rentDestination, rentDays, passengers, tripType].forEach((el) => {
     el.addEventListener("change", () => { updateCarBookingLinks(); filterCars(); });
   });
   if (carSort) carSort.addEventListener("change", sortCars);
@@ -1023,12 +1052,6 @@ if (carGrid) {
   document.getElementById("rent-search").addEventListener("submit", (event) => {
     event.preventDefault();
     const days = tripDays();
-    if (days === 0) {
-      rentNote.textContent = "Return date must be on or after the pickup date. Please check your dates.";
-      showToast("Return date must be on or after the pickup date.", "error");
-      returnDate.focus();
-      return;
-    }
     updateCarBookingLinks();
     const visible = filterCars();
     const route = [pickupCity.value, rentDestination.value].filter(Boolean).join(" to ");
@@ -2607,12 +2630,30 @@ if (blogGrid) {
 const contactForm = document.getElementById("contact-form");
 
 if (contactForm) {
+  const contactName = document.getElementById("contact-name");
+  const contactPhone = document.getElementById("contact-phone");
+  const contactMessage = document.getElementById("contact-message");
+  guardNamePhoneInputs(contactName, contactPhone);
+  function validateContact() {
+    const checks = [
+      setFieldError(contactName, "contact-name-error", validPersonName(contactName.value) ? "" : "Please enter your real name using alphabets only (minimum 3 letters, no numbers)."),
+      setFieldError(contactPhone, "contact-phone-error", validPkPhone(contactPhone.value) ? "" : "Please enter a valid Pakistani mobile number, e.g. 0340 4762507."),
+      setFieldError(contactMessage, "contact-message-error", contactMessage.value.trim().length >= 10 ? "" : "Please write a message of at least 10 characters."),
+    ];
+    return checks.every(Boolean);
+  }
+  [contactName, contactPhone, contactMessage].forEach((el) => el.addEventListener("blur", validateContact));
   contactForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    const name = document.getElementById("contact-name").value.trim();
-    const phone = document.getElementById("contact-phone").value.trim();
+    if (!validateContact()) {
+      showToast("Please fix the highlighted fields.", "error");
+      contactForm.querySelector(".input-invalid")?.focus();
+      return;
+    }
+    const name = contactName.value.trim();
+    const phone = normalizePkPhone(contactPhone.value);
     const subject = document.getElementById("contact-subject").value;
-    const message = document.getElementById("contact-message").value.trim();
+    const message = contactMessage.value.trim();
     const whatsappMessage = [
       "Hello SairKarLo,",
       `Name: ${name}`,
@@ -2726,6 +2767,15 @@ async function syncCarsFromApi() {
 
 async function syncRoadStatusFromApi() {
   if (typeof destinationData === "undefined") return;
+  document.querySelectorAll("[data-road-badge]").forEach((badge) => {
+    const local = destinationData[badge.dataset.roadBadge];
+    if (!local) return;
+    const icon = badge.querySelector(".traffic-light");
+    if (icon) icon.dataset.roadState = local.roadStatus || "unknown";
+    const text = badge.querySelector("[data-road-text]");
+    if (text) text.textContent = { open: "Road Open", closed: "Road Closed", seasonal: "Seasonal — Check Before Travel" }[local.roadStatus] || "Road Status";
+    paintRoadAlert(badge.querySelector("[data-road-alert]"), local.roadStatus || "unknown");
+  });
   const statuses = await fetchFromApi("/road-status");
   if (!statuses || statuses.length === 0) return;
 
@@ -2746,6 +2796,7 @@ async function syncRoadStatusFromApi() {
     if (item && icon) icon.dataset.roadState = item.roadStatus || "unknown";
     const text = badge.querySelector("[data-road-text]");
     if (item && text) text.textContent = statusWords[item.roadStatus] || "Road Status";
+    if (item) paintRoadAlert(badge.querySelector("[data-road-alert]"), item.roadStatus || "unknown");
     badge.setAttribute("aria-label", `${item?.name || ""} ${text?.textContent || "Road Status"}`);
   });
   statuses.forEach((item) => {
@@ -3130,16 +3181,22 @@ async function syncBlogFromApi() {
       event.preventDefault();
       const data = buildData();
       message.className = "auth-message";
+      if (data.name !== undefined) {
+        const nameOk = validPersonName(data.name);
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email || "");
+        const phoneOk = !data.phone || validPkPhone(data.phone);
+        setFieldError(document.getElementById("signup-name"), "signup-name-error", nameOk ? "" : "Please enter your real name using alphabets only (minimum 3 letters, no numbers).");
+        setFieldError(document.getElementById("signup-email"), "signup-email-error", emailOk ? "" : "Please enter a valid email address.");
+        setFieldError(document.getElementById("signup-phone"), "signup-phone-error", phoneOk ? "" : "Please enter a valid Pakistani mobile number, e.g. 0340 4762507.");
+        if (!nameOk || !emailOk || !phoneOk) {
+          message.textContent = "Please fix the highlighted fields.";
+          form.querySelector(".input-invalid")?.focus();
+          return;
+        }
+        if (data.phone) data.phone = normalizePkPhone(data.phone);
+      }
       if (Object.values(data).some((value) => value === "" && value !== data.phone)) {
         message.textContent = "Please fill all required fields.";
-        return;
-      }
-      if (data.name !== undefined && (!/^[A-Za-z][A-Za-z .'-]*$/.test(data.name.trim()) || data.name.replace(/[^A-Za-z]/g, "").length < 2)) {
-        message.textContent = "Please enter your real name using alphabets only (no numbers).";
-        return;
-      }
-      if (data.phone && !/^[+0-9][0-9 \-]{6,14}$/.test(data.phone.trim())) {
-        message.textContent = "Please enter a valid phone number.";
         return;
       }
       if (data.name !== undefined && data.password && (data.password.length < 8 || !/[A-Z]/.test(data.password) || !/[a-z]/.test(data.password) || !/[0-9]/.test(data.password) || !/[^A-Za-z0-9]/.test(data.password))) {
@@ -3174,6 +3231,7 @@ async function syncBlogFromApi() {
     });
   }
 
+  guardNamePhoneInputs(document.getElementById("signup-name"), document.getElementById("signup-phone"));
   submitAuth("login-form", "login-message", "/auth/login", () => ({
     email: document.getElementById("login-email").value.trim(),
     password: document.getElementById("login-password").value,
