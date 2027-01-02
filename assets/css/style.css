@@ -1039,3 +1039,14 @@ html[data-theme="dark"] .home-faq{background:#0a1b15}
 .field-error{display:block;min-height:0;margin-top:5px;color:#dc2626;font-size:.82rem;font-weight:650;line-height:1.35}
 .field-error:empty{display:none}
 .input-invalid{border-color:#dc2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.14)!important}
+
+/* Polish: footer booking info + subtle scroll reveal */
+.footer-booking-info{margin-top:16px;padding:14px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(255,255,255,.06);display:grid;gap:6px}
+.footer-booking-info strong{color:#facc15;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.footer-booking-info span{font-size:13px;line-height:1.55;opacity:.92}
+.footer-booking-info a{font-size:13px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.social-links a{transition:transform .2s ease,background .2s ease}
+.social-links a:hover{transform:translateY(-2px)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease}
+.reveal.is-visible{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}}

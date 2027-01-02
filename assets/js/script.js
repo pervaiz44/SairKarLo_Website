@@ -2844,7 +2844,7 @@ function applyHeroTitle(element, title) {
 // copy/pictures are already on the page, so if the API is slow or down the
 // visitor still sees the complete home page; API values replace them after.
 async function syncHomeContentFromApi() {
-  if (!document.querySelector("[data-home], [data-home-img]")) return;
+  if (!document.querySelector("[data-home], [data-home-img], [data-trust]")) return;
   const content = await fetchFromApi("/content/home");
   if (!content) return;
   document.querySelectorAll("[data-home]").forEach((element) => {
@@ -2853,6 +2853,7 @@ async function syncHomeContentFromApi() {
     if (element.dataset.home === "heroTitle") applyHeroTitle(element, value);
     else element.textContent = value.trim();
   });
+  document.querySelectorAll("[data-trust]").forEach((element) => { const value = content[element.dataset.trust]; if (typeof value === "string" && value.trim()) element.textContent = value.trim(); });
   document.querySelectorAll("[data-home-img]").forEach((img) => {
     const url = safeContentImageUrl(content[img.dataset.homeImg]);
     if (url) img.src = url;
@@ -4641,3 +4642,16 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
     else{fetch(SAIRKARLO_API_URL+"/analytics/track",{method:"POST",headers:{"Content-Type":"application/json"},body:payload,keepalive:true}).catch(function(){});}
   }catch(e){}
 })();
+
+// Subtle scroll reveal. Content is visible by default; only JS adds the
+// hidden starting state, and reduced-motion users get no animation.
+function initScrollReveal() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  const items = document.querySelectorAll(".destination-card,.hotel-card,.car-card,.feature-card,.blog-card,.info-card,.itinerary-card,.faq-item,.section-head");
+  if (!items.length) return;
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add("is-visible"); observer.unobserve(entry.target); } });
+  }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+  items.forEach((item) => { item.classList.add("reveal"); observer.observe(item); });
+}
+document.addEventListener("DOMContentLoaded", initScrollReveal);
