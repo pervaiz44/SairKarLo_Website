@@ -2012,7 +2012,7 @@ ${itineraryText() ? `<h2 style="color:#065f46">Daily Itinerary</h2><pre style="w
     }
     if (!tripId) return;
     const token = localStorage.getItem("sairkarloUserToken") || "";
-    if (!token) { message.innerHTML = 'Please <a href="auth.html?tab=login">login</a> to open your saved trip.'; return; }
+    if (!token) { message.innerHTML = 'Please <a href="auth.html">Login / Sign Up</a> to open your saved trip.'; return; }
     try {
       const apiUrl = typeof SAIRKARLO_API_URL !== "undefined" ? SAIRKARLO_API_URL : "";
       const r = await fetch(`${apiUrl}/trips/${encodeURIComponent(tripId)}`, { headers: { Authorization: `Bearer ${token}` } });
@@ -2748,7 +2748,7 @@ async function syncBlogFromApi() {
       const trackNote = document.createElement("p");
       trackNote.textContent = isLoggedIn
         ? "You can see your booking status anytime in your Dashboard > My Bookings."
-        : "Create an account or login to track future bookings in your dashboard.";
+        : "Login / Sign Up to track future bookings in your dashboard.";
 
       const actions = document.createElement("div");
       actions.className = "booking-success-actions";
@@ -2785,9 +2785,14 @@ async function syncBlogFromApi() {
 
   function renderNavAuth() {
     const nav = document.getElementById("main-nav");
-    if (!nav || nav.querySelector(".nav-auth")) return;
-    const wrap = document.createElement("span");
-    wrap.className = "nav-auth";
+    if (!nav) return;
+    let wrap = nav.querySelector("[data-nav-auth]");
+    if (!wrap) {
+      wrap = document.createElement("span");
+      wrap.className = "nav-auth";
+      wrap.setAttribute("data-nav-auth", "");
+      nav.appendChild(wrap);
+    }
     const user = getUser();
     if (user && getToken()) {
       const firstName = String(user.name || "Account").trim().split(" ")[0];
@@ -2795,7 +2800,6 @@ async function syncBlogFromApi() {
     } else {
       wrap.innerHTML = `<a href="auth.html">Login / Sign Up</a>`;
     }
-    nav.appendChild(wrap);
     wrap.querySelector("#nav-logout")?.addEventListener("click", () => {
       localStorage.removeItem("sairkarloUserToken");
       localStorage.removeItem("sairkarloUser");
@@ -2872,7 +2876,7 @@ async function syncBlogFromApi() {
     if (!grid) return;
     const message = document.getElementById("my-bookings-message");
     if (!getToken()) {
-      message.innerHTML = 'Please <a href="auth.html?tab=login">login</a> to see your bookings. New here? <a href="auth.html?tab=signup">Create an account</a>.';
+      message.innerHTML = 'Please <a href="auth.html">Login / Sign Up</a> to see your bookings.';
       return;
     }
     try {
@@ -3635,9 +3639,9 @@ async function syncBlogFromApi() {
     var note = document.getElementById("packing-save-note");
     persistDraft();
     if (!token() || !apiUrl) {
-      note.innerHTML = 'Saved on this device. <a href="auth.html?tab=login">Login</a> to save packing lists to your account and see them in your dashboard.';
+      note.innerHTML = 'Saved on this device. <a href="auth.html">Login / Sign Up</a> to save packing lists to your account and see them in your dashboard.';
       refreshSaved();
-      if (typeof showToast === "function") showToast("Saved on this device. Login to save to your account.");
+      if (typeof showToast === "function") showToast("Saved on this device. Login / Sign Up to save to your account.");
       return;
     }
     var btn = this;
@@ -3913,7 +3917,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
       var token=localStorage.getItem("sairkarloUserToken")||"";
       if(!token){
         try{localStorage.setItem("sairkarlo-ai-plan",JSON.stringify(plan));}catch(e){}
-        save.textContent="Saved on this device — Login to keep it";
+        save.textContent="Saved on this device — Login / Sign Up to keep it";
         setTimeout(function(){window.location.href="auth.html?tab=login";},900);return;
       }
       save.disabled=true;save.textContent="Saving…";
