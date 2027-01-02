@@ -824,3 +824,104 @@ html[data-theme="dark"] .ai-action-save{background:#0a7a4e}
 /* Home hero background can be changed from Admin Panel > Home Content.
    JS sets --sairkarlo-hero-image; default picture stays if API is down. */
 .home-premium .hero::before{background-image:var(--sairkarlo-hero-image,url("https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp"))}
+
+/* Premium pill navbar + mobile slide-in menu (2 Jan 2027) */
+.site-header{position:sticky;top:0;z-index:80;background:rgba(255,255,255,.84);-webkit-backdrop-filter:blur(16px) saturate(1.35);backdrop-filter:blur(16px) saturate(1.35);border-bottom:1px solid rgba(6,95,70,.1);box-shadow:0 6px 24px rgba(4,59,45,.07);transition:box-shadow .2s ease,background-color .2s ease}
+.site-header.scrolled{background:rgba(255,255,255,.92);box-shadow:0 14px 36px rgba(4,59,45,.15)}
+.nav-wrap{min-height:78px;gap:18px}
+.need-help{display:none!important}
+body{overflow-x:clip}
+.main-nav{gap:6px}
+.main-nav .nav-link{display:inline-flex;align-items:center;gap:5px;padding:9px 13px;border:1px solid rgba(6,95,70,.09);border-radius:999px;background:#e9f7ef;color:var(--green-900);font-size:13px;font-weight:750;line-height:1.2;transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease,color .2s ease,border-color .2s ease}
+.main-nav .nav-link::after{display:none!important}
+.main-nav .nav-link:hover{background:#d3f0df;color:var(--green-950);transform:translateY(-2px);box-shadow:0 8px 18px rgba(4,59,45,.14)}
+.main-nav .nav-link.active{background:linear-gradient(135deg,var(--green-800),var(--green-950));border-color:var(--green-900);color:#fff;box-shadow:0 9px 20px rgba(4,59,45,.24)}
+.main-nav .nav-link.active:hover{color:#fff}
+.main-nav .nav-link:focus-visible,.nav-auth a:focus-visible,.nav-auth button:focus-visible,.dropdown-menu a:focus-visible,.menu-toggle:focus-visible,.theme-toggle:focus-visible,.btn-book:focus-visible,.planning-toggle:focus-visible,.nav-close:focus-visible{outline:3px solid rgba(245,179,1,.75);outline-offset:2px}
+.main-nav .chevron{display:inline-block;transition:transform .2s ease}
+.nav-dropdown:hover .chevron,.nav-dropdown:focus-within .chevron{transform:rotate(180deg)}
+.dropdown-menu{top:calc(100% + 10px);left:50%;min-width:205px;padding:8px;border:1px solid rgba(6,95,70,.12);border-radius:17px;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 22px 48px rgba(4,59,45,.18);transform:translate(-50%,8px);transition:opacity .2s ease,transform .2s ease,visibility .2s ease}
+.nav-dropdown:hover .dropdown-menu,.nav-dropdown:focus-within .dropdown-menu{transform:translate(-50%,0)}
+.dropdown-menu a{border-radius:12px;padding:11px 13px;color:var(--green-900);transition:transform .2s ease,background-color .2s ease,color .2s ease}
+.dropdown-menu a:hover,.dropdown-menu a.active{background:#dff4e8;color:var(--green-950);transform:translateX(2px)}
+.dropdown-menu a.active{font-weight:850}
+.nav-auth{gap:6px}
+.nav-auth a,.nav-auth button{display:inline-flex;align-items:center;padding:9px 13px;border:1px solid rgba(6,95,70,.14);border-radius:999px;background:#fff;color:var(--green-900);font-size:13px;line-height:1.2;white-space:nowrap;transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease,color .2s ease}
+.nav-auth a:hover,.nav-auth button:hover{background:#e9f7ef;color:var(--green-950);transform:translateY(-2px);box-shadow:0 8px 18px rgba(4,59,45,.13)}
+.nav-auth .nav-user-name{background:#e9f7ef}
+.theme-toggle{border:1px solid rgba(6,95,70,.1);background:#e9f7ef;transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease}
+.theme-toggle:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(4,59,45,.13)}
+.btn-book{transition:transform .2s ease,box-shadow .2s ease}
+.menu-toggle{position:relative;z-index:3;place-items:center;border:1px solid rgba(6,95,70,.14);border-radius:999px;background:#e9f7ef;transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease,opacity .2s ease}
+.menu-toggle:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(4,59,45,.14)}
+.menu-toggle span{transition:transform .2s ease,opacity .2s ease}
+body.nav-open{overflow:hidden}
+body.nav-open .menu-toggle{opacity:0;pointer-events:none}
+.nav-overlay{position:fixed;inset:0;z-index:79;background:rgba(3,35,27,.48);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
+.nav-overlay.show{opacity:1;visibility:visible}
+.planning-toggle,.nav-close,.mobile-book-now{display:none}
+html[data-theme="dark"] .site-header{background:rgba(8,25,20,.86);border-bottom-color:rgba(167,243,208,.13);box-shadow:0 8px 28px rgba(0,0,0,.28)}
+html[data-theme="dark"] .site-header.scrolled{background:rgba(8,25,20,.94)}
+html[data-theme="dark"] .main-nav .nav-link{background:rgba(18,52,40,.82);border-color:rgba(167,243,208,.13);color:#d7f3e5}
+html[data-theme="dark"] .main-nav .nav-link:hover{background:#1a4a38;color:#fff}
+html[data-theme="dark"] .main-nav .nav-link.active{background:linear-gradient(135deg,#047857,#043b2d);color:#fff}
+html[data-theme="dark"] .dropdown-menu{background:rgba(13,32,25,.97);border-color:rgba(167,243,208,.14)}
+html[data-theme="dark"] .dropdown-menu a{color:#d7f3e5}
+html[data-theme="dark"] .dropdown-menu a:hover,html[data-theme="dark"] .dropdown-menu a.active{background:#1a4a38;color:#fff}
+html[data-theme="dark"] .nav-auth a,html[data-theme="dark"] .nav-auth button{background:#122e24;border-color:rgba(167,243,208,.15);color:#d7f3e5}
+html[data-theme="dark"] .nav-auth a:hover,html[data-theme="dark"] .nav-auth button:hover{background:#1a4a38;color:#fff}
+html[data-theme="dark"] .menu-toggle,html[data-theme="dark"] .theme-toggle{background:#17382c;border-color:rgba(167,243,208,.15)}
+html[data-theme="dark"] .menu-toggle span{background:#d7f3e5}
+@media(min-width:1101px) and (max-width:1280px){
+  .nav-wrap{gap:10px}
+  .logo{font-size:28px}
+  .main-nav{gap:4px}
+  .main-nav .nav-link,.nav-auth a,.nav-auth button{padding:8px 9px;font-size:12px}
+  .nav-actions{gap:8px}
+  .btn-book{min-height:43px;padding-inline:14px;font-size:13px}
+  .theme-toggle{width:38px;height:38px}
+}
+@media(max-width:1100px){
+  .nav-wrap{min-height:70px;gap:12px}
+  .logo{position:relative;z-index:2;font-size:30px}
+  .menu-toggle{display:grid;order:3;width:44px;height:44px;margin-left:0;flex:0 0 auto}
+  .nav-actions{order:2;margin-left:auto;gap:10px}
+  .main-nav{position:fixed;top:0;right:0;left:auto;z-index:2;display:flex;flex-direction:column;align-items:stretch;gap:8px;width:min(370px,90vw);height:100dvh;margin:0;padding:86px 20px 24px;overflow-y:auto;overscroll-behavior:contain;border:0;border-left:1px solid rgba(6,95,70,.12);border-radius:24px 0 0 24px;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:-24px 0 55px rgba(4,59,45,.22);transform:translateX(106%);visibility:hidden;transition:transform .35s cubic-bezier(.22,1,.36,1),visibility .35s ease}
+  .main-nav.open{display:flex;transform:translateX(0);visibility:visible}
+  .main-nav .nav-link{display:flex;width:100%;padding:13px 16px;border-radius:15px;font-size:15px}
+  .main-nav .nav-link:hover{transform:translateX(2px)}
+  .nav-dropdown{display:block}
+  .nav-dropdown>.nav-link{display:none}
+  .planning-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:13px 16px;border:1px solid rgba(6,95,70,.09);border-radius:15px;background:#e9f7ef;color:var(--green-900);font-size:15px;font-weight:750;cursor:pointer;transition:background-color .2s ease,color .2s ease,transform .2s ease,box-shadow .2s ease}
+  .planning-toggle:hover{transform:translateX(2px);box-shadow:0 8px 18px rgba(4,59,45,.12)}
+  .planning-toggle.active{background:linear-gradient(135deg,var(--green-800),var(--green-950));color:#fff}
+  .planning-toggle .chevron{transition:transform .2s ease}
+  .nav-dropdown.expanded .planning-toggle .chevron{transform:rotate(180deg)}
+  .dropdown-menu{position:static;display:block;min-width:0;max-height:0;margin:0;padding:0 0 0 14px;overflow:hidden;border:0;border-radius:0;background:transparent;box-shadow:none;opacity:0;visibility:hidden;transform:none;-webkit-backdrop-filter:none;backdrop-filter:none;transition:max-height .3s ease,opacity .25s ease,visibility .25s ease,margin .3s ease}
+  .nav-dropdown.expanded .dropdown-menu{max-height:170px;margin-top:8px;opacity:1;visibility:visible}
+  .dropdown-menu a{display:flex;min-height:46px;padding:11px 14px;border-radius:13px;background:#f2faf5;font-size:14.5px}
+  .dropdown-menu a+a{margin-top:6px}
+  .nav-auth{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 0}
+  .nav-auth a,.nav-auth button{flex:1 1 auto;justify-content:center;padding:12px 14px;border-radius:15px;font-size:14.5px}
+  .nav-close{position:absolute;top:18px;right:18px;display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(6,95,70,.14);border-radius:999px;background:#e9f7ef;color:var(--green-900);font-size:24px;line-height:1;cursor:pointer;transition:transform .2s ease,background-color .2s ease}
+  .nav-close:hover{transform:rotate(90deg);background:#d3f0df}
+  .mobile-book-now{display:inline-flex;width:100%;margin-top:auto;min-height:52px}
+  html[data-theme="dark"] .main-nav{background:rgba(10,27,21,.97);border-left-color:rgba(167,243,208,.14)}
+  html[data-theme="dark"] .planning-toggle{background:rgba(18,52,40,.82);color:#d7f3e5}
+  html[data-theme="dark"] .planning-toggle.active{background:linear-gradient(135deg,#047857,#043b2d);color:#fff}
+  html[data-theme="dark"] .dropdown-menu a{background:#122e24}
+  html[data-theme="dark"] .nav-close{background:#17382c;color:#d7f3e5}
+}
+@media(max-width:640px){
+  .nav-wrap{min-height:66px}
+  .logo{font-size:28px}
+  .nav-actions{gap:8px}
+  .nav-actions .btn-book{display:none}
+  .theme-toggle{width:40px;height:40px}
+  .menu-toggle{width:42px;height:42px}
+  .main-nav{width:min(350px,92vw);padding:80px 16px 20px;border-radius:22px 0 0 22px}
+}
+@media(prefers-reduced-motion:reduce){
+  .site-header,.main-nav,.nav-overlay,.main-nav .nav-link,.dropdown-menu,.planning-toggle,.nav-close,.menu-toggle{transition:none!important}
+  .main-nav .nav-link:hover,.planning-toggle:hover,.nav-close:hover{transform:none}
+}
