@@ -217,12 +217,9 @@ window.addEventListener("scroll", () => {
     });
   }
 
-  const desktopBookNow = header.querySelector(".nav-actions .btn-book");
-  if (desktopBookNow) {
-    const mobileBookNow = desktopBookNow.cloneNode(true);
-    mobileBookNow.classList.add("mobile-book-now");
-    mainNav.appendChild(mobileBookNow);
-  }
+  // Keep exactly one Book Now button in the header at every width.
+  // (A cloned drawer button became visible beside it in desktop-site mode
+  // because a later generic .btn display rule overrode .mobile-book-now.)
 
   function syncNavAccessibility() {
     const isMobile = mobileQuery.matches;
