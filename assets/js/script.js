@@ -82,6 +82,38 @@ function guardNamePhoneInputs(nameInput, phoneInput) {
     phoneInput.value = phoneInput.value.replace(/[^0-9+\s-]/g, "").slice(0, 15);
   });
 }
+
+/* ---- Spelling-tolerant search (hunzaa, skrdu, kaghn still match) ---- */
+function fuzzyNorm(value){return String(value||"").toLowerCase().replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();}
+function fuzzySqueeze(word){return word.replace(/(.)\1+/g,"$1");}
+function editDistance(a,b){
+  if(Math.abs(a.length-b.length)>2)return 99;
+  const dp=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);
+  for(let j=0;j<=b.length;j++)dp[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)
+    dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return dp[a.length][b.length];
+}
+function fuzzyWordMatch(queryWord,hayWord){
+  if(!queryWord)return true;
+  if(hayWord.includes(queryWord)||(hayWord.length>=3&&queryWord.includes(hayWord)))return true;
+  if(fuzzySqueeze(queryWord)===fuzzySqueeze(hayWord))return true;
+  const limit=queryWord.length>=7?2:queryWord.length>=4?1:0;
+  return limit>0&&editDistance(queryWord,hayWord)<=limit;
+}
+function fuzzyMatches(query,haystack){
+  const q=fuzzyNorm(query); if(!q)return true;
+  const hay=fuzzyNorm(haystack); if(hay.includes(q))return true;
+  const hayWords=hay.split(" ").filter(Boolean);
+  return q.split(" ").filter(Boolean).every(qw=>hayWords.some(hw=>fuzzyWordMatch(qw,hw)));
+}
+function fuzzyScore(query,haystack){
+  const q=fuzzyNorm(query),hay=fuzzyNorm(haystack);
+  if(!q)return 0; if(hay.startsWith(q))return 0; if(hay.includes(q))return 1;
+  return fuzzyMatches(q,hay)?2:99;
+}
+function validEmailAddress(value){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(value||"").trim());}
+
 function formatUpdatedDate(value) {
   if (!value) return "";
   const date = new Date(value);
@@ -701,7 +733,7 @@ if (hotelGrid) {
       const matchesDestination = destinations.length === 0 || destinations.includes(card.dataset.destination);
       const matchesPrice = Number(card.dataset.price) <= maximumPrice;
       const matchesRating = Number(card.dataset.rating) >= minimumRating;
-      const matchesSearch = !searchText || card.dataset.name.includes(searchText);
+      const matchesSearch = fuzzyMatches(searchText, `${card.dataset.name} ${card.dataset.destination || ""} ${card.querySelector(".location")?.textContent || ""}`);
       const matchesAmenities = amenities.every((amenity) => card.dataset.amenities.includes(amenity));
       const isVisible = matchesDestination && matchesPrice && matchesRating && matchesSearch && matchesAmenities;
       card.classList.toggle("hidden-hotel", !isVisible);
@@ -923,6 +955,7 @@ if (carGrid) {
   const passengers = document.getElementById("passengers");
   const tripType = document.getElementById("trip-type");
   const carSort = document.getElementById("car-sort");
+  const carSearch = document.getElementById("car-search");
   const rentNote = document.getElementById("rent-search-note");
   const noCars = document.getElementById("no-cars");
   let activeCategory = "all";
@@ -998,7 +1031,8 @@ if (carGrid) {
       const matchesPassengers = Number(card.dataset.seats) >= passengerCount;
       const wantedRoute = pickupCity.value && rentDestination.value ? `${pickupCity.value} \u2192 ${rentDestination.value}` : "";
       const matchesRoute = !wantedRoute || card.dataset.routeType !== "specific" || (card.dataset.routes || "").split("|").includes(wantedRoute);
-      const isVisible = matchesCategory && matchesPassengers && matchesRoute;
+      const matchesSearch = fuzzyMatches(carSearch?.value || "", `${card.dataset.carName || ""} ${card.dataset.category || ""} ${card.querySelector(".car-type")?.textContent || ""}`);
+      const isVisible = matchesCategory && matchesPassengers && matchesRoute && matchesSearch;
       card.classList.toggle("hidden-car", !isVisible);
       if (isVisible) visibleCount += 1;
     });
@@ -1048,6 +1082,7 @@ if (carGrid) {
     el.addEventListener("change", () => { updateCarBookingLinks(); filterCars(); });
   });
   if (carSort) carSort.addEventListener("change", sortCars);
+  carSearch?.addEventListener("input", filterCars);
 
   document.getElementById("rent-search").addEventListener("submit", (event) => {
     event.preventDefault();
@@ -2419,7 +2454,7 @@ if (blogGrid) {
     let visibleCount = 0;
     document.querySelectorAll("[data-article-card]").forEach((card) => {
       const matchesCategory = activeFilter === "all" || card.dataset.category === activeFilter;
-      const matchesSearch = !searchText || card.dataset.search.includes(searchText);
+      const matchesSearch = fuzzyMatches(searchText, card.dataset.search);
       const isVisible = matchesCategory && matchesSearch;
       card.classList.toggle("hidden-article", !isVisible);
       if (isVisible) visibleCount += 1;
@@ -2970,10 +3005,10 @@ async function syncBlogFromApi() {
       <h3>Request Booking</h3>
       <p id="booking-item-name"></p>
       <p class="booking-inquiry-note">This is a booking inquiry. It is not a confirmed booking until the hotel confirms availability.</p>
-      <form id="booking-form">
-        <label>Your Name <input name="customerName" required placeholder="Full name"></label>
-        <label>Phone / WhatsApp <input name="phone" required placeholder="03xx xxxxxxx"></label>
-        <label>Email <input name="email" type="email" placeholder="you@example.com"></label>
+      <form id="booking-form" novalidate>
+        <label>Your Name <input name="customerName" required placeholder="Full name" autocomplete="name"><small class="field-error" id="booking-name-error" aria-live="polite"></small></label>
+        <label>Phone / WhatsApp <input name="phone" required placeholder="03xx xxxxxxx" autocomplete="tel" inputmode="tel"><small class="field-error" id="booking-phone-error" aria-live="polite"></small></label>
+        <label>Email <input name="email" type="email" placeholder="you@example.com" autocomplete="email"><small class="field-error" id="booking-email-error" aria-live="polite"></small></label>
         <label>Travel Date <input name="travelDate" type="date"></label>
         <label>Guests <input name="guests" type="number" min="1" value="2"></label>
         <label>Message <textarea name="message" rows="3" placeholder="Any special request?"></textarea></label>
@@ -3076,9 +3111,26 @@ async function syncBlogFromApi() {
   modal.querySelector(".booking-modal-close").addEventListener("click", closeModal);
   modal.addEventListener("click", (event) => { if (event.target === modal) closeModal(); });
 
+  guardNamePhoneInputs(modal.querySelector('[name="customerName"]'), modal.querySelector('[name="phone"]'));
   modal.querySelector("#booking-form").addEventListener("submit", async (event) => {
     event.preventDefault();
+    const form = event.target;
+    const nameOk = setFieldError(form.elements.customerName, "booking-name-error", validPersonName(form.elements.customerName.value) ? "" : "Please enter your real name using alphabets only (minimum 3 letters, no numbers).");
+    const phoneOk = setFieldError(form.elements.phone, "booking-phone-error", validPkPhone(form.elements.phone.value) ? "" : "Please enter a valid Pakistani mobile number, e.g. 0340 4762507.");
+    const emailValue = form.elements.email.value.trim();
+    const emailOk = setFieldError(form.elements.email, "booking-email-error", !emailValue || validEmailAddress(emailValue) ? "" : "Please enter a valid email address.");
+    const guestsValue = Number(form.elements.guests.value);
+    const guestsOk = Number.isInteger(guestsValue) && guestsValue >= 1 && guestsValue <= 50;
+    if (!guestsOk) showToast("Guests must be between 1 and 50.", "error");
+    if (!nameOk || !phoneOk || !emailOk || !guestsOk) {
+      result.textContent = "Please fix the highlighted fields.";
+      form.querySelector(".input-invalid")?.focus();
+      return;
+    }
     const data = Object.fromEntries(new FormData(event.target).entries());
+    data.customerName = data.customerName.trim();
+    data.phone = normalizePkPhone(data.phone);
+    data.email = emailValue.toLowerCase();
     data.itemName = currentItem;
     data.bookingType = /hotel|inn|resort|lodge|huts|chalet/i.test(currentItem) ? "hotel" : "car";
     if (!apiUrl) {
@@ -3292,6 +3344,7 @@ async function syncBlogFromApi() {
 
   const feedbackForm = document.getElementById("feedback-form");
   if (feedbackForm) {
+    guardNamePhoneInputs(document.getElementById("feedback-name"), null);
     let selectedRating = 0;
     const stars = [...document.querySelectorAll("#feedback-stars .star-btn")];
     const paintStars = () => stars.forEach((star) => star.classList.toggle("active", Number(star.dataset.rating) <= selectedRating));
@@ -3316,14 +3369,16 @@ async function syncBlogFromApi() {
       const email = document.getElementById("feedback-email").value.trim();
       const text = document.getElementById("feedback-message-text").value.trim();
       message.className = "auth-message";
-      if (!/^[A-Za-z][A-Za-z .'-]*$/.test(name) || name.replace(/[^A-Za-z]/g, "").length < 2) {
-        message.textContent = "Please enter your real name using alphabets only (no numbers)."; return;
-      }
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        message.textContent = "Please enter a valid email address."; return;
+      const nameOk = setFieldError(document.getElementById("feedback-name"), "feedback-name-error", validPersonName(name) ? "" : "Please enter your real name using alphabets only (minimum 3 letters, no numbers).");
+      const emailOk = setFieldError(document.getElementById("feedback-email"), "feedback-email-error", !email || validEmailAddress(email) ? "" : "Please enter a valid email address.");
+      const textOk = setFieldError(document.getElementById("feedback-message-text"), "feedback-text-error", text.length >= 5 ? "" : "Please write at least 5 characters of feedback.");
+      if (!nameOk || !emailOk || !textOk) {
+        message.textContent = "Please fix the highlighted fields.";
+        feedbackForm.querySelector(".input-invalid")?.focus();
+        return;
       }
       if (!selectedRating) { message.textContent = "Please select a star rating."; return; }
-      if (text.length < 5) { message.textContent = "Please write at least 5 characters of feedback."; return; }
+      
       message.textContent = "Sending...";
       const submitBtn = feedbackForm.querySelector('[type="submit"]');
       setButtonLoading(submitBtn, true, "Sending feedback...");
@@ -3377,6 +3432,7 @@ async function syncBlogFromApi() {
   }
 
   const forgotForm = document.getElementById("forgot-form");
+  document.getElementById("reset-code")?.addEventListener("input",(e)=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,6);});
   const resetForm = document.getElementById("reset-form");
   if (forgotForm && resetForm) {
     let resetEmail = "";
@@ -4126,7 +4182,12 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   document.getElementById("detail-description").textContent=hotel.description||`${hotel.name} is a comfortable stay in ${hotel.location||destName}, ideal for travellers exploring ${destName}. Enjoy ${(hotel.amenities||[]).join(", ").toLowerCase()} with warm local hospitality, booked easily through SairKarLo on WhatsApp.`;
   document.getElementById("detail-amenities").innerHTML=(hotel.amenities||[]).map(a=>`<li>${a}</li>`).join("");
   document.getElementById("detail-price").innerHTML=`${formatPKR(hotel.pricePerNight)} <span>/ night</span>`;
-  document.getElementById("detail-whatsapp").href=`https://wa.me/923404762507?text=${encodeURIComponent(`Hello, I want to book ${hotel.name} in ${destName}.`)}`;
+  {let q={};try{q=JSON.parse(localStorage.getItem("sairkarloHotelInquiry")||"{}")}catch(e){}
+  const lines=[`Assalam-o-Alaikum SairKarLo, I want to book ${hotel.name} in ${destName}.`];
+  if(q.checkin)lines.push(`Check-in: ${q.checkin}`); if(q.checkout)lines.push(`Check-out: ${q.checkout}`);
+  if(q.guests)lines.push(`Guests: ${q.guests}`); if(q.rooms)lines.push(`Rooms: ${q.rooms}`);
+  lines.push("Please confirm availability and final rate.");
+  document.getElementById("detail-whatsapp").href=`https://wa.me/923404762507?text=${encodeURIComponent(lines.join("\n"))}`;}
   // Gallery: hotel photo first, then same-destination stay photos
   const gallery=[hotel.imageUrl,...hotels.filter(h=>h.destination===hotel.destination&&h.name!==hotel.name).map(h=>h.imageUrl),
     ...hotels.filter(h=>h.destination!==hotel.destination).map(h=>h.imageUrl)].filter((v,i,a)=>v&&a.indexOf(v)===i).slice(0,4);
@@ -4142,7 +4203,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
     const rooms=[["Standard Room","2 guests · Queen bed · Mountain-facing window",base],
       ["Deluxe Room","2–3 guests · King bed · Balcony · Breakfast included",Math.round(base*1.35/100)*100],
       ["Family Suite","4–5 guests · Two rooms · Lounge · Breakfast included",Math.round(base*1.9/100)*100]];
-    roomsEl.innerHTML=rooms.map(([n,d,p])=>`<article class="room-card"><h3>${n}</h3><p>${d}</p><p class="hotel-price">${formatPKR(p)} <span>/ night</span></p><a class="btn btn-outline" href="https://wa.me/923404762507?text=${encodeURIComponent(`Hello, I want to book the ${n} at ${hotel.name} in ${destName}.`)}" target="_blank" rel="noopener">Book on WhatsApp</a></article>`).join("");}
+    roomsEl.innerHTML=rooms.map(([n,d,p])=>`<article class="room-card"><h3>${n}</h3><p>${d}</p><p class="hotel-price">${formatPKR(p)} <span>/ night</span></p><a class="btn btn-outline" href="https://wa.me/923404762507?text=${encodeURIComponent(`Assalam-o-Alaikum SairKarLo, I want to book the ${n} at ${hotel.name} in ${destName}. Please confirm availability and final rate.`)}" target="_blank" rel="noopener">Book on WhatsApp</a></article>`).join("");}
   // Map (no API key)
   const mapQ=encodeURIComponent(`${hotel.name}, ${hotel.location||destName}, Pakistan`);
   const mapFrame=document.getElementById("detail-map");
@@ -4174,7 +4235,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   function choose(item){input.value=item.value;close();input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();}
   function render(){
     const q=input.value.trim().toLowerCase();
-    current=q?items.filter(i=>(i.label+" "+i.sub).toLowerCase().includes(q)).slice(0,7):[];
+    current=q?items.filter(i=>fuzzyMatches(q,i.label+" "+i.sub)).sort((a,b)=>fuzzyScore(q,a.label+" "+a.sub)-fuzzyScore(q,b.label+" "+b.sub)).slice(0,7):[];
     if(!current.length){close();return;}
     list.innerHTML=current.map((i,idx)=>`<li role="option" id="suggest-${idx}" aria-selected="${idx===active}" class="${idx===active?"active":""}"><strong>${i.label}</strong><small>${i.sub}</small></li>`).join("");
     list.hidden=false;input.setAttribute("aria-expanded","true");
@@ -4436,7 +4497,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   function close(){list.hidden=true;input.setAttribute("aria-expanded","false");active=-1;}
   function render(){
     const q=input.value.trim().toLowerCase();
-    current=q?items.filter(i=>(i.label+" "+i.sub).toLowerCase().includes(q)).slice(0,8):[];
+    current=q?items.filter(i=>fuzzyMatches(q,i.label+" "+i.sub)).sort((a,b)=>fuzzyScore(q,a.label+" "+a.sub)-fuzzyScore(q,b.label+" "+b.sub)).slice(0,8):[];
     if(!current.length){close();return;}
     list.innerHTML=current.map((i,idx)=>`<li role="option" id="gsuggest-${idx}" aria-selected="${idx===active}" class="${idx===active?"active":""}"><strong>${i.label}</strong><small>${i.sub}</small></li>`).join("");
     list.hidden=false;input.setAttribute("aria-expanded","true");
@@ -4452,7 +4513,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
     e.preventDefault();
     if(active>=0&&current[active]){window.location.href=current[active].url;return;}
     const q=input.value.trim().toLowerCase(); if(!q)return;
-    const hit=items.find(i=>(i.label+" "+i.sub).toLowerCase().includes(q));
+    const hit=items.filter(i=>fuzzyMatches(q,i.label+" "+i.sub)).sort((a,b)=>fuzzyScore(q,a.label+" "+a.sub)-fuzzyScore(q,b.label+" "+b.sub))[0];
     window.location.href=hit?hit.url:`hotels.html`;
   });
   document.addEventListener("click",e=>{if(!form.contains(e.target))close();});
@@ -4540,8 +4601,13 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
       if(r.ok&&j.data){user=j.data;localStorage.setItem("sairkarloUser",JSON.stringify(user));paintUser();}
     }catch{}
   }
+  guardNamePhoneInputs(document.getElementById("dash-name"), document.getElementById("dash-phone"));
   document.getElementById("dash-profile-form").addEventListener("submit",async e=>{
-    e.preventDefault();const msg=document.getElementById("dash-profile-msg");msg.className="auth-message";msg.textContent="Saving...";const btn=e.target.querySelector('[type="submit"]');setButtonLoading(btn,true,"Saving profile...");
+    e.preventDefault();const msg=document.getElementById("dash-profile-msg");
+    const nameEl=document.getElementById("dash-name"), phoneEl=document.getElementById("dash-phone");
+    const nameOk=setFieldError(nameEl,"dash-name-error",validPersonName(nameEl.value)?"":"Please enter your real name using alphabets only (minimum 3 letters, no numbers).");
+    const phoneOk=setFieldError(phoneEl,"dash-phone-error",!phoneEl.value.trim()||validPkPhone(phoneEl.value)?"":"Please enter a valid Pakistani mobile number, e.g. 0340 4762507.");
+    if(!nameOk||!phoneOk){msg.className="auth-message";msg.textContent="Please fix the highlighted fields.";e.target.querySelector(".input-invalid")?.focus();return;}msg.className="auth-message";msg.textContent="Saving...";const btn=e.target.querySelector('[type="submit"]');setButtonLoading(btn,true,"Saving profile...");
     try{const r=await fetch(`${apiUrl}/auth/profile`,{method:"PUT",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},
       body:JSON.stringify({name:document.getElementById("dash-name").value.trim(),phone:document.getElementById("dash-phone").value.trim()})});
       const j=await r.json();if(!r.ok)throw new Error(j.message||"Could not save profile");
@@ -4655,3 +4721,28 @@ function initScrollReveal() {
   items.forEach((item) => { item.classList.add("reveal"); observer.observe(item); });
 }
 document.addEventListener("DOMContentLoaded", initScrollReveal);
+
+
+/* WhatsApp: no empty chats — every bare wa.me link gets a ready message
+   with page context; card Book links keep their richer hotel/car text. */
+(function initWhatsAppPrefill(){
+  const page=(location.pathname.split("/").pop()||"index.html").toLowerCase();
+  const pageLabel={"index.html":"the home page","destinations.html":"Destinations","hotels.html":"Hotels","hotel-detail.html":"a hotel","rent-a-car.html":"Car Rental","budget-planner.html":"the Budget Planner","packing-planner.html":"the Packing Planner","blog.html":"the Blog","ai-assistant.html":"the AI Assistant","contact.html":"the Contact page","feedback.html":"the Feedback page","404.html":"a page that was not found"}[page]||"the SairKarLo website";
+  function enrich(link){
+    try{
+      const url=new URL(link.href);
+      if(!/wa\.me$/.test(url.hostname)||url.searchParams.get("text"))return;
+      const card=link.closest("article,.hotel-card,.car-card,.destination-card,.info-card,.itinerary-card");
+      const title=card?.querySelector("h3,h2")?.textContent.trim();
+      const label=(link.textContent||"").trim();
+      let text;
+      if(title&&/book|ask|chat|whatsapp/i.test(label))text=`Assalam-o-Alaikum SairKarLo, I am asking about ${title}. Please share details and availability.`;
+      else text=`Assalam-o-Alaikum SairKarLo, I need help with trip planning. I am on ${pageLabel}.`;
+      url.searchParams.set("text",text);
+      link.href=url.toString();
+    }catch(e){}
+  }
+  document.querySelectorAll('a[href*="wa.me"]').forEach(enrich);
+  new MutationObserver(()=>document.querySelectorAll('a[href*="wa.me"]').forEach(enrich))
+    .observe(document.body,{childList:true,subtree:true});
+})();
