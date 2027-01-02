@@ -1228,24 +1228,32 @@ if (budgetForm) {
   const budgetData = {
     hunza: {
       name: "Hunza Valley",
-      hotel: { budget: 4500, standard: 8500, luxury: 18500 },
-      transport: { private: 65000, coaster: 45000, bus: 12000 },
+      // Hotel/car rates derive from actual listings on load (see below);
+      // these are only pre-API fallbacks mirroring listing rates.
+      hotel: { budget: 9800, standard: 12500, luxury: 18500 },
+      hotelSource: { budget: "cheapest Hunza listing", standard: "median Hunza listing", luxury: "priciest Hunza listing" },
+      transport: { private: 12000, coaster: 28000, bus: 12000 },
+      transportSource: { private: "matching car listing", coaster: "matching coaster listing", bus: "estimated bus fare" },
       roundTripKm: 1200,
       food: { simple: 1500, standard: 2500, premium: 4000 },
       activitiesPerPersonDay: 1500,
     },
     skardu: {
       name: "Skardu",
-      hotel: { budget: 5000, standard: 9500, luxury: 16999 },
-      transport: { private: 75000, coaster: 55000, bus: 15000 },
+      hotel: { budget: 9500, standard: 11500, luxury: 16999 },
+      hotelSource: { budget: "cheapest Skardu listing", standard: "median Skardu listing", luxury: "priciest Skardu listing" },
+      transport: { private: 12000, coaster: 28000, bus: 15000 },
+      transportSource: { private: "matching car listing", coaster: "matching coaster listing", bus: "estimated bus fare" },
       roundTripKm: 1300,
       food: { simple: 1700, standard: 2800, premium: 4500 },
       activitiesPerPersonDay: 1800,
     },
     naran: {
       name: "Naran Kaghan",
-      hotel: { budget: 4000, standard: 7500, luxury: 11500 },
-      transport: { private: 45000, coaster: 32000, bus: 8000 },
+      hotel: { budget: 8500, standard: 10500, luxury: 11500 },
+      hotelSource: { budget: "cheapest Naran listing", standard: "median Naran listing", luxury: "priciest Naran listing" },
+      transport: { private: 10000, coaster: 20000, bus: 8000 },
+      transportSource: { private: "matching car listing", coaster: "matching coaster listing", bus: "estimated bus fare" },
       roundTripKm: 540,
       food: { simple: 1300, standard: 2200, premium: 3500 },
       activitiesPerPersonDay: 1200,
@@ -1337,7 +1345,7 @@ if (budgetForm) {
     if (!data) return null;
     const nights = Math.max(1, days - 1);
     const hotelCost = categoryIncluded("hotel") ? data.hotel[tier] * nights * rooms : 0;
-    const transportCost = categoryIncluded("transport") ? (transport === "bus" ? data.transport.bus * travelers : data.transport[transport]) : 0;
+    const transportCost = categoryIncluded("transport") ? (transport === "bus" ? data.transport.bus * travelers : data.transport[transport] * days) : 0; // car listing pricePerDay x days
     const foodCost = categoryIncluded("food") ? currentFoodRates()[foodStyle] * travelers * days : 0;
     const activitiesCost = categoryIncluded("activities") ? data.activitiesPerPersonDay * travelers * days : 0;
     const total = hotelCost + transportCost + foodCost + activitiesCost;
@@ -1528,11 +1536,13 @@ if (budgetForm) {
   function updateRateLabels() {
     const data = budgetData[selectedDestination];
     document.querySelectorAll("[data-rate-label]").forEach((label) => {
-      label.textContent = data ? `${money(data.hotel[label.dataset.rateLabel])} / night` : "Select destination first";
+      const tier = label.dataset.rateLabel;
+      label.textContent = data ? `${money(data.hotel[tier])} / night • ${data.hotelSource?.[tier] || "hotel listing"}` : "Select destination first";
     });
     document.querySelectorAll("[data-transport-label]").forEach((label) => {
-      const rate = data?.transport[label.dataset.transportLabel];
-      label.textContent = !data ? "Select destination first" : rate ? money(rate) : "Not available";
+      const kind = label.dataset.transportLabel;
+      const rate = data?.transport[kind];
+      label.textContent = !data ? "Select destination first" : rate ? (kind === "bus" ? `${money(rate)} / person • estimated bus fare` : `${money(rate)} / day • ${data.transportSource?.[kind] || "car listing"}`) : "Not available";
     });
     document.querySelectorAll("[data-food-label]").forEach((label) => {
       label.textContent = `${money(currentFoodRates()[label.dataset.foodLabel])} / person / day`;
@@ -1710,7 +1720,7 @@ if (budgetForm) {
     }
     const transportRate = data.transport[selectedTransport];
     const hotelCost = categoryIncluded("hotel") ? hotelRate * nights * rooms : 0;
-    const transportCost = categoryIncluded("transport") ? (selectedTransport === "owncar" ? fuel.cost : selectedTransport === "bus" ? transportRate * travelers : transportRate) : 0;
+    const transportCost = categoryIncluded("transport") ? (selectedTransport === "owncar" ? fuel.cost : selectedTransport === "bus" ? transportRate * travelers : transportRate * days) : 0; // car listing pricePerDay x days
     const foodRate = currentFoodRates()[selectedFoodStyle];
     const foodCost = categoryIncluded("food") ? foodRate * travelers * days : 0;
     const activitiesCost = categoryIncluded("activities") ? data.activitiesPerPersonDay * travelers * days : 0;
@@ -1727,6 +1737,9 @@ if (budgetForm) {
       transport: selectedTransport,
       transportLabel: selectedTransport === "owncar" ? `Own Car (${fuel.fuelType})` : selectedTransport === "private" ? "Private Car" : selectedTransport === "coaster" ? "Coaster / Van" : "Bus",
       hotelRate,
+      hotelSource: data.hotelSource?.[selectedHotelTier] || "hotel listing",
+      transportRatePerDay: selectedTransport === "owncar" || selectedTransport === "bus" ? null : transportRate,
+      transportSource: selectedTransport === "owncar" ? "own car fuel" : data.transportSource?.[selectedTransport] || "car listing",
       foodStyle: selectedFoodStyle,
       foodRatePerPersonDay: foodRate,
       hotelCost,
@@ -1749,8 +1762,8 @@ if (budgetForm) {
 
     document.getElementById("destination-pill").textContent = data.name;
     document.getElementById("breakdown-subtitle").textContent = `For ${days} days • ${travelers} travelers • ${data.name}`;
-    document.getElementById("hotel-detail").textContent = `${nights} nights × ${money(hotelRate)} • ${rooms} room${rooms > 1 ? "s" : ""} • ${selectedHotelTier}`;
-    document.getElementById("transport-detail").textContent = selectedTransport === "owncar" ? `Own Car • ${fuel.fuelType} • ${fuel.litres.toFixed(1)} litres • ${fuel.km} km round trip` : `${selectedTransport === "private" ? "Private Car" : selectedTransport === "coaster" ? "Coaster / Van" : "Bus per person"} • Round trip`;
+    document.getElementById("hotel-detail").textContent = `${nights} nights × ${money(hotelRate)} • ${rooms} room${rooms > 1 ? "s" : ""} • ${selectedHotelTier} (${data.hotelSource?.[selectedHotelTier] || "hotel listing"})`;
+    document.getElementById("transport-detail").textContent = selectedTransport === "owncar" ? `Own Car • ${fuel.fuelType} • ${fuel.litres.toFixed(1)} litres • ${fuel.km} km round trip` : selectedTransport === "bus" ? `Bus • ${money(transportRate)} per person • estimated fare` : `${selectedTransport === "private" ? "Private Car" : "Coaster / Van"} • ${money(transportRate)} / day × ${days} days • ${data.transportSource?.[selectedTransport] || "car listing"}`;
     const foodDetail = document.getElementById("food-detail");
     if (foodDetail) foodDetail.textContent = `${foodStyleNames[selectedFoodStyle]} • ${money(foodRate)} × ${travelers} travelers × ${days} days`;
     setBreakdown("hotel", hotelCost, total);
@@ -1929,42 +1942,101 @@ if (budgetForm) {
     }
   })();
 
-  // Admin > Budget Rates: food + fallback estimate rates. Hardcoded
-  // values above stay as fallback if the API is unreachable.
+  // Rates source (no duplication):
+  // - Food + activities: Admin > Budget Rates (per destination/default).
+  // - Hotel: actual Hotels listings (Budget=cheapest, Standard=median,
+  //   Luxury=priciest for that destination).
+  // - Car: actual Cars listings matching route/destination (+ starting
+  //   city when chosen), median pricePerDay x trip days.
+  // Changing a hotel/car listing rate therefore changes this planner.
+  const DEST_ALIASES = { hunza: ["hunza", "gilgit"], skardu: ["skardu"], naran: ["naran", "kaghan"], "swat-valley": ["swat"] };
+  const BUS_FALLBACK = { hunza: 12000, skardu: 15000, naran: 8000, "swat-valley": 6000 };
+  let listingHotels = [];
+  let listingCars = [];
+  const medianListing = (list, key) => {
+    const sorted = [...list].sort((a, b) => Number(a[key]) - Number(b[key]));
+    return sorted.length ? sorted[Math.floor((sorted.length - 1) / 2)] : null;
+  };
+  function carMatches(car, slug, startingCity) {
+    const text = String(car.route || (Array.isArray(car.routes) ? car.routes.join(", ") : "")).toLowerCase();
+    const all = !text.trim() || /all routes|har jagah/.test(text);
+    const aliases = DEST_ALIASES[slug] || [slug.replace(/-/g, " ")];
+    if (!all && !aliases.some((a) => text.includes(a))) return false;
+    if (startingCity && !all) {
+      const city = startingCity.toLowerCase();
+      const pickups = (car.pickupCities || []).map((c) => String(c).toLowerCase());
+      if (pickups.length && !pickups.includes(city) && !text.includes(city)) return false;
+    }
+    return true;
+  }
+  function applyListingRates() {
+    const startingCity = plannerValue("starting-city");
+    Object.entries(budgetData).forEach(([slug, entry]) => {
+      const hotels = listingHotels.filter((h) => String(h.destination || "").toLowerCase() === slug && Number(h.pricePerNight) > 0);
+      if (hotels.length) {
+        const sorted = [...hotels].sort((a, b) => a.pricePerNight - b.pricePerNight);
+        const picks = { budget: sorted[0], standard: medianListing(hotels, "pricePerNight"), luxury: sorted[sorted.length - 1] };
+        entry.hotel = { budget: Number(picks.budget.pricePerNight), standard: Number(picks.standard.pricePerNight), luxury: Number(picks.luxury.pricePerNight) };
+        entry.hotelSource = { budget: picks.budget.name, standard: picks.standard.name, luxury: picks.luxury.name };
+      }
+      let cars = listingCars.filter((c) => Number(c.pricePerDay) > 0 && carMatches(c, slug, startingCity));
+      if (!cars.length && startingCity) cars = listingCars.filter((c) => Number(c.pricePerDay) > 0 && carMatches(c, slug, ""));
+      if (cars.length) {
+        const isCoaster = (c) => /coaster/i.test(c.name || "") || Number(c.seats) >= 18;
+        const privatePool = cars.filter((c) => !isCoaster(c) && String(c.category || "").toLowerCase() !== "hiace");
+        const coasterPool = cars.filter(isCoaster).length ? cars.filter(isCoaster)
+          : cars.filter((c) => String(c.category || "").toLowerCase() === "hiace" || Number(c.seats) >= 10);
+        const priv = medianListing(privatePool, "pricePerDay");
+        const coast = medianListing(coasterPool, "pricePerDay");
+        entry.transport = {
+          private: priv ? Number(priv.pricePerDay) : entry.transport.private,
+          coaster: coast ? Number(coast.pricePerDay) : entry.transport.coaster,
+          bus: BUS_FALLBACK[slug] || entry.transport.bus || 10000,
+        };
+        entry.transportSource = {
+          private: priv ? priv.name : "estimated (no matching car listing)",
+          coaster: coast ? coast.name : "estimated (no matching coaster listing)",
+          bus: "estimated bus fare",
+        };
+      }
+    });
+    updateRateLabels();
+    calculateBudget();
+  }
+  window.__sairkarloApplyListingRates = applyListingRates;
+  document.getElementById("starting-city")?.addEventListener("change", applyListingRates);
+
   window.setTimeout(async () => {
     try {
-      const rates = typeof fetchFromApi === "function" ? await fetchFromApi("/content/budget-rates") : null;
-      if (!rates) return;
-      const pick = (v, fallback) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : fallback);
-      foodRates.simple = pick(rates.foodSimple, foodRates.simple);
-      foodRates.standard = pick(rates.foodStandard, foodRates.standard);
-      foodRates.premium = pick(rates.foodPremium, foodRates.premium);
-      fallbackRates = {
-        hotel: { budget: pick(rates.hotelBudget, 3500), standard: pick(rates.hotelStandard, 6000), luxury: pick(rates.hotelLuxury, 10000) },
-        transport: { private: pick(rates.transportPrivate, 55000), coaster: pick(rates.transportCoaster, 40000), bus: pick(rates.transportBus, 10000) },
-        food: { ...foodRates },
-        activitiesPerPersonDay: pick(rates.activitiesPerPersonDay, 1500),
-      };
-      window.__sairkarloFallbackRates = fallbackRates;
-      // Per-destination Admin rates override everything for that destination.
-      const perDestination = rates.destinations || {};
-      window.__sairkarloDestinationBudgetRates = perDestination;
-      Object.entries(budgetData).forEach(([slug, entry]) => {
-        const own = perDestination[slug];
-        if (own) {
-          entry.hotel = { budget: pick(own.hotelBudget, entry.hotel.budget), standard: pick(own.hotelStandard, entry.hotel.standard), luxury: pick(own.hotelLuxury, entry.hotel.luxury) };
-          entry.transport = { private: pick(own.transportPrivate, entry.transport.private), coaster: pick(own.transportCoaster, entry.transport.coaster), bus: pick(own.transportBus, entry.transport.bus) };
-          entry.food = { simple: pick(own.foodSimple, foodRates.simple), standard: pick(own.foodStandard, foodRates.standard), premium: pick(own.foodPremium, foodRates.premium) };
-          entry.activitiesPerPersonDay = pick(own.activitiesPerPersonDay, entry.activitiesPerPersonDay);
-        } else if (!["hunza", "skardu", "naran"].includes(slug)) {
-          entry.hotel = { ...fallbackRates.hotel };
-          entry.transport = { ...fallbackRates.transport };
-          entry.food = { ...fallbackRates.food };
-          entry.activitiesPerPersonDay = fallbackRates.activitiesPerPersonDay;
-        }
-      });
-      updateRateLabels();
-      calculateBudget();
+      if (typeof fetchFromApi !== "function") return;
+      const [rates, hotels, cars] = await Promise.all([
+        fetchFromApi("/content/budget-rates").catch(() => null),
+        fetchFromApi("/hotels").catch(() => null),
+        fetchFromApi("/cars").catch(() => null),
+      ]);
+      if (Array.isArray(hotels)) listingHotels = hotels;
+      if (Array.isArray(cars)) listingCars = cars;
+      if (rates) {
+        const pick = (v, fallback) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : fallback);
+        foodRates.simple = pick(rates.foodSimple, foodRates.simple);
+        foodRates.standard = pick(rates.foodStandard, foodRates.standard);
+        foodRates.premium = pick(rates.foodPremium, foodRates.premium);
+        fallbackRates = { food: { ...foodRates }, activitiesPerPersonDay: pick(rates.activitiesPerPersonDay, 1500) };
+        window.__sairkarloFallbackRates = fallbackRates;
+        const perDestination = rates.destinations || {};
+        window.__sairkarloDestinationBudgetRates = perDestination;
+        Object.entries(budgetData).forEach(([slug, entry]) => {
+          const own = perDestination[slug];
+          if (own) {
+            entry.food = { simple: pick(own.foodSimple, foodRates.simple), standard: pick(own.foodStandard, foodRates.standard), premium: pick(own.foodPremium, foodRates.premium) };
+            entry.activitiesPerPersonDay = pick(own.activitiesPerPersonDay, entry.activitiesPerPersonDay);
+          } else if (!["hunza", "skardu", "naran"].includes(slug)) {
+            entry.food = { ...foodRates };
+            entry.activitiesPerPersonDay = fallbackRates.activitiesPerPersonDay;
+          }
+        });
+      }
+      applyListingRates();
     } catch {}
   }, 0);
 
@@ -3172,22 +3244,24 @@ function ensureDestinationUi(item, slug) {
     budgetButton.parentElement.appendChild(clone);
   }
   if (window.__sairkarloBudgetData && !window.__sairkarloBudgetData[slug]) {
-    // Generic estimated rates for Admin-added destinations until real
-    // hotel/car rates are entered; Budget Planner labels them estimated.
+    // New destination: food/activities from Budget Rates (own or default);
+    // hotel/car start as hidden fallbacks and are replaced by actual
+    // listing rates as soon as listings load (applyListingRates).
     const fb = window.__sairkarloFallbackRates;
     const own = (window.__sairkarloDestinationBudgetRates || {})[slug];
     const pickRate = (v, fallback) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : fallback);
     window.__sairkarloBudgetData[slug] = {
       name,
-      hotel: own ? { budget: pickRate(own.hotelBudget, 3500), standard: pickRate(own.hotelStandard, 6000), luxury: pickRate(own.hotelLuxury, 10000) }
-        : fb ? { ...fb.hotel } : { budget: 3500, standard: 6000, luxury: 10000 },
-      transport: own ? { private: pickRate(own.transportPrivate, 55000), coaster: pickRate(own.transportCoaster, 40000), bus: pickRate(own.transportBus, 10000) }
-        : fb ? { ...fb.transport } : { private: 55000, coaster: 40000, bus: 10000 },
+      hotel: { budget: 3500, standard: 6000, luxury: 10000 },
+      hotelSource: { budget: "estimated (no hotel listing yet)", standard: "estimated (no hotel listing yet)", luxury: "estimated (no hotel listing yet)" },
+      transport: { private: 9000, coaster: 20000, bus: 10000 },
+      transportSource: { private: "estimated (no car listing yet)", coaster: "estimated (no coaster listing yet)", bus: "estimated bus fare" },
       roundTripKm: slug.includes("swat") ? 700 : 900,
       food: own ? { simple: pickRate(own.foodSimple, 1500), standard: pickRate(own.foodStandard, 2500), premium: pickRate(own.foodPremium, 4000) }
         : fb && fb.food ? { ...fb.food } : { simple: 1500, standard: 2500, premium: 4000 },
       activitiesPerPersonDay: own ? pickRate(own.activitiesPerPersonDay, 1500) : fb ? fb.activitiesPerPersonDay : 1500,
     };
+    if (typeof window.__sairkarloApplyListingRates === "function") window.__sairkarloApplyListingRates();
   }
   // Packing Planner destination button (registered by packing module)
   if (typeof window.__sairkarloRegisterPackingDestination === "function") {

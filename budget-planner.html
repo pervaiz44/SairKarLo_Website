@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270102-18">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270102-19">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -222,7 +222,7 @@
               </div>
             </fieldset>
             <fieldset class="budget-fieldset">
-              <legend>Hotel Tier <small>Per night, per room — estimated</small></legend>
+              <legend>Hotel Tier <small>From actual hotel listings: Budget = cheapest, Standard = median, Luxury = priciest</small></legend>
               <div class="option-grid three">
                 <button type="button" data-hotel-tier="budget"><strong>Budget</strong><span>Clean & comfy</span><small data-rate-label="budget">Select destination first</small></button>
                 <button type="button" data-hotel-tier="standard"><strong>Standard</strong><span>Comfortable stay</span><small data-rate-label="standard">Select destination first</small></button>
@@ -254,7 +254,7 @@
               <label class="planner-field">Total Budget (PKR) <small>Optional</small><input id="total-budget-input" type="number" min="0" step="1000" placeholder="e.g. 150000"></label>
               <label class="planner-field">Per-Person Budget (PKR) <small>Optional</small><input id="per-person-budget-input" type="number" min="0" step="1000" placeholder="e.g. 75000"></label>
             </div>
-            <p class="planner-note">Currency: PKR. All prices are estimated sample rates — confirm final rates on WhatsApp.</p>
+            <p class="planner-note">Currency: PKR. Hotel and car rates come from the actual listings on this website; food and activities are estimated. Confirm final rates on WhatsApp.</p>
             <fieldset class="budget-fieldset">
               <legend>Include in Estimate</legend>
               <div class="category-toggles">
@@ -270,7 +270,7 @@
           <section class="wizard-step" data-wizard-step="5" aria-label="Step 5 Transportation" hidden>
             <h3 class="wizard-title">Step 5 — Transportation</h3>
             <fieldset class="budget-fieldset">
-              <legend>Transport <small>Round trip estimate</small></legend>
+              <legend>Transport <small>Car listing rate per day × trip days</small></legend>
               <div class="option-grid four">
                 <button type="button" data-transport="private"><strong>Private Car</strong><span>With driver</span><small data-transport-label="private">Select destination first</small></button>
                 <button type="button" data-transport="coaster"><strong>Coaster / Van</strong><span>Shared, comfy</span><small data-transport-label="coaster">Select destination first</small></button>
@@ -539,6 +539,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270102-18"></script>
+  <script defer src="assets/js/script.js?v=20270102-19"></script>
 </body>
 </html>
