@@ -761,7 +761,7 @@ html[data-theme="dark"] .booking-result-success{color:#d1fae5;background:#0d2b21
 html[data-theme="dark"] .booking-whatsapp-btn{color:#d1fae5;background:#12241e;border-color:#059669}
 @media(max-width:420px){.booking-success-actions .btn{flex-basis:100%}}
 
-/* Blog + Rent a Car upgrades (simple additions) */
+/* Blog + Car Rental upgrades (simple additions) */
 .blog-tool-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .blog-sort,.car-sort{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--green-800,#065f46)}
 .blog-sort select,.car-sort select{min-height:50px;border:1px solid var(--line);border-radius:14px;background:var(--white);padding:0 12px;font:inherit;font-weight:600}
