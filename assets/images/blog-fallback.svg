@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="SairKarLo northern Pakistan mountains">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b6e4f"/>
+      <stop offset="0.55" stop-color="#065f46"/>
+      <stop offset="1" stop-color="#043b2d"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14b8a6"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#sky)"/>
+  <circle cx="980" cy="120" r="58" fill="#f5b301"/>
+  <path d="M0 470 L240 210 L390 380 L560 150 L760 400 L900 240 L1200 480 L1200 675 L0 675 Z" fill="#064e3b" opacity="0.85"/>
+  <path d="M560 150 L640 260 L590 240 L540 275 L490 235 Z" fill="#ecfdf5"/>
+  <path d="M240 210 L310 300 L265 282 L220 310 L180 278 Z" fill="#d1fae5"/>
+  <rect y="500" width="1200" height="175" fill="url(#lake)"/>
+  <path d="M0 500 Q300 470 600 500 T1200 500 L1200 675 L0 675 Z" fill="#0d9488" opacity="0.55"/>
+  <text x="600" y="610" text-anchor="middle" font-family="Arial, sans-serif" font-size="44" font-weight="800" fill="#ffffff">SairKarLo</text>
+  <text x="600" y="648" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" fill="#d1fae5">Discover More. Travel Smarter.</text>
+</svg>

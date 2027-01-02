@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270102-13">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270102-14">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -142,7 +142,7 @@
       <div class="container">
         <article class="featured-article" id="featured-article">
           <div class="featured-media">
-            <img loading="lazy" decoding="async" src="https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp" alt="Attabad Lake in Hunza Valley">
+            <img loading="lazy" decoding="async" src="assets/images/hunza.webp" alt="Attabad Lake in Hunza Valley" onerror="this.onerror=null;this.src='assets/images/blog-fallback.svg'">
             <span>Featured Guide</span>
           </div>
           <div class="featured-body">
@@ -209,11 +209,15 @@
 
         <article class="article-reader" id="article-reader" hidden>
           <button class="close-reader" id="close-reader" type="button" aria-label="Close article">×</button>
-          <img loading="lazy" decoding="async" id="reader-image" src="" alt="">
+          <img loading="lazy" decoding="async" id="reader-image" src="assets/images/blog-fallback.svg" alt="" onerror="this.onerror=null;this.src='assets/images/blog-fallback.svg'">
           <div class="reader-body">
             <p class="article-meta" id="reader-meta"></p>
             <h2 id="reader-title"></h2>
             <div id="reader-content"></div>
+            <div class="reader-booking-actions">
+              <a class="btn btn-green" id="reader-book-hotel" href="hotels.html">Book a Hotel</a>
+              <a class="btn btn-yellow" id="reader-book-car" href="rent-a-car.html">Rent a Car</a>
+            </div>
             <div class="reader-actions">
               <a class="btn btn-yellow" href="https://wa.me/923404762507?text=Hello%20SairKarLo%2C%20I%20need%20help%20planning%20my%20trip." target="_blank" rel="noopener">Plan This Trip on WhatsApp</a>
               <button type="button" id="save-article">Save Article</button>
@@ -288,6 +292,6 @@
     </div>
   </footer>
 
-  <script defer src="assets/js/script.js?v=20270102-13"></script>
+  <script defer src="assets/js/script.js?v=20270102-14"></script>
 </body>
 </html>

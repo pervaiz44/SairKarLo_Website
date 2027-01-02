@@ -2,17 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <script>
+    /* Domain-safe base: works on github.io/SairKarLo_Website/ and on a custom
+       domain root, even when this 404 page is served for a deep unknown URL. */
+    (function () {
+      var base = window.location.pathname.indexOf("/SairKarLo_Website/") !== -1 ? "/SairKarLo_Website/" : "/";
+      document.write('<base href="' + base + '">');
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="The page you are looking for could not be found on SairKarLo. Explore Hunza, Skardu and Naran Kaghan trips, hotels and planners.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#064e3b">
   <title>Page Not Found — SairKarLo</title>
-  <link rel="icon" type="image/svg+xml" href="/SairKarLo_Website/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://sairkarlo-api.vercel.app" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/SairKarLo_Website/assets/css/style.css?v=20270102-13">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270102-14">
 </head>
 <body>
 
@@ -40,7 +48,7 @@
   </svg>
   <header class="site-header" id="top">
     <div class="container nav-wrap">
-      <a class="logo" href="/SairKarLo_Website/index.html" aria-label="SairKarLo home">
+      <a class="logo" href="index.html" aria-label="SairKarLo home">
         <span class="logo-sair">Sa<span class="logo-i">ı<svg class="logo-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg></span>r</span><span class="logo-karlo">KarLo</span>
       </a>
 
@@ -49,21 +57,21 @@
       </button>
 
       <nav class="main-nav" id="main-nav" aria-label="Main navigation">
-        <a class="nav-link" href="/SairKarLo_Website/index.html">Home</a>
-        <a class="nav-link" href="/SairKarLo_Website/destinations.html">Destinations</a>
-        <a class="nav-link" href="/SairKarLo_Website/hotels.html">Hotels</a>
-        <a class="nav-link" href="/SairKarLo_Website/rent-a-car.html">Car Rental</a>
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="destinations.html">Destinations</a>
+        <a class="nav-link" href="hotels.html">Hotels</a>
+        <a class="nav-link" href="rent-a-car.html">Car Rental</a>
         <div class="nav-dropdown">
-          <a class="nav-link" href="/SairKarLo_Website/budget-planner.html">Planning <span class="chevron" aria-hidden="true">⌄</span></a>
+          <a class="nav-link" href="budget-planner.html">Planning <span class="chevron" aria-hidden="true">⌄</span></a>
           <div class="dropdown-menu">
-            <a href="/SairKarLo_Website/budget-planner.html">Budget Planner</a>
-            <a href="/SairKarLo_Website/packing-planner.html">Packing Planner</a>
+            <a href="budget-planner.html">Budget Planner</a>
+            <a href="packing-planner.html">Packing Planner</a>
           </div>
         </div>
-        <a class="nav-link" href="/SairKarLo_Website/blog.html">Blog</a>
-        <a class="nav-link" href="/SairKarLo_Website/ai-assistant.html">AI Assistant</a>
-        <a class="nav-link" href="/SairKarLo_Website/contact.html">Contact</a>
-        <span class="nav-auth" data-nav-auth><a href="/SairKarLo_Website/auth.html">Login / Sign Up</a></span>
+        <a class="nav-link" href="blog.html">Blog</a>
+        <a class="nav-link" href="ai-assistant.html">AI Assistant</a>
+        <a class="nav-link" href="contact.html">Contact</a>
+        <span class="nav-auth" data-nav-auth><a href="auth.html">Login / Sign Up</a></span>
       </nav>
 
       <div class="nav-actions">
@@ -79,14 +87,14 @@
     <main class="info-page">
     <section class="info-hero not-found-hero">
       <div class="container">
-        <p class="breadcrumb light"><a href="/SairKarLo_Website/index.html">Home</a><span>/</span><strong>Page Not Found</strong></p>
+        <p class="breadcrumb light"><a href="index.html">Home</a><span>/</span><strong>Page Not Found</strong></p>
         <p class="not-found-code" aria-hidden="true">404</p>
         <h1>This trail does not <span>exist</span></h1>
         <p>The page you are looking for may have moved or the link may be incorrect. Let us get you back on the road to Hunza, Skardu and Naran Kaghan.</p>
         <div class="not-found-actions">
-          <a class="btn btn-yellow" href="/SairKarLo_Website/index.html">Go to Home</a>
-          <a class="btn btn-ghost" href="/SairKarLo_Website/destinations.html">Explore Destinations</a>
-          <a class="btn btn-ghost" href="/SairKarLo_Website/hotels.html">Browse Hotels</a>
+          <a class="btn btn-yellow" href="index.html">Go to Home</a>
+          <a class="btn btn-ghost" href="destinations.html">Explore Destinations</a>
+          <a class="btn btn-ghost" href="hotels.html">Browse Hotels</a>
         </div>
       </div>
     </section>
@@ -97,13 +105,13 @@
             <span class="info-card-icon"><svg class="icon" aria-hidden="true"><use href="#icon-map-pin"></use></svg></span>
             <h2>Destinations</h2>
             <p>Road status, best season and top places for our three destinations.</p>
-            <a href="/SairKarLo_Website/destinations.html">Hunza, Skardu, Naran Kaghan</a>
+            <a href="destinations.html">Hunza, Skardu, Naran Kaghan</a>
           </article>
           <article class="info-card contact-card">
             <span class="info-card-icon"><svg class="icon" aria-hidden="true"><use href="#icon-compass"></use></svg></span>
             <h2>Plan Your Trip</h2>
             <p>Estimate your budget and prepare your packing list in minutes.</p>
-            <a href="/SairKarLo_Website/budget-planner.html">Open Budget Planner</a>
+            <a href="budget-planner.html">Open Budget Planner</a>
           </article>
           <article class="info-card contact-card">
             <span class="info-card-icon"><svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"></use></svg></span>
@@ -119,7 +127,7 @@
   <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand">
-        <a class="logo footer-logo" href="/SairKarLo_Website/index.html" aria-label="SairKarLo home">
+        <a class="logo footer-logo" href="index.html" aria-label="SairKarLo home">
           <span class="logo-sair">Sa<span class="logo-i">ı<svg class="logo-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg></span>r</span><span class="logo-karlo">KarLo</span>
         </a>
         <p>Your trusted partner for exploring Hunza, Skardu and Naran Kaghan — with real rates and local expertise.</p>
@@ -133,23 +141,23 @@
 
       <nav aria-label="Quick links">
         <h3>Quick Links</h3>
-        <a href="/SairKarLo_Website/index.html">Home</a>
-        <a href="/SairKarLo_Website/destinations.html">Destinations</a>
-        <a href="/SairKarLo_Website/hotels.html">Hotels</a>
-        <a href="/SairKarLo_Website/rent-a-car.html">Car Rental</a>
-        <a href="/SairKarLo_Website/budget-planner.html">Budget Planner</a>
-        <a href="/SairKarLo_Website/packing-planner.html">Packing Planner</a>
-        <a href="/SairKarLo_Website/blog.html">Blog</a>
-        <a href="/SairKarLo_Website/team.html">Our Team</a>
-        <a href="/SairKarLo_Website/contact.html">Contact Us</a>
-        <a data-footer-auth href="/SairKarLo_Website/auth.html">Login / Sign Up</a>
+        <a href="index.html">Home</a>
+        <a href="destinations.html">Destinations</a>
+        <a href="hotels.html">Hotels</a>
+        <a href="rent-a-car.html">Car Rental</a>
+        <a href="budget-planner.html">Budget Planner</a>
+        <a href="packing-planner.html">Packing Planner</a>
+        <a href="blog.html">Blog</a>
+        <a href="team.html">Our Team</a>
+        <a href="contact.html">Contact Us</a>
+        <a data-footer-auth href="auth.html">Login / Sign Up</a>
       </nav>
 
       <nav aria-label="Popular places">
         <h3>Popular Places</h3>
-        <a href="/SairKarLo_Website/destinations.html#hunza">Hunza Valley</a>
-        <a href="/SairKarLo_Website/destinations.html#skardu">Skardu</a>
-        <a href="/SairKarLo_Website/destinations.html#naran">Naran Kaghan</a>
+        <a href="destinations.html#hunza">Hunza Valley</a>
+        <a href="destinations.html#skardu">Skardu</a>
+        <a href="destinations.html#naran">Naran Kaghan</a>
       </nav>
 
       <div class="footer-contact">
@@ -166,12 +174,12 @@
     <div class="container footer-bottom">
       <p>© <span id="year">2026</span> SairKarLo. All rights reserved. Made for travelers in Pakistan.</p>
       <div>
-        <a href="/SairKarLo_Website/privacy.html">Privacy Policy</a>
-        <a href="/SairKarLo_Website/terms.html">Terms & Conditions</a>
-        <a href="/SairKarLo_Website/refund-policy.html">Refund & Cancellation</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms & Conditions</a>
+        <a href="refund-policy.html">Refund & Cancellation</a>
       </div>
     </div>
   </footer>
-  <script defer src="/SairKarLo_Website/assets/js/script.js?v=20270102-13"></script>
+  <script defer src="assets/js/script.js?v=20270102-14"></script>
 </body>
 </html>

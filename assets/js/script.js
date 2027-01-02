@@ -367,6 +367,12 @@ if ("IntersectionObserver" in window) {
   );
 
   revealItems.forEach((item) => revealObserver.observe(item));
+  // Safety net: content must never stay hidden if the observer misses it
+  // (fast scroll, restored position, browser quirk). Reveal everything
+  // still hidden after a short wait.
+  window.setTimeout(() => {
+    revealItems.forEach((item) => item.classList.add("is-visible"));
+  }, 2600);
 } else {
   revealItems.forEach((item) => item.classList.add("is-visible"));
 }
@@ -380,7 +386,7 @@ const destinationData = {
     altitude: "Altitude: 2,438 m",
     days: "Best for 3–5 Days",
     travellers: "Family & Honeymoon",
-    image: "https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp",
+    image: "assets/images/hunza.webp",
     lat: 36.3167,
     lon: 74.65,
     roadTitle: "Karakoram Highway", roadStatus: "open", roadUpdatedAt: null,
@@ -391,7 +397,7 @@ const destinationData = {
     costs: [["Transport (Shared)", "PKR 3,500"], ["Hotel (Mid-Range)", "PKR 8,000"], ["Food & Drinks", "PKR 2,500"], ["Tours & Entry Fees", "PKR 1,500"], ["Miscellaneous", "PKR 1,000"]],
     total: "PKR 16,500 / day",
     places: [
-      ["Attabad Lake", "Glacial Lake • Gojal", "https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp"],
+      ["Attabad Lake", "Glacial Lake • Gojal", "assets/images/hunza.webp"],
       ["Baltit Fort", "Historic Fort • Karimabad", "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80"],
       ["Passu Cones", "Iconic Peaks • Passu", "https://explorepakistantours.pk/wp-content/uploads/2025/04/Passu-Cones-Photo.jpg"],
       ["Eagle's Nest", "Viewpoint • Duikar", "https://intothewildunknown.com/wp-content/uploads/2026/04/IMG_8429-1024x768.jpg"]
@@ -606,6 +612,7 @@ function renderDestination(key) {
       </div>
     </article>`).join("") : `<p class="planner-empty">Stays for ${destination.shortName} are being added. Ask on WhatsApp for current options and rates.</p>`;
 
+  if (typeof window.__sairkarloRenderEmergency === "function") window.__sairkarloRenderEmergency(key);
   bindFavoriteButtons();
   loadDestinationWeather(destination);
 }
@@ -1633,6 +1640,10 @@ if (budgetForm) {
 
   function calculateBudget(showMessage = false) {
     updateBudgetGuidance();
+    const budgetHotelLink = document.getElementById("budget-book-hotel");
+    const budgetCarLink = document.getElementById("budget-book-car");
+    if (budgetHotelLink) budgetHotelLink.href = selectedDestination ? `hotels.html?destination=${selectedDestination}` : "hotels.html";
+    if (budgetCarLink) budgetCarLink.href = selectedDestination ? `rent-a-car.html?destination=${selectedDestination}` : "rent-a-car.html";
     const days = Math.max(1, Number(daysInput.value || 1));
     const travelers = Math.max(1, Number(travelersInput.value || 1));
     const data = budgetData[selectedDestination];
@@ -2298,7 +2309,7 @@ if (blogGrid) {
       id: "hunza-itinerary", category: "hunza", categoryName: "Hunza", date: "29 December 2026", readTime: "6 min read",
       title: "The Complete 5-Day Hunza Valley Itinerary",
       excerpt: "Plan Karimabad, Baltit Fort, Attabad Lake, Passu Cones and Eagle's Nest without rushing your trip.",
-      image: "https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp",
+      image: "assets/images/hunza.webp",
       content: [
         ["Day 1: Arrive in Karimabad", "Settle into your hotel, walk through Karimabad Bazaar and enjoy sunset views of Rakaposhi. Keep the first day light because the road journey is long."],
         ["Day 2: Baltit Fort and Altit Fort", "Visit Baltit Fort in the morning and Altit Fort later in the day. Both places explain Hunza history better than any rushed sightseeing stop."],
@@ -2440,7 +2451,7 @@ if (blogGrid) {
     blogGrid.innerHTML = sorted.map((article) => `
     <article class="article-card" data-article-card data-article-slug="${esc(article.id)}" data-category="${esc(article.category)}" data-search="${esc(`${article.title} ${article.excerpt} ${article.categoryName}`.toLowerCase())}">
       <div class="article-media">
-        <img src="${esc(article.image)}" alt="${esc(article.title)}" loading="lazy">
+        <img src="${esc(article.image || "assets/images/blog-fallback.svg")}" alt="${esc(article.title)}" loading="lazy" onerror="this.onerror=null;this.src='assets/images/blog-fallback.svg'">
         <span class="article-category">${esc(article.categoryName)}</span>
         <button class="favorite" type="button" aria-label="Save ${esc(article.title)}"><svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg></button>
       </div>
@@ -2503,7 +2514,7 @@ if (blogGrid) {
     box.innerHTML = related.length
       ? `<h3>Related Articles</h3><div class="related-grid">${related.map((item) => `
           <a class="related-article-card" href="blog.html?article=${encodeURIComponent(item.id)}" data-related-article="${esc(item.id)}">
-            <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy">
+            <img src="${esc(item.image || "assets/images/blog-fallback.svg")}" alt="${esc(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='assets/images/blog-fallback.svg'">
             <span>${esc(item.categoryName)}</span><strong>${esc(item.title)}</strong>
           </a>`).join("")}</div>`
       : "";
@@ -2527,7 +2538,12 @@ if (blogGrid) {
     const article = articles.find((item) => item.id === id);
     if (!article) return false;
     currentArticle = article;
-    document.getElementById("reader-image").src = article.image;
+    document.getElementById("reader-image").src = article.image || "assets/images/blog-fallback.svg";
+    const readerDest = ["hunza", "skardu", "naran"].includes(article.category) ? article.category : "";
+    const readerHotel = document.getElementById("reader-book-hotel");
+    const readerCar = document.getElementById("reader-book-car");
+    if (readerHotel) readerHotel.href = readerDest ? `hotels.html?destination=${readerDest}` : "hotels.html";
+    if (readerCar) readerCar.href = readerDest ? `rent-a-car.html?destination=${readerDest}` : "rent-a-car.html";
     document.getElementById("reader-image").alt = article.title;
     const dateLabel = article.category === "road"
       ? `<span>Last updated: ${esc(lastUpdatedLabel(article))}</span>`
@@ -2617,7 +2633,7 @@ if (blogGrid) {
     mergeApiArticles(posts) {
       if (!Array.isArray(posts) || !posts.length) return;
       const categoryNames = { hunza: "Hunza", skardu: "Skardu", naran: "Naran Kaghan", road: "Road Updates", budget: "Budget Tips" };
-      const fallbackImage = articles[0]?.image || "";
+      const fallbackImage = "assets/images/blog-fallback.svg";
       const toContent = (post) => {
         const raw = String(post.content || "").trim();
         if (!raw) return [[ "", post.excerpt || "" ]];
@@ -2642,7 +2658,7 @@ if (blogGrid) {
           readTime: `${Math.max(1, Math.round(words / 180))} min read`,
           title: post.title,
           excerpt: post.excerpt || String(post.content || "").slice(0, 140),
-          image: post.imageUrl || fallbackImage,
+          image: (post.imageUrl && !/pakistantourntravel\.com/i.test(post.imageUrl)) ? post.imageUrl : fallbackImage,
           content: toContent(post),
         };
         const existing = articles.find((a) => a.id === slug || a.title.toLowerCase() === post.title.toLowerCase());
@@ -2653,7 +2669,7 @@ if (blogGrid) {
           existing.category = mapped.category;
           existing.categoryName = mapped.categoryName;
           existing.excerpt = mapped.excerpt;
-          if (post.imageUrl) existing.image = mapped.image;
+          if (post.imageUrl && !/pakistantourntravel\.com/i.test(post.imageUrl)) existing.image = mapped.image;
           existing.updatedAt = mapped.updatedAt;
           if (editedInAdmin) existing.content = mapped.content;
           changed = true;
@@ -2762,8 +2778,30 @@ async function syncHotelsFromApi() {
     const price = card.querySelector(".hotel-price");
     if (price) price.innerHTML = `${formatPKR(hotel.pricePerNight)} <span>/ night</span>`;
     const checked = card.querySelector("[data-rate-checked-hotel]");
-    const checkedLabel = formatUpdatedDate(hotel.updatedAt);
-    if (checked && checkedLabel) checked.textContent = `Rate checked: ${checkedLabel}`;
+    const checkedLabel = formatUpdatedDate(hotel.rateLastChecked || hotel.updatedAt);
+    if (checked) {
+      checked.textContent = checkedLabel ? `Rate last checked: ${checkedLabel}` : "";
+      checked.hidden = !checkedLabel;
+    } else if (checkedLabel) {
+      const checkedEl = document.createElement("p");
+      checkedEl.className = "rate-checked";
+      checkedEl.setAttribute("data-rate-checked-hotel", "");
+      checkedEl.textContent = `Rate last checked: ${checkedLabel}`;
+      (card.querySelector(".hotel-listing-footer, .hotel-footer") || card).appendChild(checkedEl);
+    }
+    const suitable = Array.isArray(hotel.suitableFor) ? hotel.suitableFor.join(", ") : String(hotel.suitableFor || "").trim();
+    const familyText = hotel.familyFriendly === true || /^(yes|true)$/i.test(String(hotel.familyFriendly || ""))
+      ? (suitable ? `Family friendly • Suitable for ${suitable}` : "Family friendly")
+      : suitable ? `Suitable for ${suitable}` : "";
+    let familyBadge = card.querySelector(".family-badge");
+    if (familyText && !familyBadge) {
+      familyBadge = document.createElement("p");
+      familyBadge.className = "family-badge";
+      const anchor = card.querySelector(".amenities");
+      if (anchor) anchor.before(familyBadge);
+      else (card.querySelector(".hotel-listing-body, .hotel-body") || card).appendChild(familyBadge);
+    }
+    if (familyBadge) { familyBadge.textContent = familyText; familyBadge.hidden = !familyText; }
     const row = card.querySelector(".hotel-rating-row");
     const label = ratingLabel(hotel.rating, hotel.reviewsCount);
     if (row) row.innerHTML = label
@@ -2774,7 +2812,7 @@ async function syncHotelsFromApi() {
     const note = card.querySelector(".reviews-note");
     if (note && label) note.textContent = `Guest rating ${label}`;
     const hotelImg = card.querySelector("img");
-    if (hotelImg && hotel.imageUrl) hotelImg.src = hotel.imageUrl;
+    if (hotelImg && hotel.imageUrl && !/pakistantourntravel\.com/i.test(hotel.imageUrl)) hotelImg.src = hotel.imageUrl;
     const amenities = card.querySelector(".amenities");
     if (amenities && hotel.amenities?.length) amenities.innerHTML = hotel.amenities.map((item) => `<li>${item}</li>`).join("");
   });
@@ -2805,10 +2843,23 @@ async function syncCarsFromApi() {
       price.innerHTML = `${formatPKR(car.pricePerDay)} <span>/ day</span><small>Driver included</small>`;
     }
     const checkedCar = card.querySelector("[data-rate-checked-car]");
-    const checkedCarLabel = formatUpdatedDate(car.updatedAt);
-    if (checkedCar && checkedCarLabel) checkedCar.textContent = `Rate checked: ${checkedCarLabel}`;
+    const checkedCarLabel = formatUpdatedDate(car.rateLastChecked || car.updatedAt);
+    if (checkedCar && checkedCarLabel) checkedCar.textContent = `Rate last checked: ${checkedCarLabel}`;
+    const inclusionText = (value) => {
+      if (value === true || /^(yes|true|included)$/i.test(String(value || "").trim())) return "Included";
+      if (value === false || /^(no|false|not included)$/i.test(String(value || "").trim())) return "Not included";
+      const text = String(value ?? "").trim();
+      return text || "Confirm on WhatsApp";
+    };
+    let inclusions = card.querySelector(".car-inclusions");
+    if (!inclusions) {
+      inclusions = document.createElement("p");
+      inclusions.className = "car-inclusions";
+      (card.querySelector(".car-footer") || card).appendChild(inclusions);
+    }
+    inclusions.textContent = `Fuel: ${inclusionText(car.fuelIncluded)} • Driver food/stay: ${inclusionText(car.driverFoodStay)}`;
     const carImg = card.querySelector("img");
-    if (carImg && car.imageUrl) carImg.src = car.imageUrl;
+    if (carImg && car.imageUrl && !/pakistantourntravel\.com/i.test(car.imageUrl)) carImg.src = car.imageUrl;
     const specs = card.querySelectorAll(".car-specs li strong");
     if (specs[0]) specs[0].textContent = `${car.seats} Seats`;
     if (specs[1] && car.bags) specs[1].textContent = `${car.bags} Bags`;
@@ -2873,6 +2924,7 @@ async function syncRoadStatusFromApi() {
 function safeContentImageUrl(value) {
   const url = String(value || "").trim();
   if (!url || /[\s"'\\]/.test(url)) return "";
+  if (/pakistantourntravel\.com/i.test(url)) return ""; // broken external host: keep own local image
   if (/^(https?:\/\/|data:image\/(jpeg|png|webp);base64,)/.test(url)) return url;
   return "";
 }
@@ -2898,7 +2950,7 @@ function applyHeroTitle(element, title) {
 // copy/pictures are already on the page, so if the API is slow or down the
 // visitor still sees the complete home page; API values replace them after.
 async function syncHomeContentFromApi() {
-  if (!document.querySelector("[data-home], [data-home-img], [data-trust]")) return;
+  if (!document.querySelector("[data-home], [data-home-img], [data-trust], #emergency-grid")) return;
   const content = await fetchFromApi("/content/home");
   if (!content) return;
   document.querySelectorAll("[data-home]").forEach((element) => {
@@ -2912,6 +2964,10 @@ async function syncHomeContentFromApi() {
     const url = safeContentImageUrl(content[img.dataset.homeImg]);
     if (url) img.src = url;
   });
+  if (content.emergencyNumbers != null && String(content.emergencyNumbers).trim() !== "") {
+    window.__sairkarloEmergencyNumbers = content.emergencyNumbers;
+    if (typeof window.__sairkarloRenderEmergency === "function") window.__sairkarloRenderEmergency();
+  }
   const heroImage = safeContentImageUrl(content.heroImageUrl);
   if (heroImage) {
     document.documentElement.style.setProperty("--sairkarlo-hero-image", `url("${heroImage}")`);
@@ -3076,6 +3132,7 @@ async function syncDestinationsFromApi() {
       });
     }
     if (item.roadStatus) local.roadStatus = item.roadStatus;
+    if (item.emergencyNumbers != null && String(item.emergencyNumbers).trim() !== "") local.emergencyNumbers = item.emergencyNumbers;
     if (item.roadNote) local.roadText = item.roadNote;
     if (item.updatedAt) local.roadUpdatedAt = item.updatedAt;
     if (item.rating) local.rating = item.rating;
@@ -3131,6 +3188,7 @@ async function syncDestinationsFromApi() {
   if (typeof renderDestination === "function" && currentDestinationKey) {
     renderDestination(currentDestinationKey);
   }
+  if (typeof window.__sairkarloRenderEmergency === "function") window.__sairkarloRenderEmergency();
   if (typeof bindFavoriteButtons === "function") bindFavoriteButtons();
   document.documentElement.dataset.apiDestinations = "connected";
 }
@@ -4530,6 +4588,19 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
     if(who.indexOf("typing")>-1){d.innerHTML="<span></span><span></span><span></span>";d.setAttribute("aria-label","Sair AI is typing");}
     else d.appendChild(el("div","ai-msg-text",text));
     (cards||[]).forEach(function(c){d.appendChild(renderCard(c));});
+    if(who.indexOf("bot")===0&&who.indexOf("typing")===-1){
+      var cardText=(cards||[]).map(function(c){return [c.type,c.name,c.detail,c.title].join(" ");}).join(" ");
+      var mentionsPrice=/PKR|Rs\.?\s?\d|\brate\b|\bprice\b|per night|per day/i.test(String(text||"")+" "+cardText)||(cards||[]).some(function(c){return c.type==="budget"||c.type==="hotel"||c.type==="car";});
+      if(mentionsPrice&&String(text||"").indexOf("Rate WhatsApp par confirm karein")===-1){
+        d.appendChild(el("p","ai-rate-note","Rate WhatsApp par confirm karein — final rate aur availability WhatsApp par confirm hogi."));
+      }
+      var waBar=el("div","ai-actions ai-whatsapp-actions");
+      var wa=el("a","ai-action-btn ai-whatsapp-btn","Confirm on WhatsApp");
+      var snippet=String(text||"").replace(/\s+/g," ").trim().slice(0,140);
+      wa.href="https://wa.me/923404762507?text="+encodeURIComponent("Assalam-o-Alaikum SairKarLo, Sair AI ne yeh bataya: \""+snippet+"\" — please confirm details, rate aur availability.");
+      wa.target="_blank";wa.rel="noopener";
+      waBar.appendChild(wa);d.appendChild(waBar);
+    }
     addActions(d,plan,text);
     row.appendChild(d);box.appendChild(row);box.scrollTop=box.scrollHeight;return row;
   }
@@ -4719,7 +4790,9 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
   }
   const statusClass=s=>({pending:"st-pending",confirmed:"st-confirmed",cancelled:"st-cancelled",completed:"st-completed"}[String(s||"pending").toLowerCase()]||"st-pending");
   function bookingCard(b){
-    return `<article class="dash-card"><div class="dash-card-top"><span class="dash-type">${esc(b.bookingType||"booking")}</span><span class="dash-status ${statusClass(b.status)}">${esc(b.status||"pending")}</span></div><h3>${esc(b.itemName||"SairKarLo Booking")}</h3><p><strong>Code:</strong> ${esc(b.bookingCode||"-")}</p>${b.destination?`<p><strong>Destination:</strong> ${esc(b.destination)}</p>`:""}${b.travelDate?`<p><strong>Travel Date:</strong> ${esc(String(b.travelDate).slice(0,10))}</p>`:""}<p><strong>Guests:</strong> ${esc(b.guests||1)}</p>${b.message?`<p>${esc(b.message)}</p>`:""}</article>`;
+    const code=b.bookingCode||"-";
+    const waText=`Assalam-o-Alaikum SairKarLo, meri booking ke baare mein poochna hai. Booking code: ${code}${b.itemName?` (${b.itemName})`:""} — Status: ${b.status||"pending"}. Please update dein.`;
+    return `<article class="dash-card dash-booking-${statusClass(b.status)}"><div class="dash-card-top"><span class="dash-type">${esc(b.bookingType||"booking")}</span><span class="dash-status ${statusClass(b.status)}">${esc(b.status||"pending")}</span></div><h3>${esc(b.itemName||"SairKarLo Booking")}</h3><p><strong>Code:</strong> ${esc(code)}</p>${b.destination?`<p><strong>Destination:</strong> ${esc(b.destination)}</p>`:""}${b.travelDate?`<p><strong>Travel Date:</strong> ${esc(String(b.travelDate).slice(0,10))}</p>`:""}<p><strong>Guests:</strong> ${esc(b.guests||1)}</p>${b.message?`<p>${esc(b.message)}</p>`:""}<p class="dash-booking-actions"><a class="btn btn-green dash-whatsapp-btn" href="https://wa.me/923404762507?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">Ask on WhatsApp (${esc(code)})</a></p></article>`;
   }
   const emptyBookings=`<div class="dash-empty empty-state"><span class="empty-icon" aria-hidden="true"><svg class="icon icon-lg"><use href="#icon-calendar"></use></svg></span><h3>No bookings yet</h3><p>Explore hotels and cars to make your first booking.</p><a class="btn btn-green" href="hotels.html">Explore Hotels</a></div>`;
   async function loadBookings(){
@@ -4781,7 +4854,7 @@ const FALLBACK_HOTELS = [{"name": "Hunza Serena Inn", "destination": "hunza", "l
       e.target.reset();msg.className="auth-message success";msg.textContent="Password changed successfully.";showToast("Password changed successfully.");
     }catch(err){msg.textContent=friendlyError(err,"Could not change your password. Please try again.")}finally{setButtonLoading(btn,false)}
   });
-  const tripImages={hunza:"https://pakistantourntravel.com/wp-content/uploads/2018/05/Attabad-Lake.webp",skardu:"https://www.soultrips.co/media/1553/shangrila-lower-kachura-lake.jpg",naran:"https://marveloustourism.com/wp-content/uploads/2024/05/Lake-Saiful-Malok-Naran-by-Marvelous-Tourism-International-1.jpg"};
+  const tripImages={hunza:"assets/images/hunza.webp",skardu:"https://www.soultrips.co/media/1553/shangrila-lower-kachura-lake.jpg",naran:"https://marveloustourism.com/wp-content/uploads/2024/05/Lake-Saiful-Malok-Naran-by-Marvelous-Tourism-International-1.jpg"};
   const tripMoney=v=>"PKR "+Math.round(Number(v)||0).toLocaleString("en-PK");
   const emptyTrips=`<div class="dash-empty empty-state"><span class="empty-icon" aria-hidden="true"><svg class="icon icon-lg"><use href="#icon-map-pin"></use></svg></span><h3>No saved trips yet</h3><p>Plan a trip in the Smart Trip Planner and press Save Trip — it will appear here.</p><a class="btn btn-green" href="budget-planner.html">Plan My Trip</a></div>`;
   function tripCard(t){
@@ -4877,6 +4950,7 @@ function initScrollReveal() {
     entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add("is-visible"); observer.unobserve(entry.target); } });
   }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
   items.forEach((item) => { item.classList.add("reveal"); observer.observe(item); });
+  window.setTimeout(() => items.forEach((item) => item.classList.add("is-visible")), 2600);
 }
 document.addEventListener("DOMContentLoaded", initScrollReveal);
 
@@ -4903,4 +4977,240 @@ document.addEventListener("DOMContentLoaded", initScrollReveal);
   document.querySelectorAll('a[href*="wa.me"]').forEach(enrich);
   new MutationObserver(()=>document.querySelectorAll('a[href*="wa.me"]').forEach(enrich))
     .observe(document.body,{childList:true,subtree:true});
+})();
+
+
+/* ============================================================
+   Audit fixes 2027-01-02 (v14): emergency numbers, home road
+   strip, image fallbacks, destination deep-links, mobile
+   show-more. Everything here is optional-field safe: if the
+   API is down or a field is missing, the built-in defaults
+   already on the page stay visible.
+   ============================================================ */
+(function initAuditFixes() {
+  const BLOG_FALLBACK = "assets/images/blog-fallback.svg";
+  const HUNZA_IMAGE = "assets/images/hunza.webp";
+  const DEFAULT_EMERGENCY = [
+    { label: "Rescue", number: "1122" },
+    { label: "Police", number: "15" },
+  ];
+
+  /* ---- Emergency numbers: accept string / array / object shapes ---- */
+  function normalizeEmergency(value) {
+    const out = [];
+    const push = (label, number) => {
+      const num = String(number ?? "").trim();
+      if (!num || !/\d/.test(num)) return;
+      const cleanLabel = String(label || "Emergency").replace(/[:\-–]+$/, "").trim() || "Emergency";
+      if (!out.some((item) => item.label.toLowerCase() === cleanLabel.toLowerCase() && item.number === num)) {
+        out.push({ label: cleanLabel, number: num });
+      }
+    };
+    const parsePart = (part) => {
+      const text = String(part || "").trim();
+      if (!text) return;
+      const match = text.match(/^(.+?)[\s:\-–]*(\+?[\d][\d\s\-]{1,14}\d|\d{2,5})$/);
+      if (match && /[a-z]/i.test(match[1])) push(match[1], match[2].replace(/\s+/g, " ").trim());
+      else if (/^\+?[\d\s\-]+$/.test(text)) push("Emergency", text);
+      else push(text, "");
+    };
+    if (Array.isArray(value)) {
+      value.forEach((item) => {
+        if (item && typeof item === "object") {
+          push(item.label || item.name || item.service || item.title, item.number || item.phone || item.value);
+        } else parsePart(item);
+      });
+    } else if (value && typeof value === "object") {
+      Object.entries(value).forEach(([key, val]) => {
+        if (val && typeof val === "object") push(key, val.number || val.phone || val.value);
+        else push(key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (c) => c.toUpperCase()), val);
+      });
+    } else if (typeof value === "string" && value.trim()) {
+      value.split(/\n|;|\|/).forEach((chunk) => {
+        // "Rescue 1122, Police 15" -> two parts; a lone comma inside one
+        // entry without a following label+number stays together.
+        const parts = chunk.split(/,(?=\s*[A-Za-z][^,]*\d)/);
+        parts.forEach(parsePart);
+      });
+    }
+    return out.slice(0, 8);
+  }
+
+  function renderEmergency(key) {
+    const grid = document.getElementById("emergency-grid");
+    if (!grid) return;
+    const destKey = key || (typeof currentDestinationKey !== "undefined" && currentDestinationKey) ||
+      window.location.hash.replace("#", "") || "hunza";
+    const destination = (typeof destinationData !== "undefined" && destinationData[destKey]) || null;
+    let numbers = normalizeEmergency(destination?.emergencyNumbers);
+    if (!numbers.length) numbers = normalizeEmergency(window.__sairkarloEmergencyNumbers);
+    if (!numbers.length) numbers = DEFAULT_EMERGENCY;
+    grid.textContent = "";
+    numbers.forEach(({ label, number }) => {
+      const card = document.createElement("a");
+      card.className = "emergency-card";
+      card.href = `tel:${number.replace(/[^\d+]/g, "")}`;
+      const span = document.createElement("span");
+      span.textContent = label;
+      const strong = document.createElement("strong");
+      strong.textContent = number;
+      card.append(span, strong);
+      grid.appendChild(card);
+    });
+    const shortName = destination?.shortName || destination?.name || "Hunza";
+    const title = document.getElementById("emergency-title");
+    if (title) title.textContent = `Emergency Numbers — ${shortName}`;
+    const hotelsLink = document.getElementById("detail-hotels-link");
+    const carsLink = document.getElementById("detail-cars-link");
+    if (hotelsLink) { hotelsLink.href = `hotels.html?destination=${encodeURIComponent(destKey)}`; hotelsLink.textContent = `Book a Hotel in ${shortName}`; }
+    if (carsLink) { carsLink.href = `rent-a-car.html?destination=${encodeURIComponent(destKey)}`; carsLink.textContent = `Rent a Car for ${shortName}`; }
+  }
+  window.__sairkarloRenderEmergency = renderEmergency;
+  renderEmergency();
+
+  /* ---- Home road-status strip from destinations API ---- */
+  async function syncRoadStrip() {
+    const wrap = document.getElementById("road-strip-items");
+    if (!wrap || typeof fetchFromApi !== "function") return;
+    const [destinations, statuses] = await Promise.all([
+      fetchFromApi("/destinations").catch(() => null),
+      fetchFromApi("/road-status").catch(() => null),
+    ]);
+    const bySlug = new Map();
+    (Array.isArray(destinations) ? destinations : []).forEach((item) => {
+      const slug = String(item.slug || "").toLowerCase();
+      if (slug) bySlug.set(slug, { ...item, slug });
+    });
+    (Array.isArray(statuses) ? statuses : []).forEach((item) => {
+      const slug = String(item.slug || "").toLowerCase();
+      if (!slug) return;
+      bySlug.set(slug, { ...(bySlug.get(slug) || {}), ...item, slug });
+    });
+    if (!bySlug.size) return; // keep static defaults; existing sync paints them
+    const order = ["hunza", "skardu", "naran"];
+    const items = [...bySlug.values()].sort((a, b) => {
+      const ai = order.indexOf(a.slug), bi = order.indexOf(b.slug);
+      return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+    });
+    const words = { open: "Road Open", closed: "Road Closed", seasonal: "Seasonal — Check Before Travel", unknown: "Road Status" };
+    wrap.textContent = "";
+    items.forEach((item) => {
+      const state = ["open", "closed", "seasonal"].includes(item.roadStatus) ? item.roadStatus : "unknown";
+      const name = String(item.name || item.slug).replace(/\s+Valley$/i, "");
+      const link = document.createElement("a");
+      link.className = "road-strip-item";
+      link.href = `destinations.html#${encodeURIComponent(item.slug)}`;
+      link.dataset.roadStrip = item.slug;
+      const strong = document.createElement("strong");
+      strong.textContent = name;
+      const badge = document.createElement("span");
+      badge.className = "road-badge";
+      badge.dataset.roadBadge = item.slug;
+      badge.innerHTML = typeof trafficLightMarkup === "function" ? trafficLightMarkup(state) : "";
+      const text = document.createElement("span");
+      text.dataset.roadText = "";
+      text.textContent = words[state];
+      const alert = document.createElement("span");
+      alert.className = "road-alert";
+      alert.dataset.roadAlert = "";
+      alert.dataset.roadState = state;
+      alert.textContent = typeof roadAlertLabel === "function" ? roadAlertLabel(state) : "CHECK";
+      badge.append(text, alert);
+      const small = document.createElement("small");
+      small.dataset.roadUpdated = item.slug;
+      const updated = typeof formatUpdatedDate === "function"
+        ? formatUpdatedDate(item.roadUpdatedAt || item.updatedAt) : "";
+      small.textContent = updated ? `Road updated: ${updated} • Confirm on WhatsApp` : "Confirm on WhatsApp before travel";
+      link.append(strong, badge, small);
+      wrap.appendChild(link);
+    });
+  }
+  syncRoadStrip();
+
+  /* ---- Image fallbacks: blog default + broken external host ---- */
+  function fixBrokenImage(img) {
+    if (!img || img.dataset.fallbackApplied) return;
+    const src = img.getAttribute("src") || "";
+    const inBlog = img.id === "reader-image" ||
+      img.closest(".article-card, .featured-article, .article-reader, .blog-card, .related-article-card");
+    if (/pakistantourntravel\.com/i.test(src)) {
+      img.dataset.fallbackApplied = "1";
+      img.src = inBlog ? BLOG_FALLBACK : HUNZA_IMAGE;
+    } else if (inBlog && (!src || (img.complete && img.naturalWidth === 0))) {
+      img.dataset.fallbackApplied = "1";
+      img.src = BLOG_FALLBACK;
+    }
+  }
+  document.addEventListener("error", (event) => {
+    if (event.target && event.target.tagName === "IMG") fixBrokenImage(event.target);
+  }, true);
+  document.querySelectorAll("img").forEach(fixBrokenImage);
+
+  /* ---- ?destination= deep links for Hotels / Car Rental ---- */
+  const destParam = new URLSearchParams(window.location.search).get("destination");
+  if (destParam) {
+    const slug = destParam.toLowerCase();
+    const hotelFilter = document.querySelector(`.destination-filter[value="${CSS.escape(slug)}"]`);
+    if (hotelFilter && !hotelFilter.checked) {
+      hotelFilter.checked = true;
+      hotelFilter.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    const heroSelect = document.getElementById("hero-destination");
+    if (heroSelect && [...heroSelect.options].some((o) => o.value === slug)) heroSelect.value = slug;
+    const rentSelect = document.getElementById("rent-destination");
+    if (rentSelect) {
+      const match = [...rentSelect.options].find((o) =>
+        o.value.toLowerCase() === slug || o.textContent.trim().toLowerCase().startsWith(slug));
+      if (match && rentSelect.value !== match.value) {
+        rentSelect.value = match.value;
+        rentSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+  }
+
+  /* ---- Mobile show-more for long card lists ---- */
+  const SHOW_MORE = [
+    { grid: "#blog-grid", item: "[data-article-card]", limit: 4, label: "articles" },
+    { grid: "#car-grid", item: "[data-car-card]", limit: 3, label: "cars" },
+    { grid: ".feature-grid", item: ".feature-card", limit: 2, label: "features" },
+    { grid: ".hotel-grid", item: ".hotel-card", limit: 2, label: "hotels" },
+    { grid: ".section.blog .blog-grid", item: ".blog-card", limit: 2, label: "articles" },
+  ];
+  const filterHidden = (el) => el.classList.contains("hidden-article") ||
+    el.classList.contains("hidden-car") || el.classList.contains("hidden-hotel") || el.hidden;
+  SHOW_MORE.forEach((config) => {
+    const grid = document.querySelector(config.grid);
+    if (!grid || grid.dataset.showMoreReady) return;
+    grid.dataset.showMoreReady = "1";
+    let expanded = false;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "show-more-btn";
+    button.setAttribute("aria-expanded", "false");
+    grid.after(button);
+    const apply = () => {
+      const items = [...grid.querySelectorAll(`:scope > ${config.item}`)];
+      const visible = items.filter((el) => !filterHidden(el));
+      let hiddenCount = 0;
+      items.forEach((el) => {
+        const shouldHide = !expanded && !filterHidden(el) && visible.indexOf(el) >= config.limit;
+        if (el.classList.contains("show-more-hidden") !== shouldHide) {
+          el.classList.toggle("show-more-hidden", shouldHide);
+        }
+        if (shouldHide) hiddenCount += 1;
+      });
+      const showButton = expanded || hiddenCount > 0;
+      button.hidden = !showButton;
+      button.textContent = expanded ? "Show Less" : `Show More ${config.label} (${hiddenCount} more)`;
+      button.setAttribute("aria-expanded", String(expanded));
+    };
+    button.addEventListener("click", () => { expanded = !expanded; apply(); });
+    let queued = false;
+    new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(() => { queued = false; apply(); });
+    }).observe(grid, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+    apply();
+  });
 })();
