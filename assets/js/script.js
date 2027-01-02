@@ -1087,6 +1087,38 @@ if (carGrid) {
   filterCars();
 }
 
+
+// Homepage sample itinerary tabs
+(() => {
+  const tabs = [...document.querySelectorAll("[data-itinerary-tab]")];
+  const panels = [...document.querySelectorAll("[data-itinerary-panel]")];
+  if (!tabs.length || !panels.length) return;
+  const activate = (tab, focus = false) => {
+    tabs.forEach((item) => {
+      const selected = item === tab;
+      item.setAttribute("aria-selected", String(selected));
+      item.tabIndex = selected ? 0 : -1;
+      item.classList.toggle("active", selected);
+    });
+    panels.forEach((panel) => { panel.hidden = panel.dataset.itineraryPanel !== tab.dataset.itineraryTab; });
+    if (focus) tab.focus();
+  };
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => activate(tab));
+    tab.addEventListener("keydown", (event) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      let next = index;
+      if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+      if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+      if (event.key === "Home") next = 0;
+      if (event.key === "End") next = tabs.length - 1;
+      activate(tabs[next], true);
+    });
+  });
+  activate(tabs.find((tab) => tab.getAttribute("aria-selected") === "true") || tabs[0]);
+})();
+
 const budgetForm = document.getElementById("budget-form");
 
 if (budgetForm) {
@@ -1740,6 +1772,22 @@ if (budgetForm) {
     renderTripSummary(plannerState(Math.max(1, Number(daysInput.value || 1)), Math.max(1, Number(travelersInput.value || 1))));
   });
   showWizardStep(1);
+
+  // Prefill from homepage sample itineraries: ?destination=hunza&days=5
+  (() => {
+    const params = new URLSearchParams(location.search);
+    const destination = params.get("destination");
+    const days = Number(params.get("days"));
+    if (destination && budgetData[destination]) {
+      selectedDestination = destination;
+      document.querySelectorAll("[data-budget-destination]").forEach((item) => item.classList.toggle("active", item.dataset.budgetDestination === destination));
+    }
+    if (Number.isFinite(days) && days >= 1 && days <= 30) daysInput.value = Math.round(days);
+    if (selectedDestination || (Number.isFinite(days) && days >= 1)) {
+      updateRateLabels();
+      calculateBudget();
+    }
+  })();
 
   budgetForm.addEventListener("submit", (event) => {
     event.preventDefault();
