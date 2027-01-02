@@ -571,6 +571,8 @@ function renderDestination(key) {
   setText("guide-title", `${destination.shortName} Travel Guidelines`);
   setText("best-time-note", destination.bestTime);
   setText("cost-total", destination.total);
+  const planBudgetLink = document.getElementById("detail-plan-budget");
+  if (planBudgetLink) planBudgetLink.href = `budget-planner.html?destination=${encodeURIComponent(key)}`;
   setText("stay-title", `Where to Stay in ${destination.shortName}`);
   setText("cta-title", `Ready to explore ${destination.shortName}?`);
 
@@ -2981,12 +2983,11 @@ function setLocationText(element, text) {
 }
 
 // Destinations from Admin Panel > Destinations: photo, description, best
-// time, attractions, starting price and road data. Hardcoded destination
+// time, attractions and road data. Hardcoded destination
 // content stays as fallback until API values arrive.
 function genericDestination(item, slug) {
   const name = item.name || slug;
   const image = safeContentImageUrl(item.imageUrl) || "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=900&q=80";
-  const price = Number(item.startingPrice) || 10000;
   return {
     name, shortName: name, region: item.region || "Pakistan", rating: item.rating || "",
     reviewsCount: item.reviewsCount || 0, altitude: item.altitude ? `Altitude: ${item.altitude}` : "Altitude: —",
@@ -2998,7 +2999,7 @@ function genericDestination(item, slug) {
     tags: Array.isArray(item.tags) && item.tags.length ? item.tags : ["Scenic Views", "Nature", "Local Culture"],
     bestTime: item.bestTime ? (/^best/i.test(item.bestTime) ? item.bestTime : `Best: ${item.bestTime}`) : "Best: confirm season on WhatsApp before travel.",
     costs: [["Transport (Shared)", "Confirm"], ["Hotel (Mid-Range)", "Confirm"], ["Food & Drinks", "Confirm"], ["Tours & Entry Fees", "Confirm"]],
-    total: price ? `From PKR ${price.toLocaleString("en-PK")} / person` : "Confirm on WhatsApp",
+    total: "Use Budget Planner",
     places: (Array.isArray(item.attractions) && item.attractions.length ? item.attractions : [name]).map((place) => [place, item.region || name, image]),
     guide: [["When to Go", item.bestTime || "Confirm the best season on WhatsApp before travel."],
       ["What to Carry", "Warm jacket, comfortable walking shoes, sunglasses, sunscreen, power bank and basic medicines."],
@@ -3025,6 +3026,7 @@ function ensureDestinationUi(item, slug) {
       if (img) img.alt = `${name} destination`;
       const title = card.querySelector("h3"); if (title) title.textContent = name;
       const fav = card.querySelector(".favorite"); if (fav) fav.setAttribute("aria-label", `Save ${name}`);
+      const plan = card.querySelector(".plan-budget-btn"); if (plan) plan.href = `budget-planner.html?destination=${encodeURIComponent(slug)}`;
       homeGrid.appendChild(card);
     }
   }
@@ -3042,6 +3044,7 @@ function ensureDestinationUi(item, slug) {
       const explore = card.querySelector(".explore-destination");
       if (explore) explore.innerHTML = `Explore ${name} <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>`;
       const fav = card.querySelector(".favorite"); if (fav) fav.setAttribute("aria-label", `Save ${name}`);
+      const plan = card.querySelector(".plan-budget-link"); if (plan) plan.href = `budget-planner.html?destination=${encodeURIComponent(slug)}`;
       pickerGrid.appendChild(card);
     }
   }
@@ -3078,7 +3081,11 @@ function ensureDestinationUi(item, slug) {
   }
   // Car Rental destination select
   const rentSelect = document.getElementById("rent-destination");
-  if (rentSelect && ![...rentSelect.options].some((o) => o.textContent.trim().toLowerCase() === name.toLowerCase())) {
+  const rentSlugify = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  if (rentSelect && ![...rentSelect.options].some((o) => {
+    const os = rentSlugify(o.textContent);
+    return os === slug || os.startsWith(slug + "-") || slug.startsWith(os + "-");
+  })) {
     const option = document.createElement("option"); option.textContent = name;
     rentSelect.appendChild(option);
   }
@@ -3094,12 +3101,17 @@ function ensureDestinationUi(item, slug) {
     budgetButton.parentElement.appendChild(clone);
   }
   if (window.__sairkarloBudgetData && !window.__sairkarloBudgetData[slug]) {
-    const price = Number(item.startingPrice) || 10000;
+    // Generic estimated rates for Admin-added destinations until real
+    // hotel/car rates are entered; Budget Planner labels them estimated.
     window.__sairkarloBudgetData[slug] = {
-      name, hotel: { budget: Math.round(price * 0.35), standard: Math.round(price * 0.6), luxury: price },
+      name, hotel: { budget: 3500, standard: 6000, luxury: 10000 },
       transport: { private: 55000, coaster: 40000, bus: 10000 }, roundTripKm: 900,
       foodPerPersonDay: 2500, activitiesPerPersonDay: 1500,
     };
+  }
+  // Packing Planner destination button (registered by packing module)
+  if (typeof window.__sairkarloRegisterPackingDestination === "function") {
+    window.__sairkarloRegisterPackingDestination(item, slug);
   }
 }
 
@@ -3142,8 +3154,8 @@ async function syncDestinationsFromApi() {
       const title = homeCard.querySelector("h3");
       if (title && item.name) title.textContent = item.name;
       if (item.region) setLocationText(homeCard.querySelector(".location"), item.region);
-      const price = homeCard.querySelector(".price strong");
-      if (price && item.startingPrice) price.textContent = formatPKR(item.startingPrice);
+      const plan = homeCard.querySelector(".plan-budget-btn");
+      if (plan) plan.href = `budget-planner.html?destination=${encodeURIComponent(slug)}`;
       const badge = homeCard.querySelector("[data-road-badge]");
       if (badge) {
         const icon = badge.querySelector(".traffic-light");
@@ -3161,17 +3173,15 @@ async function syncDestinationsFromApi() {
       const title = choiceCard.querySelector("h3");
       if (title && item.name) title.textContent = item.name;
       if (item.region) setLocationText(choiceCard.querySelector(".location"), item.region);
-      const desc = choiceCard.querySelector(".destination-choice-body > p:not(.location):not(.price-note)");
+      const desc = choiceCard.querySelector(".destination-choice-body > p:not(.location)");
       if (desc && item.shortDescription) desc.textContent = item.shortDescription;
       const meta = choiceCard.querySelector(".choice-meta");
       if (meta && item.bestDays) {
         const span = meta.querySelector("span");
         if (span) span.textContent = `Best for ${String(item.bestDays).toLowerCase()}`;
       }
-      if (meta && item.startingPrice) {
-        const strong = meta.querySelector("strong");
-        if (strong) strong.innerHTML = `${formatPKR(item.startingPrice)} <small>/ person</small>`;
-      }
+      const plan = choiceCard.querySelector(".plan-budget-link");
+      if (plan) plan.href = `budget-planner.html?destination=${encodeURIComponent(slug)}`;
       const roadBtn = choiceCard.querySelector(".road-button .traffic-light");
       if (roadBtn) roadBtn.dataset.roadState = item.roadStatus || "unknown";
     }
@@ -3187,6 +3197,32 @@ async function syncDestinationsFromApi() {
   }
   if (typeof window.__sairkarloRenderEmergency === "function") window.__sairkarloRenderEmergency();
   if (typeof bindFavoriteButtons === "function") bindFavoriteButtons();
+  // ?destination=<slug> deep links for Admin-added destinations (e.g.
+  // swat-valley): options/buttons only exist after this API sync.
+  const destParam = new URLSearchParams(window.location.search).get("destination");
+  if (destParam) {
+    const slug = destParam.toLowerCase();
+    const budgetBtn = document.querySelector(`[data-budget-destination="${CSS.escape(slug)}"]`);
+    if (budgetBtn && !document.querySelector("[data-budget-destination].active")) budgetBtn.click();
+    const hotelFilter = document.querySelector(`.destination-filter[value="${CSS.escape(slug)}"]`);
+    if (hotelFilter && !hotelFilter.checked) {
+      hotelFilter.checked = true;
+      hotelFilter.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    const heroSelect = document.getElementById("hero-destination");
+    if (heroSelect && [...heroSelect.options].some((o) => o.value === slug)) heroSelect.value = slug;
+    const rentSelect = document.getElementById("rent-destination");
+    if (rentSelect) {
+      const slugify = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const match = [...rentSelect.options].find((o) =>
+        o.value.toLowerCase() === slug || slugify(o.textContent) === slug ||
+        slugify(o.textContent).startsWith(slug + "-") || slug.startsWith(slugify(o.textContent) + "-"));
+      if (match && rentSelect.value !== match.value) {
+        rentSelect.value = match.value;
+        rentSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+  }
   document.documentElement.dataset.apiDestinations = "connected";
 }
 
@@ -4308,6 +4344,56 @@ async function syncBlogFromApi() {
       .finally(function () { if (typeof setButtonLoading === "function") setButtonLoading(btn, false); });
   });
 
+  /* Admin-added destinations (e.g. Swat Valley) appear here automatically:
+     called by syncDestinationsFromApi once the API list arrives. */
+  window.__sairkarloRegisterPackingDestination = function (item, slug) {
+    if (!slug || names[slug]) return;
+    var name = item.name || slug;
+    names[slug] = name;
+    if (item.latitude && item.longitude) coords[slug] = [Number(item.latitude), Number(item.longitude)];
+    tips[slug] = name + " weather can change quickly in the mountains. Carry warm layers, comfortable walking shoes and check road status before leaving.";
+    var first = document.querySelector("[data-packing-destination]");
+    if (first && !document.querySelector('[data-packing-destination="' + slug + '"]')) {
+      var clone = first.cloneNode(true);
+      clone.dataset.packingDestination = slug;
+      clone.classList.remove("active");
+      var img = clone.querySelector("img");
+      if (img) {
+        if (item.imageUrl && /^(https?:|data:image\/|assets\/)/.test(item.imageUrl)) img.src = item.imageUrl;
+        img.alt = name;
+      }
+      var strong = clone.querySelector("strong"); if (strong) strong.textContent = name;
+      var small = clone.querySelector("small"); if (small) small.textContent = item.region || "Pakistan";
+      clone.addEventListener("click", function () {
+        document.querySelectorAll("[data-packing-destination]").forEach(function (b) { b.classList.remove("active"); });
+        clone.classList.add("active"); state.destination = slug;
+        document.getElementById("packing-pill").textContent = names[state.destination];
+        regenerateIfNeeded();
+      });
+      first.parentElement.appendChild(clone);
+    }
+    /* Prefill ?destination=<slug> now that this destination exists */
+    var q = new URLSearchParams(window.location.search);
+    if ((q.get("destination") || "").toLowerCase() === slug && !state.destination) {
+      state.destination = slug;
+      var season = q.get("season");
+      if (season === "winter" || season === "summer") state.season = season;
+      var d = Number(q.get("days")), t = Number(q.get("travelers"));
+      if (d >= 1 && d <= 30) state.days = d;
+      if (t >= 1 && t <= 50) state.travelers = t;
+      document.querySelectorAll("[data-packing-destination]").forEach(function (b) {
+        b.classList.toggle("active", b.dataset.packingDestination === slug);
+      });
+      document.querySelectorAll("[data-packing-season]").forEach(function (b) {
+        b.classList.toggle("active", b.dataset.packingSeason === state.season);
+      });
+      document.getElementById("packing-days").value = state.days;
+      document.getElementById("packing-travelers").value = state.travelers;
+      renderNameInputs();
+      if (state.season) { generateLists(false); reveal(false); }
+    }
+  };
+
   renderNameInputs();
   refreshSaved();
   /* Prefill from AI Assistant: packing-planner.html?destination=&season=&days=&travelers= */
@@ -5156,8 +5242,10 @@ document.addEventListener("DOMContentLoaded", initScrollReveal);
     if (heroSelect && [...heroSelect.options].some((o) => o.value === slug)) heroSelect.value = slug;
     const rentSelect = document.getElementById("rent-destination");
     if (rentSelect) {
+      const slugify = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       const match = [...rentSelect.options].find((o) =>
-        o.value.toLowerCase() === slug || o.textContent.trim().toLowerCase().startsWith(slug));
+        o.value.toLowerCase() === slug || slugify(o.textContent) === slug ||
+        slugify(o.textContent).startsWith(slug + "-") || slug.startsWith(slugify(o.textContent) + "-"));
       if (match && rentSelect.value !== match.value) {
         rentSelect.value = match.value;
         rentSelect.dispatchEvent(new Event("change", { bubbles: true }));
