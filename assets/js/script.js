@@ -960,10 +960,32 @@ if (carGrid) {
   const noCars = document.getElementById("no-cars");
   let activeCategory = "all";
   const compareCars = new Set();
+  function carRouteText(card) {
+    const typed = (card.dataset.route || "").trim();
+    if (typed) return typed;
+    const legacy = (card.dataset.routes || "").split("|").filter(Boolean);
+    return card.dataset.routeType === "specific" && legacy.length ? legacy.join(", ") : "";
+  }
+  function carRouteIsAll(card) {
+    const text = carRouteText(card).toLowerCase();
+    return !text || text.includes("all routes") || text.includes("har jagah") || text === "everywhere";
+  }
   function carRouteLabel(card) {
-    if (card.dataset.routeType !== "specific") return "All Routes \u2014 goes everywhere";
-    const routes = (card.dataset.routes || "").split("|").filter(Boolean);
-    return routes.length ? routes.join(" \u00b7 ") : "Specific routes";
+    return carRouteIsAll(card) ? "All Routes \u2014 goes everywhere" : carRouteText(card);
+  }
+  function carRouteMatches(card, pickup, destination) {
+    if (carRouteIsAll(card)) return true;
+    const norm = (v) => String(v || "").toLowerCase().replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ").trim();
+    const from = norm(pickup), to = norm(destination);
+    if (!from && !to) return true;
+    return carRouteText(card).split(/[,;|\n]+/).some((seg) => {
+      const text = norm(seg);
+      const fi = from ? text.indexOf(from) : -1;
+      const ti = to ? text.indexOf(to) : -1;
+      if (from && to) return fi >= 0 && ti > fi;
+      if (from) return fi === 0;
+      return ti >= 0;
+    });
   }
   function ensureRouteBadge(card) {
     let badge = card.querySelector("[data-car-routes]");
@@ -975,7 +997,7 @@ if (carGrid) {
       if (type) type.after(badge); else card.querySelector(".car-body")?.prepend(badge);
     }
     badge.textContent = carRouteLabel(card);
-    badge.classList.toggle("all-routes", card.dataset.routeType !== "specific");
+    badge.classList.toggle("all-routes", carRouteIsAll(card));
   }
   carCards.forEach(ensureRouteBadge);
 
@@ -1029,8 +1051,7 @@ if (carGrid) {
     carCards.forEach((card) => {
       const matchesCategory = activeCategory === "all" || card.dataset.category === activeCategory;
       const matchesPassengers = Number(card.dataset.seats) >= passengerCount;
-      const wantedRoute = pickupCity.value && rentDestination.value ? `${pickupCity.value} \u2192 ${rentDestination.value}` : "";
-      const matchesRoute = !wantedRoute || card.dataset.routeType !== "specific" || (card.dataset.routes || "").split("|").includes(wantedRoute);
+      const matchesRoute = carRouteMatches(card, pickupCity.value, rentDestination.value);
       const matchesSearch = fuzzyMatches(carSearch?.value || "", `${card.dataset.carName || ""} ${card.dataset.category || ""} ${card.querySelector(".car-type")?.textContent || ""}`);
       const isVisible = matchesCategory && matchesPassengers && matchesRoute && matchesSearch;
       card.classList.toggle("hidden-car", !isVisible);
@@ -2777,6 +2798,7 @@ async function syncCarsFromApi() {
     );
     if (!card) return;
     card.dataset.category = car.category;
+    card.dataset.route = typeof car.route === "string" ? car.route : "";
     card.dataset.routeType = car.routeType === "specific" ? "specific" : "all";
     card.dataset.routes = Array.isArray(car.routes) ? car.routes.join("|") : "";
     card.dataset.seats = car.seats;
