@@ -886,6 +886,24 @@ if (carGrid) {
   const noCars = document.getElementById("no-cars");
   let activeCategory = "all";
   const compareCars = new Set();
+  function carRouteLabel(card) {
+    if (card.dataset.routeType !== "specific") return "All Routes \u2014 goes everywhere";
+    const routes = (card.dataset.routes || "").split("|").filter(Boolean);
+    return routes.length ? routes.join(" \u00b7 ") : "Specific routes";
+  }
+  function ensureRouteBadge(card) {
+    let badge = card.querySelector("[data-car-routes]");
+    if (!badge) {
+      badge = document.createElement("p");
+      badge.className = "car-routes";
+      badge.setAttribute("data-car-routes", "");
+      const type = card.querySelector(".car-type");
+      if (type) type.after(badge); else card.querySelector(".car-body")?.prepend(badge);
+    }
+    badge.textContent = carRouteLabel(card);
+    badge.classList.toggle("all-routes", card.dataset.routeType !== "specific");
+  }
+  carCards.forEach(ensureRouteBadge);
 
   const todayValue = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split("T")[0];
   if (pickupDate) pickupDate.min = todayValue;
@@ -931,6 +949,7 @@ if (carGrid) {
         `Hello SairKarLo, I want to book ${card.dataset.carName} with driver from ${city}.`,
       ];
       if (rentDestination.value) lines.push(`Destination: ${rentDestination.value}`);
+      if (pickupCity.value && rentDestination.value) lines.push(`Route: ${pickupCity.value} \u2192 ${rentDestination.value}`);
       lines.push(`Pickup Date: ${formatDate(pickupDate.value)}`);
       if (returnDate.value) lines.push(`Return Date: ${formatDate(returnDate.value)} (${days} day${days > 1 ? "s" : ""})`);
       lines.push(`Passengers: ${passengers.value}`);
@@ -948,7 +967,9 @@ if (carGrid) {
     carCards.forEach((card) => {
       const matchesCategory = activeCategory === "all" || card.dataset.category === activeCategory;
       const matchesPassengers = Number(card.dataset.seats) >= passengerCount;
-      const isVisible = matchesCategory && matchesPassengers;
+      const wantedRoute = pickupCity.value && rentDestination.value ? `${pickupCity.value} \u2192 ${rentDestination.value}` : "";
+      const matchesRoute = !wantedRoute || card.dataset.routeType !== "specific" || (card.dataset.routes || "").split("|").includes(wantedRoute);
+      const isVisible = matchesCategory && matchesPassengers && matchesRoute;
       card.classList.toggle("hidden-car", !isVisible);
       if (isVisible) visibleCount += 1;
     });
@@ -992,6 +1013,7 @@ if (carGrid) {
       item.classList.toggle("active", item.dataset.pickupCity === pickupCity.value);
     });
     updateCarBookingLinks();
+    filterCars();
   });
   [rentDestination, pickupDate, returnDate, passengers, tripType].forEach((el) => {
     el.addEventListener("change", () => { updateCarBookingLinks(); filterCars(); });
@@ -1082,7 +1104,7 @@ if (carGrid) {
   compareModal.addEventListener("click", (e) => { if (e.target === compareModal) closeCarCompare(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !compareModal.hidden) closeCarCompare(); });
 
-  document.addEventListener("sairkarlo:cars-synced", updateCarBookingLinks);
+  document.addEventListener("sairkarlo:cars-synced", () => { carCards.forEach(ensureRouteBadge); updateCarBookingLinks(); filterCars(); });
   updateCarBookingLinks();
   filterCars();
 }
@@ -2679,6 +2701,8 @@ async function syncCarsFromApi() {
     );
     if (!card) return;
     card.dataset.category = car.category;
+    card.dataset.routeType = car.routeType === "specific" ? "specific" : "all";
+    card.dataset.routes = Array.isArray(car.routes) ? car.routes.join("|") : "";
     card.dataset.seats = car.seats;
     card.dataset.price = car.pricePerDay;
     const price = card.querySelector(".car-price");
